@@ -88,3 +88,12 @@ test("Allona's how-to guide is generated from the same screen list", async () =>
   const p = systemPrompt({ store_name: 'X', card_line_name: 'Y' }, '2026-12-19');
   for (const s of SCREENS) { assert.ok(p.includes(s.where + ': ' + s.does), s.key + ' where+does'); for (const t of s.steps) assert.ok(p.includes(t), s.key + ' step: ' + t); }
 });
+
+// Sequoia 19 Dec 2026: "make sure that is all in the runbook ... all latest workflows she needs". The in-admin how-to (and Allona's guide) names the ship and refund steps too.
+test('How do I...? and Allona\u2019s guide explain shipping with a tracking number and cancelling with a refund', async () => {
+  const { guideText } = await import('../src/lib/adminscreens.js');
+  const g = guideText();
+  assert.match(g, /Mark shipped and email the tracking link/);
+  assert.match(g, /Cancel and refund in full/);
+  assert.match(g, /Pirate Ship/);
+});
