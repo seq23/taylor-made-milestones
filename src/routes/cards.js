@@ -41,6 +41,22 @@ async function ownedCard(ctx, pub, cid) {
   return { o, c, t };
 }
 
+// The sample on the Heavenly Hello home page: a made-up card, so a visitor sees front and inside before she shares anything.
+// Names and words are invented and the page says so; the front is a Runware painting kept in public/img.
+export const SAMPLE_CARD = {
+  loved_one: 'Dorothy', sender: 'Nora',
+  turns: [
+    { voice: 'loved_one', text: 'Nora, I know the kitchen is too quiet today. Put the kettle on anyway.' },
+    { voice: 'living', text: 'I did, Grandma. I used your blue cup, and I thought of you with every sip.' }
+  ]
+};
+const sampleCard = () => html`<section id="sample" class="hh-sample"><h2>A sample card</h2>
+<p class="small">Made up, so you can see how it looks. The names and words are invented. Your card is written from your own memories.</p>
+<div class="hh-sample-pair">
+  <figure class="hh-sample-front"><img src="/img/hh-sample-front.webp" width="525" height="720" alt="Front of a sample card: a soft watercolor of a calm lake at sunset, framed by blossoms, with a pale glow at the top where a photo would go" loading="lazy"><figcaption>Front, with your photo in the glow</figcaption></figure>
+  <div class="hh-sample-inside"><p class="cap">Inside</p>${bubbles(SAMPLE_CARD.turns, false)}<p class="small">An imagined conversation. It is not ${SAMPLE_CARD.loved_one}\u2019s real words, and the card never says it is.</p></div>
+</div></section>`;
+
 async function picker(ctx) {
   const { S, occasions, today } = ctx;
   const T = await loadSiteText(ctx.env);
@@ -64,6 +80,7 @@ async function picker(ctx) {
 <li><b>Edit every line.</b> We draft the words with AI, using only what you gave us, or you write them yourself. You change anything until it sounds like you.</li>
 <li><b>We print and mail it.</b> Thick card stock, mailed in the United States to the person you choose.</li>
 </ol></section>
+${sampleCard()}
 <section id="occasions"><h2>Choose the occasion</h2>
 <div class="tiles">${list.map(tile)}</div>
 <p class="small"><a href="/card-designs">Browse our card designs</a></p></section>
