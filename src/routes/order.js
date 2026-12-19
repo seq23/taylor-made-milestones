@@ -5,6 +5,7 @@ import { startCheckout, markPaid, verifyStripeSignature, handleStripeEvent, test
 import { sendEmail } from '../lib/email.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { shipFee } from '../lib/pricing.js';
+import { invoiceView, invoiceText } from '../lib/invoice.js';
 import { pickupLine, taxPct, taxFor, isTnAddress, normState, normZip } from '../lib/delivery.js';
 import { draftAuth, notifyOwner, stageLabel, deliveryLabel } from './common.js';
 
@@ -181,16 +182,21 @@ async function webhook(ctx) {
   return new Response(r.ok ? 'ok' : r.reason || 'refused', { status: r.ok ? 200 : 400 });
 }
 
-// A payment link we emailed for a quoted order (the full price). The raw token is never stored.
+// A payment link we emailed or texted for a quoted order (the full price). The raw token is never stored.
+// The page IS the invoice: every line, the shipping fee and the Tennessee tax, read from the saved order. If the saved parts do not add up to
+// the amount on the link, nothing can be paid from it.
+const stale = (ctx, token, why) => htmlResponse(page(ctx, { title: 'Payment', noindex: true, body: html`<h1>Payment</h1>${flash('error', why)}` }), 409);
 async function linkGet(ctx, token) {
   const { env } = ctx;
-  const row = await env.DB.prepare("SELECT p.*, o.public_id, o.item_name, o.customer_name, o.paid_at FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.link_token_hash=? AND p.status='link'").bind(await linkTokenHash(token)).first();
+  const row = await env.DB.prepare("SELECT p.*, o.public_id, o.item_name, o.customer_name, o.paid_at, o.lines_json, o.ship_cents, o.tax_cents, o.total_cents FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.link_token_hash=? AND p.status='link'").bind(await linkTokenHash(token)).first();
   if (!row) return notFound(ctx);
   const done = row.paid_at;
-  const body = html`<h1>Payment</h1>
-<div class="totalbox"><div class="row"><span>Order</span><b>${row.public_id}</b></div><div class="row"><span>${row.item_name || ''}</span><b>${money(row.amount_cents)}</b></div></div>
-${done ? html`<div class="notice ok"><p>This is already paid. Thank you.</p></div>` : html`<form method="post" action="/pay/${token}"><div class="actions"><button class="btn" type="submit">Pay ${money(row.amount_cents)}</button></div></form>`}`;
-  return htmlResponse(page(ctx, { title: 'Payment', noindex: true, body }));
+  const v = invoiceView(row, ctx.S);
+  if (!done && (!v.consistent || v.total_cents !== row.amount_cents)) return stale(ctx, token, 'This invoice does not match its payment link, so it can\u2019t be paid from here. Nothing was charged. Please ask us to send it again.');
+  const body = html`<h1>Invoice</h1>
+<div class="totalbox"><div class="row"><span>Order</span><b>${row.public_id}</b></div>${v.rows.map((r) => html`<div class="row"><span>${r.text}</span><b>${money(r.cents)}</b></div>`)}<div class="row"><span><b>Total</b></span><b>${money(row.amount_cents)}</b></div></div>
+${done ? html`<div class="notice ok"><p>This is already paid. Thank you.</p></div>` : html`<p class="small">Full payment now. Made-to-order items are final once you approve the proof: see our <a href="/terms">Terms</a>.</p><form method="post" action="/pay/${token}"><div class="actions"><button class="btn" type="submit">Pay ${money(row.amount_cents)}</button></div></form>`}`;
+  return htmlResponse(page(ctx, { title: 'Invoice', noindex: true, body }));
 }
 async function linkPost(ctx, token) {
   const { env } = ctx;
@@ -198,7 +204,9 @@ async function linkPost(ctx, token) {
   if (!row) return notFound(ctx);
   const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(row.order_id).first();
   if (o.paid_at) return redirect(`/pay/${token}`);
-  const r = await startCheckout(env, ctx.url, { order: o, kind: row.kind, amountCents: row.amount_cents, label: `${o.item_name || 'Order'} (${o.public_id})`, successPath: `/pay/${token}`, cancelPath: `/pay/${token}` });
+  const v = invoiceView(o, ctx.S);
+  if (!v.consistent || v.total_cents !== row.amount_cents) return stale(ctx, token, 'This invoice does not match its payment link, so it can\u2019t be paid from here. Nothing was charged. Please ask us to send it again.');
+  const r = await startCheckout(env, ctx.url, { order: o, kind: row.kind, amountCents: row.amount_cents, taxCents: Number(o.tax_cents) || 0, description: invoiceText(v), label: `${o.item_name || 'Order'} (${o.public_id})`, successPath: `/pay/${token}`, cancelPath: `/pay/${token}` });
   if (r.error) return htmlResponse(page(ctx, { title: 'Payment', noindex: true, body: html`${flash('error', r.error)}<p><a href="/pay/${token}">Back</a></p>` }), 502);
   return redirect(r.redirectUrl);
 }

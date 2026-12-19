@@ -10,6 +10,7 @@ import { productRoutes } from '../src/routes/products.js';
 import { homepageRoutes } from '../src/routes/homepage.js';
 import { policyAdminRoutes } from '../src/routes/policies-admin.js';
 import { shipAdminRoutes } from '../src/routes/ship.js';
+import { invoiceRoutes } from '../src/routes/invoices.js';
 import { cardlyRoutes } from '../src/routes/cardly.js';
 
 let env, cookie;
@@ -58,7 +59,7 @@ test('every old /admin URL still opens (no 404, no lost screen)', async () => {
 });
 
 const PUBLIC_AUTH = /login|setup|forgot|reset|print-card/; // sign-in flow and the shared print stylesheet are not screens
-const routes = [...adminRoutes, ...allonaRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...shipAdminRoutes, ...cardlyRoutes].filter(([m, re]) => m === 'GET' && !PUBLIC_AUTH.test(re.source));
+const routes = [...adminRoutes, ...allonaRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...shipAdminRoutes, ...invoiceRoutes, ...cardlyRoutes].filter(([m, re]) => m === 'GET' && !PUBLIC_AUTH.test(re.source));
 const allPaths = SCREENS.flatMap((s) => s.paths.map((p) => [s, p]));
 
 test('drift: every real GET admin route belongs to a listed screen', () => {
