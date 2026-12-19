@@ -41,7 +41,7 @@ test('no Runware key: the button is off, in words, and a forged press spends not
 test('one press: 8 drafts on the Waiting tab, made with the library model on her key, each with a photo spot; Keep makes one print with it', async () => {
   const s = stub();
   const env = await makeEnv({ RUNWARE_API_KEY: KEY, RUNWARE_FETCH: s.f }); const cookie = await login(env);
-  assert.match(await text(await req(env, 'GET', '/admin/designs', { cookie })), /Make 8 designs \u2014 about 64 cents on your Runware account/);
+  assert.match(await text(await req(env, 'GET', '/admin/designs', { cookie })), /Make 8 designs \u2014 about 64 cents, covered by Sequoia/);
   const r = await make(env, cookie);
   assert.equal(r.status, 200); assert.match(await text(r), /8 new designs are waiting/);
   const post = s.calls.filter((c) => c.init.method === 'POST');
