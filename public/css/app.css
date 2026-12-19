@@ -209,9 +209,10 @@ a.card.occ{padding:0;margin:0;overflow:hidden;display:flex;flex-direction:column
 .occ-body .blurb{font-size:14px;line-height:1.45;color:var(--ink-soft);margin:0}
 .occ-body .sample{padding:0}
 .occ-more{margin:auto 0 0;padding-top:6px;font-weight:700;min-height:44px;display:flex;align-items:center}
-@media (max-width:719px){.occ-collage{grid-column:1/-1}.occ-grid .occ-one:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:719px){.occ-collage{grid-column:1/-1}.occ-grid .occ-one:last-child:nth-child(odd){grid-column:1/-1}.occ-grid .occ-one:last-child:nth-child(odd) .occ-pics img,.occ-grid .occ-one:last-child:nth-child(odd) .occ-ph{aspect-ratio:16/10}}
 @media (min-width:720px){.occ-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.occ-collage{grid-column:span 3}.occ-one{grid-column:span 2}}
 .group-blurb{margin:0 0 var(--space-3);color:var(--ink-soft)}
+.chips{display:flex;flex-wrap:wrap}
 .chips .chip{min-height:44px;display:inline-flex;align-items:center;margin:0 4px 6px 0;text-decoration:none}
 h2[id]{scroll-margin-top:72px}
 /* Admin: Home page photos and the release form */

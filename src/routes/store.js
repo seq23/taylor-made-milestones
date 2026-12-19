@@ -183,7 +183,7 @@ async function itemGet(ctx, slug) {
     const gone = await ctx.env.DB.prepare('SELECT i.name, i.category, c.name AS cname, c.active AS cactive FROM items i LEFT JOIN categories c ON c.slug=i.category WHERE i.slug=? AND i.active=0').bind(slug).first();
     if (gone) {
       const group = gone.cactive ? html`<a class="btn" href="/shop#${gone.category}">See ${gone.cname}</a> ` : html`<a class="btn" href="/shop">See the shop</a> `;
-      return htmlResponse(page(ctx, { title: 'This item isn\u2019t available right now', noindex: true, current: 'shop', body: html`<h1>This item isn\u2019t available right now</h1><p>We aren\u2019t making ${gone.name} at the moment. Here is where to look next.</p><p>${group}<a class="btn ghost" href="/custom">Make something custom</a></p>` }), 404);
+      return htmlResponse(page(ctx, { title: 'This item isn\u2019t available right now', noindex: true, current: 'shop', body: html`<h1>This item isn\u2019t available right now</h1><p>We aren\u2019t making ${gone.name} at the moment. Here is where to look next.</p><div class="actions">${group}<a class="btn ghost" href="/custom">Make something custom</a></div>` }), 404);
     }
   }
   if (!item) return htmlResponse(page(ctx, { title: 'Not found', body: html`<h1>We couldn\u2019t find that item</h1><p><a href="/shop">Back to the shop</a></p>` }), 404);
