@@ -89,7 +89,7 @@ async function main() {
   // product name -> admin id (the admin list shows names and ids, the public page shows slug and name)
   const list = await (await req('/admin/products')).text();
   const byName = new Map();
-  for (const m of list.matchAll(/<b>([^<]+)<\/b>[\s\S]*?href="\/admin\/products\/(\d+)"/g)) if (!byName.has(decode(m[1]))) byName.set(decode(m[1]), m[2]);
+  for (const m of list.matchAll(/<b>([^<]+)<\/b>(?:(?!<b>)[\s\S])*?href="\/admin\/products\/(\d+)"/g)) if (!byName.has(decode(m[1]))) byName.set(decode(m[1]), m[2]);
 
   let done = 0, failed = 0;
   for (const { file, slug } of jobs) {
