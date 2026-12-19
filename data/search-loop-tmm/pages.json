@@ -95,7 +95,8 @@
       "linked_from": [],
       "checks": {},
       "extra_queries": [
-        "how to make a memorial table"
+        "how to make a memorial table",
+        "memorial service table ideas"
       ]
     },
     {
@@ -141,6 +142,345 @@
       "facts": [
         "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
         "https://emilypost.com/advice/preparing-for-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "how-to-make-a-funeral-program-in-canva",
+      "query": "how to make a funeral program in canva",
+      "lane": "striking",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
+      ],
+      "signals": {
+        "words": 8,
+        "question": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 1
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/tmm/questions/how-to-make-a-funeral-program-in-canva/index.html",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "a8e063c72be69fb867ada964c134807a32e3a87c66a7da0424df746646ab8bb5",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "how to make a funeral program in word",
+        "how to make a funeral program for free",
+        "how to make a funeral program online free",
+        "how to make a funeral program in photoshop",
+        "how to make a funeral program in publisher",
+        "how to make a funeral program in powerpoint",
+        "how to make a funeral program booklet"
+      ]
+    },
+    {
+      "slug": "memorial-pins-for-a-funeral",
+      "query": "memorial pins for a funeral",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/memorial-pins-for-a-funeral/index.html",
+      "route": "/questions/memorial-pins-for-a-funeral/",
+      "url": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "e4e9032b9c83ce3f160804f800c8f0f9107fbf02bc7da200816f3310da0b80e5",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/preparing-for-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "memorial buttons for funeral",
+        "memorial pins for funerals near me",
+        "memorial pins for funeral nearby"
+      ]
+    },
+    {
+      "slug": "memorial-buttons-for-funeral-nearby",
+      "query": "memorial buttons for funeral nearby",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/memorial-buttons-for-funeral-nearby/index.html",
+      "route": "/questions/memorial-buttons-for-funeral-nearby/",
+      "url": "https://taylormademilestones.com/questions/memorial-buttons-for-funeral-nearby/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "710dc632d5f84f7ebca0019017f0162745e101de7793951df86ea72f16ff7e6d",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "memorial buttons for funeral near me",
+        "funeral keepsakes near me"
+      ]
+    },
+    {
+      "slug": "memory-table-ideas-for-funeral",
+      "query": "memory table ideas for funeral",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/memory-table-ideas-for-funeral/index.html",
+      "route": "/questions/memory-table-ideas-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "a0e647c964d988a8005c2f37ddb7338981fd7dd2a1f5848114c2e85d8b1838ef",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "memorial table ideas funeral home",
+        "memory jar ideas for funeral"
+      ]
+    },
+    {
+      "slug": "celebration-of-life-ideas-for-mom",
+      "query": "celebration of life ideas for mom",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/celebration-of-life-ideas-for-mom/index.html",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "c60cda2ba87733a570d26ca6ee4e7d32942f70071a03831ccf40a7e830330672",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "celebration of life ideas at home",
+        "celebration of life ideas for dad",
+        "celebration of life ideas for brother",
+        "celebration of life ideas for dog",
+        "celebration of life ideas for husband",
+        "celebration of life ideas pinterest",
+        "celebration of life ideas for child",
+        "celebration of life ideas party",
+        "celebration of life ideas uk"
+      ]
+    },
+    {
+      "slug": "pet-grave-memorial-ideas",
+      "query": "pet grave memorial ideas",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/pet-grave-memorial-ideas/index.html",
+      "route": "/questions/pet-grave-memorial-ideas/",
+      "url": "https://taylormademilestones.com/questions/pet-grave-memorial-ideas/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "cb150c487c576c2942e8cd8101dd3321d4e524e1d745f9e7374b6513ecc681f9",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "grave memorial ideas"
+      ]
+    },
+    {
+      "slug": "custom-gifts-for-funeral",
+      "query": "custom gifts for funeral",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/custom-gifts-for-funeral/index.html",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "526ec0f792a650e47e7488849428bb121e66a9fea460dd1ad87aed0b9ed0ed24",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/bereavement-questions-and-answers"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "gravesite-memorial-ideas",
+      "query": "gravesite memorial ideas",
+      "lane": "striking",
+      "score": 15,
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/gravesite-memorial-ideas/index.html",
+      "route": "/questions/gravesite-memorial-ideas/",
+      "url": "https://taylormademilestones.com/questions/gravesite-memorial-ideas/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "2745d6987b7ddf7165c78bca4352762c3c97d5853b15896d9ee229ea5f5c5ef9",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "graveside-memorial-ideas",
+      "query": "graveside memorial ideas",
+      "lane": "striking",
+      "score": 15,
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/graveside-memorial-ideas/index.html",
+      "route": "/questions/graveside-memorial-ideas/",
+      "url": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "d69c52f1d288258716148e2dc31823c5768ba0f386b61920b0fc265f26d2de78",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
       ],
       "linked_from": [],
       "checks": {}
@@ -223,6 +563,22 @@
         "b5 FAQ answer is 24 words (aim 40-60): \"How long should a memorial table be left up?\"",
         "b5 FAQ answer is 21 words (aim 40-60): \"Can I create a memorial table at home?\""
       ]
+    },
+    {
+      "query": "what to put on memorial headstones",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "off-audience: This search is about what to engrave on a headstone. That is a stone monument made by a monument company or cemetery, no"
+      ]
+    },
+    {
+      "query": "dog grave memorial ideas",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "off-audience: This search is about marking a dog's grave, which means stones, markers and garden pieces. Taylor-Made Milestones makes "
+      ]
     }
   ],
   "redirected": [
@@ -234,6 +590,266 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "matched_text": "how to decorate a memorial table",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/funeral-programs-memphis",
+      "route": "/funeral-programs-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Funeral Programs in Memphis | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program in word",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program for free",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program online free",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program in photoshop",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program in publisher",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program in powerpoint",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program booklet",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "memorial buttons for funeral",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "route": "/questions/memorial-pins-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "memorial pins for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "memorial buttons for funeral near me",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/memorial-buttons-for-funeral-nearby/",
+      "route": "/questions/memorial-buttons-for-funeral-nearby/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "Where Can You Get Memorial Buttons for a Funeral Near Memphis?",
+      "stage": "search"
+    },
+    {
+      "query": "memorial pins for funerals near me",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "route": "/questions/memorial-pins-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "memorial pins for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "memorial pins for funeral nearby",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "route": "/questions/memorial-pins-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "memorial pins for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "memorial table ideas funeral home",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "route": "/questions/memory-table-ideas-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "Memory Table Ideas for a Funeral or Memorial",
+      "stage": "search"
+    },
+    {
+      "query": "memorial service table ideas",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-decorate-a-memorial-table/",
+      "route": "/questions/how-to-decorate-a-memorial-table/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to decorate a memorial table",
+      "stage": "search"
+    },
+    {
+      "query": "memory jar ideas for funeral",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "route": "/questions/memory-table-ideas-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "memory table ideas for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas at home",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas for dad",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas for brother",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas for dog",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas for husband",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas pinterest",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas for child",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas party",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "celebration of life ideas uk",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "route": "/questions/celebration-of-life-ideas-for-mom/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "celebration of life ideas for mom",
+      "stage": "search"
+    },
+    {
+      "query": "funeral keepsakes near me",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/memorial-buttons-for-funeral-nearby/",
+      "route": "/questions/memorial-buttons-for-funeral-nearby/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Where Can You Get Memorial Buttons for a Funeral Near Memphis?",
+      "stage": "draft"
+    },
+    {
+      "query": "grave memorial ideas",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/pet-grave-memorial-ideas/",
+      "route": "/questions/pet-grave-memorial-ideas/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "pet grave memorial ideas",
       "stage": "search"
     }
   ]

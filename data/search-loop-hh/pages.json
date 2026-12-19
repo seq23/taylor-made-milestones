@@ -50,7 +50,13 @@
         "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving"
       ],
       "linked_from": [],
-      "checks": {}
+      "checks": {},
+      "extra_queries": [
+        "how to sign a sympathy card for a neighbor",
+        "how to sign a sympathy card for a coworker",
+        "sympathy card messages for a friend",
+        "sympathy card sayings for a friend"
+      ]
     },
     {
       "slug": "what-to-write-in-a-flower-card-for-a-funeral",
@@ -84,6 +90,363 @@
         "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
         "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
         "https://emilypost.com/advice/bereavement-questions-and-answers"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "what to write in a sympathy card for a funeral",
+        "what to write in a donation card for a funeral",
+        "what to write in a thank you card for a funeral",
+        "what to write in a thank you card for a funeral donation",
+        "what to write in a thank you card for a funeral director",
+        "what to write in a thank you card for a funeral gift",
+        "what to write in a thank you card for a funeral plant"
+      ]
+    },
+    {
+      "slug": "what-to-say-in-a-sympathy-card-for-a-neighbor",
+      "query": "what to say in a sympathy card for a neighbor",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 45,
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/index.html",
+      "route": "/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
+      "url": "https://heavenlyhello.co/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "efc8e79b0c61489e64798738252b6737b2b9203d80a9c5ad8a227719c30fe76e",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://emilypost.com/advice/bereavement-questions-and-answers"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/how-to-sign-sympathy-card-to-friend/index.html",
+          "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+          "before_hash": "088091144013ca8de165796ae9092d3b6190c39e2bc601b0ddafa19d9acf8c49",
+          "after_hash": "ffc5a26da899087c751ee7e835cdfbfa27450002678c2e30383761e1550c3f7e"
+        }
+      ],
+      "checks": {},
+      "extra_queries": [
+        "sympathy card messages for a neighbor"
+      ]
+    },
+    {
+      "slug": "sympathy-card-for-a-coworker",
+      "query": "sympathy card for a coworker",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 40,
+      "scores": {
+        "striking": 40,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/sympathy-card-for-a-coworker/index.html",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "ce9b6d6a7e1d7547162dd6dba77f14e82bec8d41969596528112da95537450c5",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://emilypost.com/advice/bereavement-questions-and-answers"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/how-to-sign-sympathy-card-to-friend/index.html",
+          "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+          "before_hash": "ffc5a26da899087c751ee7e835cdfbfa27450002678c2e30383761e1550c3f7e",
+          "after_hash": "19d2a577021e380a5d6b4a303451e1d216c83dedb76bb0fc67eea74e13c6f9ed"
+        }
+      ],
+      "checks": {},
+      "extra_queries": [
+        "what to write in a sympathy card for mother",
+        "what to write in a sympathy card for pet loss",
+        "what to write in a sympathy card for a client",
+        "what to write in a sympathy card uk",
+        "what to write in a sympathy card for patient",
+        "what to write in a sympathy card loss of dad",
+        "what to write in a sympathy card for a dog",
+        "what to write in a sympathy card message",
+        "what to write in a sympathy card for husband",
+        "what to write in a sympathy card for a pet"
+      ]
+    },
+    {
+      "slug": "what-to-say-to-someone-who-lost-a-loved-one-over-text",
+      "query": "what to say to someone who lost a loved one over text",
+      "lane": "striking",
+      "priority": "what to say to someone who lost a loved one",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 12,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/index.html",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "5b665a781ebb5783c5a378d15a707c3601dca5a27d0d9e1b1bdb764cd7170f90",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "what to say to someone who lost a loved one professionally",
+        "what to say to someone who lost a loved one in spanish",
+        "what to say to someone who lost a loved one in a card",
+        "what to say to someone who lost a loved one islam",
+        "what to say to someone who lost a loved one a year ago",
+        "what to say to someone who lost a loved one suddenly",
+        "what to say to somebody who lost a loved one",
+        "what to say when someone lost a loved one"
+      ]
+    },
+    {
+      "slug": "how-to-support-a-grieving-friend-long-distance",
+      "query": "how to support a grieving friend long distance",
+      "lane": "striking",
+      "priority": "how to support a grieving friend",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 8,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/how-to-support-a-grieving-friend-long-distance/index.html",
+      "route": "/questions/how-to-support-a-grieving-friend-long-distance/",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "f966dc09e4d42a42b7ed6e17e6ad43da4cda457c0dcf41eafc9bf93345ef9707",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://www.aarp.org/family-relationships/modern-manners-sending-condolences.html"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "how to support a grieving friend from afar",
+        "how to support a grieving friend during xmas",
+        "how to support a grieving friend megan devine",
+        "how to support a grieving friend from far away"
+      ]
+    },
+    {
+      "slug": "how-to-help-a-grieving-friend",
+      "query": "how to help a grieving friend",
+      "lane": "striking",
+      "priority": "how to support a grieving friend",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/how-to-help-a-grieving-friend/index.html",
+      "route": "/questions/how-to-help-a-grieving-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "2ff9030109100339e1f1d935b23a064c69b2d6b3fafa6e53c9d7918c254a1bf6",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "how to help a grieving friend who lost her husband",
+        "how to help a grieving friend video"
+      ]
+    },
+    {
+      "slug": "how-long-do-you-have-to-send-a-sympathy-card",
+      "query": "how long do you have to send a sympathy card",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/how-long-do-you-have-to-send-a-sympathy-card/index.html",
+      "route": "/questions/how-long-do-you-have-to-send-a-sympathy-card/",
+      "url": "https://heavenlyhello.co/questions/how-long-do-you-have-to-send-a-sympathy-card/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "d15dd3bdfd91cc022f85a1c22bb050c10178589d29188e3c7657618b685eabab",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/how-to-sign-sympathy-card-to-friend/index.html",
+          "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+          "before_hash": "19d2a577021e380a5d6b4a303451e1d216c83dedb76bb0fc67eea74e13c6f9ed",
+          "after_hash": "8de738b6af4cda77a9bc1d9926282398ce8bcc2425b3e791eb50e968a4b082bf"
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "slug": "what-to-write-in-a-sympathy-card-for-neighbor-who-passed",
+      "query": "what to write in a sympathy card for neighbor who passed",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 11,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/what-to-write-in-a-sympathy-card-for-neighbor-who-passed/index.html",
+      "route": "/questions/what-to-write-in-a-sympathy-card-for-neighbor-who-passed/",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-sympathy-card-for-neighbor-who-passed/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "5f734004d4066364df384845bc0f299e82ee09c3d4dff56d70b3f6b49a8e567d",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/how-to-sign-sympathy-card-to-friend/index.html",
+          "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+          "before_hash": "8de738b6af4cda77a9bc1d9926282398ce8bcc2425b3e791eb50e968a4b082bf",
+          "after_hash": "8a866cada2d856424a758a12873bd633290cd819179de8494908c6bca2f1adab"
+        },
+        {
+          "rel": "public/_q/hh/questions/what-to-write-in-a-flower-card-for-a-funeral/index.html",
+          "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+          "before_hash": "76478bc50bab3e1000dac082b9d963109ddcac01464331ca4b04340bedbd0331",
+          "after_hash": "6dfceab0f6727136434a6b79afc7c9ad81049941eed75c9fc24355628b1ae921"
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "slug": "what-do-you-say-to-comfort-a-grieving-friend",
+      "query": "what do you say to comfort a grieving friend",
+      "lane": "striking",
+      "priority": "how to support a grieving friend",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/what-do-you-say-to-comfort-a-grieving-friend/index.html",
+      "route": "/questions/what-do-you-say-to-comfort-a-grieving-friend/",
+      "url": "https://heavenlyhello.co/questions/what-do-you-say-to-comfort-a-grieving-friend/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "cf94a280b25e8e54df488f6975a78ec5dee29d83e90207bd7c5a1ac2d91df5b1",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
       ],
       "linked_from": [],
       "checks": {}
@@ -155,6 +518,15 @@
         "b5 FAQ answer is 20 words (aim 40-60): \"How soon should I send a sympathy card?\"",
         "b5 FAQ answer is 25 words (aim 40-60): \"Can I include a gift or donation with my sympathy \""
       ]
+    },
+    {
+      "query": "what to write in sympathy card for a neighbor",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 32 chars (aim 120-160)",
+        "a claim this site never makes: \"message from beyond\""
+      ]
     }
   ],
   "redirected": [
@@ -196,6 +568,616 @@
       "kind": "reserved",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "matched_text": "A Card for a Widow or Widower: What to Write | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign a sympathy card for a neighbor",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign a sympathy card for a coworker",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card messages for a friend",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card sayings for a friend",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card message for a coworker",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card for coworker loss of mother",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card messages for a neighbor",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
+      "route": "/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "what to say in a sympathy card for a neighbor",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of mother",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of father",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of husband",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for loss",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for a family member",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of wife",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of son",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to someone who lost a loved one professionally",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to someone who lost a loved one in spanish",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to someone who lost a loved one in a card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to someone who lost a loved one islam",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to someone who lost a loved one a year ago",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to someone who lost a loved one suddenly",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "how to support a grieving friend from afar",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "route": "/questions/how-to-support-a-grieving-friend-long-distance/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to support a grieving friend long distance",
+      "stage": "search"
+    },
+    {
+      "query": "how to support a grieving friend during xmas",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "route": "/questions/how-to-support-a-grieving-friend-long-distance/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to support a grieving friend long distance",
+      "stage": "draft"
+    },
+    {
+      "query": "how to support a grieving friend megan devine",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "route": "/questions/how-to-support-a-grieving-friend-long-distance/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to support a grieving friend long distance",
+      "stage": "draft"
+    },
+    {
+      "query": "how to support a grieving friend from far away",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "route": "/questions/how-to-support-a-grieving-friend-long-distance/",
+      "kind": "engine",
+      "matched_by": "same wording",
+      "matched_text": "How do you support a grieving friend from far away?",
+      "stage": "search"
+    },
+    {
+      "query": "how to help a grieving friend who lost her husband",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "route": "/questions/how-to-help-a-grieving-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to help a grieving friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to help a grieving friend video",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "route": "/questions/how-to-help-a-grieving-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "how to help a grieving friend",
+      "stage": "search"
+    },
+    {
+      "query": "how soon to send a sympathy card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "how long to send a sympathy card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "how to send a sympathy card via text",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "draft"
+    },
+    {
+      "query": "how long is too long to send a sympathy card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "how long is too late to send a sympathy card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.83 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for a funeral",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a donation card for a funeral",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral donation",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral director",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral gift",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral plant",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "what do i write in a sympathy card for a neighbour",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign a sympathy card for a coworkers family member",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign a sympathy card for a coworker quotes",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign off a sympathy card for a coworker",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "how to write a sympathy note for a coworker",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to say in sympathy card for a coworker",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "what to put on a sympathy card for a coworker",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for a coworkers family member",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a condolence card coworker",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for a colleague",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for family",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for mother",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for pet loss",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for a client",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card uk",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for patient",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card loss of dad",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for a dog",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card message",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for husband",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card for a pet",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to somebody who lost a loved one",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.63 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "what to say when someone lost a loved one",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "route": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.71 >= 0.5)",
+      "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
       "stage": "search"
     }
   ]

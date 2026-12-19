@@ -1,22 +1,22 @@
 {
   "schema": "search-loop-cap-v1",
-  "max_live_pages": 10,
-  "config_value": 10,
-  "reason": "held at 10: no Search Console numbers to judge results (Search Console: no Search Console property configured (gsc.site_url / its env var)); the cap never grows without data",
+  "max_live_pages": 30,
+  "config_value": 30,
+  "reason": "held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data",
   "last_eval_week": "2026-W51",
   "history": [
     {
-      "at": "2026-12-19T07:08:09.547Z",
+      "at": "2026-12-19T12:51:38.592Z",
       "from": null,
-      "to": 10,
-      "reason": "set from the site config (cap.max_live_pages 10)"
+      "to": 30,
+      "reason": "set from the site config (cap.max_live_pages 30)"
     },
     {
-      "at": "2026-12-19T07:06:58.803Z",
+      "at": "2026-12-19T12:51:38.335Z",
       "week": "2026-W51",
-      "from": 10,
-      "to": 10,
-      "reason": "held at 10: no Search Console numbers to judge results (Search Console: no Search Console property configured (gsc.site_url / its env var)); the cap never grows without data"
+      "from": 30,
+      "to": 30,
+      "reason": "held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data"
     }
   ],
   "held": {}

@@ -3,11 +3,11 @@
   "week": "2026-W51",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-19T12:48:15.961Z",
-  "state": "slow",
-  "published": 2,
+  "generated_at": "2026-12-19T12:58:52.857Z",
+  "state": "running",
+  "published": 10,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
-  "pace": 2,
+  "pace": 12,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "ai_bot_hits": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
@@ -39,18 +39,384 @@
       "strengthen": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "at": "2026-12-19"
+    },
+    {
+      "query": "how to sign a sympathy card for a neighbor",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to sign a sympathy card for a coworker",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "sympathy card messages for a friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "sympathy card sayings for a friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "sympathy card message for a coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "sympathy card for coworker loss of mother",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "sympathy card messages for a neighbor",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of mother",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of father",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of husband",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for loss",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for a family member",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of wife",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of son",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say to someone who lost a loved one professionally",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say to someone who lost a loved one in spanish",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say to someone who lost a loved one in a card",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say to someone who lost a loved one islam",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say to someone who lost a loved one a year ago",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say to someone who lost a loved one suddenly",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to support a grieving friend from afar",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to support a grieving friend during xmas",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to support a grieving friend megan devine",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to support a grieving friend from far away",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "matched_by": "same wording",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to help a grieving friend who lost her husband",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to help a grieving friend video",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how soon to send a sympathy card",
+      "strengthen": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how long to send a sympathy card",
+      "strengthen": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to send a sympathy card via text",
+      "strengthen": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how long is too long to send a sympathy card",
+      "strengthen": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how long is too late to send a sympathy card",
+      "strengthen": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "matched_by": "high token overlap (0.83 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for a funeral",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a donation card for a funeral",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral donation",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral director",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral gift",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a thank you card for a funeral plant",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what do i write in a sympathy card for a neighbour",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to sign a sympathy card for a coworkers family member",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to sign a sympathy card for a coworker quotes",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to sign off a sympathy card for a coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to write a sympathy note for a coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say in sympathy card for a coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to put on a sympathy card for a coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for a coworkers family member",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a condolence card coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for a colleague",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for family",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for mother",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for pet loss",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for a client",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card uk",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for patient",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card loss of dad",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for a dog",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card message",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for husband",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card for a pet",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say to somebody who lost a loved one",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.63 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to say when someone lost a loved one",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "matched_by": "high token overlap (0.71 >= 0.5)",
+      "at": "2026-12-19"
     }
   ],
   "cap": {
-    "max_live_pages": 5,
-    "live": 2,
-    "room": 3,
-    "why": "held at 5: no Search Console numbers to judge results (Search Console: no Search Console property configured (gsc.site_url / its env var)); the cap never grows without data"
+    "max_live_pages": 30,
+    "live": 10,
+    "room": 20,
+    "why": "held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data"
   },
   "notes": [
-    "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD distinct gate: 2 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")"
+    "NAMED NOTE [CAP_HELD_NO_DATA] cap held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data",
+    "BUILD distinct gate: 61 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")"
   ],
   "lanes": {
     "ratio": {
@@ -64,7 +430,7 @@
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 2,
+      "pages": 10,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -86,7 +452,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 4
+    "could_not_tell": 5
   },
   "comparison": {
     "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
