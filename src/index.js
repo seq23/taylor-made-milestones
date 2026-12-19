@@ -29,11 +29,14 @@ export function securityHeaders(env) {
 }
 
 // A POST from another website is refused. The Stripe webhook is the one exempt path (it has no browser, it has a signature).
+// The browser's own Sec-Fetch-Site wins when present. Our Referrer-Policy is no-referrer, so Chrome sends
+// "Origin: null" on our own form posts; "null" alone never proves cross-site when Sec-Fetch-Site says same-origin.
 export function crossSite(request, url) {
+  const site = request.headers.get('sec-fetch-site');
+  if (site) return !(site === 'same-origin' || site === 'none');
   const origin = request.headers.get('origin');
-  if (origin && origin !== url.origin) return true;
-  if (request.headers.get('sec-fetch-site') === 'cross-site') return true;
-  return false;
+  if (origin === 'null') return true;
+  return Boolean(origin && origin !== url.origin);
 }
 
 export async function handle(request, env, ctx0 = {}) {
