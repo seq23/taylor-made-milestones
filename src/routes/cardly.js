@@ -7,7 +7,7 @@ import { adminAct, queueNow, syncPlaced, pagesFor, LOW_BALANCE, TOPUP_URL } from
 
 const LABEL = {
   waiting: ['Waiting to print', ''], needs_art_ok: ['Check the art', 'alert'], no_credit: ['Held: add Cardly credit', 'alert'], held: ['Held', 'alert'], placing: ['Sending', ''],
-  placed: ['Ordered at Cardly', 'ok'], printed: ['Printing at Cardly', 'ok'], mailed: ['Mailed', 'ok'], failed: ['Needs you', 'alert'], hand_mailed: ['Mailed by hand', 'ok']
+  placed: ['Ordered at Cardly', 'ok'], printed: ['Printing at Cardly', 'ok'], mailed: ['Mailed', 'ok'], failed: ['Needs you', 'alert'], hand_mailed: ['Mailed by hand', 'ok'], cancelled: ['Cancelled by the customer', '']
 };
 const safeUrl = (u) => (typeof u === 'string' && u.startsWith('https://') ? u : null);
 const when = (iso) => (iso ? String(iso).slice(0, 16).replace('T', ' ') + ' UTC' : '');
@@ -17,7 +17,7 @@ const act = (c, name, label, cls = 'btn') => html`<form method="post" action="/a
 async function cardsGet(ctx) {
   const { env, S } = ctx;
   const { results } = await env.DB.prepare(`SELECT c.*, o.public_id, k.status AS ps, k.reason, k.preview_card_url, k.preview_envelope_url, k.dispatch_date, k.arrive_min, k.arrive_max, k.next_at, k.cardly_order_id
-    FROM cards c JOIN orders o ON o.id=c.order_id LEFT JOIN card_prints k ON k.card_id=c.id WHERE c.status IN ('paid','printed','mailed')
+    FROM cards c JOIN orders o ON o.id=c.order_id LEFT JOIN card_prints k ON k.card_id=c.id WHERE c.status IN ('paid','printed','mailed','cancelled')
     ORDER BY CASE c.status WHEN 'mailed' THEN 1 ELSE 0 END, c.id DESC LIMIT 200`).all();
   let bal = null;
   if (env.CARDLY_API_KEY) { try { const b = await getBalance(env); bal = Number.isFinite(b) ? b : null; } catch { bal = null; } }
@@ -35,7 +35,7 @@ ${['held', 'failed', 'no_credit', 'needs_art_ok'].includes(c.ps) ? act(c, 'retry
 ${c.ps === 'needs_art_ok' ? act(c, 'artok', 'Art looks right') : ''}
 ${(!c.ps && c.status === 'paid') || c.ps === 'waiting' ? act(c, 'send', c.ps ? 'Send now' : 'Send to Cardly') : ''}
 ${['waiting', 'needs_art_ok', 'no_credit', 'failed'].includes(c.ps) ? act(c, 'hold', 'Hold', 'btn ghost') : ''}
-${!inCardly && c.status !== 'mailed' ? act(c, 'hand', 'Mark hand-mailed', 'btn ghost') : ''}`;
+${!inCardly && !['mailed', 'cancelled'].includes(c.status) ? act(c, 'hand', 'Mark hand-mailed', 'btn ghost') : ''}`;
     const pv = [safeUrl(c.preview_card_url) && html`<a href="${c.preview_card_url}" target="_blank" rel="noopener">Cardly card preview</a>`, safeUrl(c.preview_envelope_url) && html`<a href="${c.preview_envelope_url}" target="_blank" rel="noopener">envelope</a>`].filter(Boolean);
     return html`<div class="qrow"><span class="what"><b>${c.occasion_name}</b> for ${c.recipient || 'someone'} <small>${c.public_id} \u00b7 card ${c.position}</small>
 ${c.reason ? html`<small class="err">${c.reason}</small>` : ''}${c.ps === 'waiting' && c.next_at ? html`<small>Prints after ${when(c.next_at)}</small>` : ''}${c.arrive_min ? html`<small>Arrives about ${c.arrive_min}${c.arrive_max && c.arrive_max !== c.arrive_min ? ' to ' + c.arrive_max : ''}${c.dispatch_date ? ', sent ' + c.dispatch_date : ''}</small>` : ''}</span>
