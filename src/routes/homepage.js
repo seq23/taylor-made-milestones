@@ -1,12 +1,12 @@
 // /admin/homepage: Brittny changes the pictures on the shop home page. Every spot on the page is listed in page order with its picture.
-// "Change photo" puts a new photo on that product in place; "Show a different product" picks another active product that has a photo.
+// "Suggest this photo" makes a before-and-after suggestion that goes live only when Apply is pressed on Page text; "Show a different product" picks another active product that has a photo.
 // Her picks live in ONE settings row (home_photos); an empty pick means the standard choice. A missing or retired pick falls back, never a broken tile.
 // Also /admin/release: the one-page next-of-kin photo release, printable.
 import { html, raw, redirect, formData } from '../lib/util.js';
 import { flash } from '../lib/layout.js';
 import { setSetting } from '../lib/db.js';
 import { HOME_SPOTS, HOME_SETTING, resolveSpots } from '../lib/catalog-layout.js';
-import { putProductPhoto, dropPhotoIfUnused } from '../lib/productphoto.js';
+import { stagePhoto, runTool } from '../lib/allona.js';
 import { view, guard } from './admin.js';
 import { isSample } from './store.js';
 
@@ -24,11 +24,11 @@ async function screen(ctx, msg = null, kind = 'ok') {
     const chosen = picks[sp.id] && it && picks[sp.id] === it.slug ? it.slug : '';
     return html`<li class="hp-spot"><div class="hp-pic">${it ? html`<img src="/img/product/${it.slug}?v=${it.photo_key.slice(-6)}" alt="${it.name}" width="96" height="96">` : html`<span class="hp-none">No photo</span>`}</div>
 <div class="hp-main"><h3>${n + 1}. ${sp.label}</h3><p class="small">${it ? html`Showing <b>${it.name}</b>${chosen ? ' (your pick)' : ' (standard picture)'}. ${isSample(it) ? 'This is a computer-made sample picture.' : 'This is your own photo.'}` : 'Nothing with a photo to show here yet, so the home page shows a plain tile.'}</p>
-<form method="post" action="/admin/homepage/photo" enctype="multipart/form-data" class="hp-form"><input type="hidden" name="spot" value="${sp.id}"><label class="sr" for="f-${sp.id}">Photo for ${sp.label}</label><input id="f-${sp.id}" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><button class="btn small">Change photo</button></form>
+<form method="post" action="/admin/homepage/photo" enctype="multipart/form-data" class="hp-form"><input type="hidden" name="spot" value="${sp.id}"><label class="sr" for="f-${sp.id}">Photo for ${sp.label}</label><input id="f-${sp.id}" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><button class="btn small">Suggest this photo</button></form>
 <form method="post" action="/admin/homepage/pick" class="hp-form"><input type="hidden" name="spot" value="${sp.id}"><label class="sr" for="p-${sp.id}">Show a different product in ${sp.label}</label><select id="p-${sp.id}" name="slug"><option value="">The standard picture</option>${choices.map((c) => html`<option value="${c.slug}" ${chosen === c.slug ? raw('selected') : ''}>${c.name}</option>`)}</select><button class="btn small ghost">Show this one</button></form></div></li>`;
   });
   const body = html`<h1>Home page photos</h1>${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
-<p>These are the pictures on the shop home page, in the order they appear. <b>Change photo</b> puts a new photo on that product, so it also changes on the product's own page. <b>Show this one</b> only swaps which product is shown here.</p>
+<p>These are the pictures on the shop home page, in the order they appear. <b>Suggest this photo</b> shows the old and new picture side by side on <a href="/admin/text">Page text</a>; the new one goes on that product (so also on its own page) only when you press Apply there, and Undo brings the old one back. <b>Show this one</b> only swaps which product is shown here.</p>
 <p class="small">A photo you upload here counts as your own and loses the "sample picture" caption. Photos of a person who has died need the family's signed OK first: <a href="/admin/release">print the photo release</a>.</p>
 <ol class="hp-list">${rows}</ol>`;
   return view(ctx, 'homepage', 'Home page photos', body);
@@ -45,12 +45,18 @@ async function changePhoto(ctx) {
   const target = resolveSpots(S[HOME_SETTING], items).find((s) => s.id === spot.id);
   const item = target.item || target.plain;
   if (!item) return screen(ctx, 'There is no product in that spot to put a photo on. Show a product there first.', 'error');
-  const put = await putProductPhoto(env, fd.get('photo'));
-  if (put.none) return screen(ctx, 'Choose a photo first.', 'error');
-  if (put.error) return screen(ctx, put.error, 'error');
-  await env.DB.prepare('UPDATE items SET photo_key=?, real_photo_key=? WHERE id=?').bind(put.key, put.key, item.id).run();
-  for (const k of new Set([item.photo_key, item.real_photo_key])) await dropPhotoIfUnused(env, k);
-  return screen(ctx, `Done. ${item.name} now shows your photo.`);
+  // A new photo is never put on the site here: it is stored, shown as a suggestion (old and new side by side) on Page text, and goes
+  // live only when Brittny presses Apply there. Undo puts the old photo back; the old file is kept.
+  const up = await stagePhoto(env, 'manual', fd.get('photo'));
+  if (up.none) return screen(ctx, 'Choose a photo first.', 'error');
+  if (up.error) return screen(ctx, up.error, 'error');
+  const r = await runTool(env, S, 'manual', 'propose_photo_change', { spot: spot.id, staged_id: up.id, reason: 'Brittny chose this photo' });
+  if (r.error) {
+    await env.DB.prepare('DELETE FROM staged_photos WHERE id=?').bind(up.id).run();
+    await env.R2.delete(up.key);
+    return screen(ctx, r.error, 'error');
+  }
+  return redirect('/admin/text#waiting');
 }
 
 async function pickProduct(ctx) {

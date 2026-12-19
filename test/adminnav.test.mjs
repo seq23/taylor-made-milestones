@@ -8,6 +8,7 @@ import { adminRoutes } from '../src/routes/admin.js';
 import { allonaRoutes } from '../src/routes/allona.js';
 import { productRoutes } from '../src/routes/products.js';
 import { homepageRoutes } from '../src/routes/homepage.js';
+import { pagetextRoutes } from '../src/routes/pagetext.js';
 import { policyAdminRoutes } from '../src/routes/policies-admin.js';
 import { shipAdminRoutes } from '../src/routes/ship.js';
 import { invoiceRoutes } from '../src/routes/invoices.js';
@@ -60,7 +61,7 @@ test('every old /admin URL still opens (no 404, no lost screen)', async () => {
 });
 
 const PUBLIC_AUTH = /login|setup|forgot|reset|print-card/; // sign-in flow and the shared print stylesheet are not screens
-const routes = [...adminRoutes, ...allonaRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...shipAdminRoutes, ...invoiceRoutes, ...designRoutes, ...cardlyRoutes].filter(([m, re]) => m === 'GET' && !PUBLIC_AUTH.test(re.source));
+const routes = [...adminRoutes, ...allonaRoutes, ...productRoutes, ...homepageRoutes, ...pagetextRoutes, ...policyAdminRoutes, ...shipAdminRoutes, ...invoiceRoutes, ...designRoutes, ...cardlyRoutes].filter(([m, re]) => m === 'GET' && !PUBLIC_AUTH.test(re.source));
 const allPaths = SCREENS.flatMap((s) => s.paths.map((p) => [s, p]));
 
 test('drift: every real GET admin route belongs to a listed screen', () => {
@@ -79,7 +80,7 @@ test('How do I...? link is on every admin page and opens a guide built from the 
   const h = await get('/admin/help');
   for (const s of SCREENS.filter((x) => x.key !== 'help')) { assert.ok(h.includes(s.where.replace(/&/g, '&amp;')), s.key + ' is in the guide'); assert.ok(h.includes(`href="${s.href}"`), s.key + ' has an Open button'); }
   const anon = await req(env, 'GET', '/admin/help'); assert.equal(anon.status, 303); assert.equal(loc(anon), '/admin/login');
-  assert.equal(navOf(await get('/admin/settings')).length, 4, 'help is a link, not a sixth tab');
+  assert.equal(navOf(await get('/admin/settings')).length, 5, 'help is a link, not a sixth tab');
 });
 
 test("Allona's how-to guide is generated from the same screen list", async () => {

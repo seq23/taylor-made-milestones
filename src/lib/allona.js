@@ -15,6 +15,9 @@
 import { NUM_SETTINGS, parseNumSetting } from './config.js';
 import { getPolicy, savePolicy, POLICY_SLUGS, unknownTokens, tokenValues } from './policies.js';
 import { guideText } from './adminscreens.js';
+import { SITE_TEXT, TEXT_BY_KEY, checkText, loadSiteText, PHOTO_KEY } from './sitetext.js';
+import { putProductPhoto } from './productphoto.js';
+import { HOME_SPOTS, HOME_SETTING, resolveSpots } from './catalog-layout.js';
 import { nowIso, money, dollarsToCents, clean } from './util.js';
 
 export const ALLONA_MODEL = 'claude-sonnet-5-5';
@@ -56,7 +59,10 @@ export const TOOLS = [
   { name: 'get_policy', description: 'The current text of one policy page. slug: terms, privacy, returns, shipping, photo-rights, ai or checkout.', input_schema: { type: 'object', properties: { slug: { type: 'string' } }, required: ['slug'], additionalProperties: false } },
   { name: 'propose_setting_change', description: 'Suggest changing one setting. Nothing changes until Brittny presses Apply. Dollar settings take dollars (e.g. "12" or "12.50"), percents a number, on/off settings "on" or "off".', input_schema: { type: 'object', properties: { key: { type: 'string' }, new_value: { type: 'string' }, reason: { type: 'string' } }, required: ['key', 'new_value', 'reason'], additionalProperties: false } },
   { name: 'propose_product_change', description: 'Suggest changing one field of one product: name, blurb (the description), price (dollars; only for products with one price), active ("on" to sell, "off" to retire it: it leaves the shop, the home page and search), or lead_days. Nothing changes until Brittny presses Apply.', input_schema: { type: 'object', properties: { product_id: { type: 'integer' }, field: { type: 'string', enum: Object.keys(PRODUCT_FIELDS) }, new_value: { type: 'string' }, reason: { type: 'string' } }, required: ['product_id', 'field', 'new_value', 'reason'], additionalProperties: false } },
-  { name: 'propose_policy_edit', description: 'Suggest replacing one exact piece of text in a policy with new text. find must appear exactly once in the current policy (copy it from get_policy). Nothing changes until Brittny presses Apply; the old version is kept.', input_schema: { type: 'object', properties: { slug: { type: 'string' }, find: { type: 'string' }, replace: { type: 'string' }, reason: { type: 'string' } }, required: ['slug', 'find', 'replace', 'reason'], additionalProperties: false } }
+  { name: 'propose_policy_edit', description: 'Suggest replacing one exact piece of text in a policy with new text. find must appear exactly once in the current policy (copy it from get_policy). Nothing changes until Brittny presses Apply; the old version is kept.', input_schema: { type: 'object', properties: { slug: { type: 'string' }, find: { type: 'string' }, replace: { type: 'string' }, reason: { type: 'string' } }, required: ['slug', 'find', 'replace', 'reason'], additionalProperties: false } },
+  { name: 'get_page_text', description: 'The page lines Brittny can change from Page text, each with its key, where it shows, its longest length and its text right now. Call it before propose_text_change.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'propose_text_change', description: 'Suggest new words for one page line (keys from get_page_text). Nothing changes until Brittny presses Apply; she sees before and after and can Undo. Never put a price in a line. Heavenly Hello lines must never claim the card is a real message from the person who died, any medium, spirit or channeling, or that a card cures grief; such a line is refused.', input_schema: { type: 'object', properties: { key: { type: 'string', enum: SITE_TEXT.map((t) => t.key) }, new_text: { type: 'string' }, reason: { type: 'string' } }, required: ['key', 'new_text', 'reason'], additionalProperties: false } },
+  { name: 'propose_photo_change', description: 'Suggest putting the photo Brittny just attached on one home page spot. staged_id is the number in her message ("photo attached: #N"); you can never make or find a photo yourself. Nothing changes until Brittny presses Apply; she sees the old and new picture side by side and can Undo. Never a customer\u2019s photo.', input_schema: { type: 'object', properties: { spot: { type: 'string', enum: HOME_SPOTS.map((s) => s.id) }, staged_id: { type: 'integer' }, reason: { type: 'string' } }, required: ['spot', 'staged_id', 'reason'], additionalProperties: false } }
 ];
 
 const priceOf = (it) => {
@@ -155,11 +161,36 @@ export function checkPolicy(row, find, replace) {
   return { old: row.body_md, value: row.body_md.replace(f, () => r), find: f, replace: r };
 }
 
+// The home page spot a photo change targets: her pick if there is one, else the standard product (same rule the Home page screen uses).
+async function photoTarget(env, S, spotId) {
+  const spot = HOME_SPOTS.find((s) => s.id === spotId);
+  if (!spot) return { error: 'That spot is not on the home page.' };
+  const items = new Map((await env.DB.prepare('SELECT * FROM items WHERE active=1').all()).results.map((i) => [i.slug, i]));
+  const t = resolveSpots(S[HOME_SETTING], items).find((x) => x.id === spot.id);
+  const item = t && (t.item || t.plain);
+  if (!item) return { error: 'There is no product in that spot to put a photo on.' };
+  return { spot, item };
+}
+const photoPair = (it) => JSON.stringify({ photo_key: it.photo_key ?? null, real_photo_key: it.real_photo_key ?? null });
+
 async function propose(env, S, convo, name, input) {
   const add = async (kind, target, field, label, old, value, reason) => {
     const { meta } = await env.DB.prepare('INSERT INTO ask_changes(convo,kind,target,field,label,old_value,new_value,reason,created_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(convo, kind, String(target), field, label, old, value, clean(reason, 500), nowIso()).run();
     return { proposed: true, change_id: meta.last_row_id, note: 'Shown to Brittny with Apply and Discard buttons. Tell her what you suggested and why; do not say it is done.' };
   };
+  if (name === 'propose_text_change') {
+    const c = checkText(input.key, input.new_text); if (c.error) return { error: c.error };
+    const old = (await env.DB.prepare('SELECT value FROM site_text WHERE key=?').bind(input.key).first())?.value ?? '';
+    if (old === c.value) return { error: 'That is already the text on the page.' };
+    return add('text', input.key, 'value', `${TEXT_BY_KEY[input.key].where}`, old, c.value, input.reason);
+  }
+  if (name === 'propose_photo_change') {
+    const st = await env.DB.prepare('SELECT * FROM staged_photos WHERE id=? AND convo=?').bind(parseInt(input.staged_id, 10) || 0, convo).first();
+    if (!st) return { error: 'No attached photo with that number in this conversation. Ask Brittny to attach the photo again.' };
+    if (!PHOTO_KEY.test(st.r2_key) || !(await env.R2.head(st.r2_key))) return { error: 'That photo is no longer stored. Ask Brittny to attach it again.' };
+    const t = await photoTarget(env, S, input.spot); if (t.error) return { error: t.error };
+    return add('photo', t.item.id, 'photo', `${t.spot.label}: new photo for ${t.item.name}`, photoPair(t.item), JSON.stringify({ photo_key: st.r2_key, real_photo_key: st.r2_key }), input.reason);
+  }
   if (name === 'propose_setting_change') {
     const c = checkSetting(S, input.key, input.new_value); if (c.error) return { error: c.error };
     if (c.old === c.value) return { error: 'That is already the current value.' };
@@ -189,6 +220,7 @@ export async function runTool(env, S, convo, name, input = {}) {
     if (name === 'get_order') return await getOrder(env, input);
     if (name === 'list_products') return await listProducts(env);
     if (name === 'get_settings') return getSettings(S);
+    if (name === 'get_page_text') { const t = await loadSiteText(env); return SITE_TEXT.map((x) => ({ key: x.key, shows_on: x.where, longest: x.max, text_now: t(x.key) })); }
     if (name === 'get_policy') { if (!POLICY_SLUGS.includes(input.slug)) return { error: 'No policy with that name.' }; const r = await getPolicy(env, input.slug); return r ? { title: r.title, version: r.version, text: r.body_md } : { error: 'Not found.' }; }
     if (name.startsWith('propose_')) return await propose(env, S, convo, name, input);
     return { error: 'Unknown tool.' };
@@ -205,9 +237,29 @@ async function currentValue(env, S, ch) {
     return String(ch.field === 'active' ? it.active : ch.field === 'lead_days' ? it.lead_days : it[ch.field] ?? '');
   }
   if (ch.kind === 'policy') { const r = await getPolicy(env, ch.target); return r ? r.body_md : null; }
+  if (ch.kind === 'text') return (await env.DB.prepare('SELECT value FROM site_text WHERE key=?').bind(ch.target).first())?.value ?? '';
+  if (ch.kind === 'photo') { const it = await env.DB.prepare('SELECT photo_key, real_photo_key FROM items WHERE id=?').bind(Number(ch.target)).first(); return it ? photoPair(it) : null; }
   return null;
 }
-async function writeValue(env, S, ch, value, note) {
+async function writeValue(env, S, ch, value, note, undo = false) {
+  if (ch.kind === 'text') {
+    // Applying re-checks the words; undo puts back exactly what was there (it passed when it went live), so it can never be refused for wording.
+    let v = value;
+    if (!undo && v !== '') { const c = checkText(ch.target, v); if (c.error) return c.error; v = c.value; }
+    if (!TEXT_BY_KEY[ch.target]) return 'That line can\u2019t be changed here.';
+    if (v === '') await env.DB.prepare('DELETE FROM site_text WHERE key=?').bind(ch.target).run();
+    else await env.DB.prepare('INSERT INTO site_text(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at').bind(ch.target, v, nowIso()).run();
+    return null;
+  }
+  if (ch.kind === 'photo') {
+    let v; try { v = JSON.parse(value); } catch { return 'That photo change is damaged, so nothing was changed.'; }
+    const ok = (k) => k === null || (typeof k === 'string' && k.length < 200 && !k.includes('..'));
+    if (!v || !ok(v.photo_key) || !ok(v.real_photo_key)) return 'That photo change is damaged, so nothing was changed.';
+    if (!undo && (!PHOTO_KEY.test(v.photo_key || '') || v.real_photo_key !== v.photo_key)) return 'That is not a photo this site stored, so nothing was changed.';
+    for (const k of new Set([v.photo_key, v.real_photo_key])) if (k && !(await env.R2.head(k))) return undo ? 'The earlier photo file is no longer stored, so it cannot be put back. Nothing was changed.' : 'The new photo file is no longer stored, so nothing was changed.';
+    await env.DB.prepare('UPDATE items SET photo_key=?, real_photo_key=? WHERE id=?').bind(v.photo_key, v.real_photo_key, Number(ch.target)).run();
+    return null;
+  }
   if (ch.kind === 'setting') {
     const c = checkSetting(S, ch.target, ch.target in NUM_BY_KEY && NUM_BY_KEY[ch.target].kind === 'dollars' ? String(Number(value) / 100) : FLAG_SETTINGS[ch.target] ? (value === '1' ? 'on' : 'off') : value);
     if (c.error) return c.error;
@@ -228,23 +280,39 @@ async function writeValue(env, S, ch, value, note) {
   if (ch.kind === 'policy') { const r = await getPolicy(env, ch.target); await savePolicy(env, S, ch.target, { title: r.title, body: value, note }); return null; }
   return 'Unknown change.';
 }
+// A discarded photo proposal owns its attached file: delete it unless a product or another live suggestion still points at it.
+async function dropStagedPhoto(env, ch) {
+  try {
+    const key = JSON.parse(ch.new_value).photo_key; if (!key || !PHOTO_KEY.test(key)) return;
+    const inUse = await env.DB.prepare("SELECT 1 FROM items WHERE photo_key=? OR real_photo_key=? UNION ALL SELECT 1 FROM ask_changes WHERE id<>? AND kind='photo' AND status NOT IN ('discarded') AND (new_value LIKE ? OR old_value LIKE ?) LIMIT 1").bind(key, key, ch.id, `%${key}%`, `%${key}%`).first();
+    if (inUse) return;
+    await env.R2.delete(key); await env.DB.prepare('DELETE FROM staged_photos WHERE r2_key=?').bind(key).run();
+  } catch { /* leaving a file behind is harmless; deleting the wrong one is not */ }
+}
 export async function decide(env, S, id, action) {
   const ch = await env.DB.prepare('SELECT * FROM ask_changes WHERE id=?').bind(id).first();
   if (!ch) return { error: 'That suggestion is gone.' };
   const set = (status) => env.DB.prepare('UPDATE ask_changes SET status=?, decided_at=? WHERE id=?').bind(status, nowIso(), id).run();
-  if (action === 'discard') { if (ch.status !== 'pending') return { error: 'Already decided.' }; await set('discarded'); return { ok: 'Discarded. Nothing changed.' }; }
+  if (action === 'discard') { if (ch.status !== 'pending') return { error: 'Already decided.' }; await set('discarded'); if (ch.kind === 'photo') await dropStagedPhoto(env, ch); return { ok: 'Discarded. Nothing changed.' }; }
   const cur = await currentValue(env, S, ch);
+  // Each press first CLAIMS the row (pending -> applying, applied -> undoing) in one statement, so two taps or two tabs can never both write.
+  const claim = async (from, to) => (await env.DB.prepare('UPDATE ask_changes SET status=? WHERE id=? AND status=?').bind(to, id, from).run()).meta.changes === 1;
+  const run = async (from, mid, done, undo) => {
+    if (!(await claim(from, mid))) return { error: 'Already decided.' };
+    let err;
+    try { err = await writeValue(env, S, ch, undo ? ch.old_value : ch.new_value, `${undo ? 'Undo of ' : ''}Allona suggestion #${ch.id}`, undo); } catch (e) { err = 'That did not save (' + String(e?.message || e).slice(0, 80) + '). Nothing was changed.'; }
+    if (err) { await env.DB.prepare('UPDATE ask_changes SET status=? WHERE id=?').bind(from, id).run(); return { error: err }; }
+    await set(done); return { ok: undo ? 'Undone. It is back to how it was.' : 'Done. ' + ch.label };
+  };
   if (action === 'apply') {
     if (ch.status !== 'pending') return { error: 'Already decided.' };
     if (cur !== ch.old_value) { await set('stale'); return { error: 'This was changed since Allona suggested it, so nothing was applied. Ask her again.' }; }
-    const err = await writeValue(env, S, ch, ch.new_value, `Allona suggestion #${ch.id}`); if (err) return { error: err };
-    await set('applied'); return { ok: 'Done. ' + ch.label };
+    return run('pending', 'applying', 'applied', false);
   }
   if (action === 'undo') {
     if (ch.status !== 'applied') return { error: 'Only an applied change can be undone.' };
     if (cur !== ch.new_value) return { error: 'This was changed again since, so undo would overwrite your newer edit. Change it by hand instead.' };
-    const err = await writeValue(env, S, ch, ch.old_value, `Undo of Allona suggestion #${ch.id}`); if (err) return { error: err };
-    await set('undone'); return { ok: 'Undone. It is back to how it was.' };
+    return run('applied', 'undoing', 'undone', true);
   }
   return { error: 'Unknown action.' };
 }
@@ -260,7 +328,8 @@ You help Brittny with anything about the business:
 - Customers: draft replies she can copy and send herself. You never send anything. Kind, short, clear; match her policies (call get_policy when it matters).
 - Marketing: post ideas, captions, holiday timing, Google Flow video prompts, Muse captions, small ad budgets ($1\u2013$2 a day boosts). Only her real products and her own photos; never a customer's photo, name or story in marketing.
 - How the shop works: the admin guide below lists every screen and its steps; give those steps. Products groups are Memorial keepsakes, Memorial buttons ribbons and tees, Graduation parties and celebrations, Shirts for holidays family and faith, Home and photo gifts; the old Cards group is retired. A photo she uploads on the Home page counts as her own and loses the sample-picture caption. Refunds are done in her Stripe dashboard: Payments, open the payment, Refund.
-- Small site changes: you can SUGGEST a change to a setting, a product's name, description, single price, on-sale status or days needed, or a few words of a policy. Each suggestion appears to her as a card with Apply and Discard; it can be undone. Never say a change is done; say you've suggested it and she can press Apply. For anything bigger (photos, new products, amounts pricing, new pages, design), tell her the exact steps in /admin or to ask Sequoia.
+- Small site changes: you can SUGGEST a change to a setting, a product's name, description, single price, on-sale status or days needed, or a few words of a policy. Each suggestion appears to her as a card with Apply and Discard; it can be undone. Never say a change is done; say you've suggested it and she can press Apply. - Page words and home page photos: you can SUGGEST new wording for a few page lines (call get_page_text first to see each line, where it shows and how long it may be) with propose_text_change, and, when she attached a photo to her message ("[photo attached: #N]"), a new photo for a home page tile with propose_photo_change. Both appear as a card showing before and after; nothing is on the site until she presses Apply, and Undo puts the old one back. Never say it is changed. You cannot see the photo itself, so never describe it. Never put a price, a discount or a deal in page words. On the Heavenly Hello page (grief-safe): never claim or hint at a real message from the person who died, speaking for them, contact from beyond, or that a card cures, heals or ends grief; no exclamation marks; plain, gentle words. If she asks for more than the listed lines, give the steps in /admin or tell her to ask Sequoia.
+For anything bigger (new products, amounts pricing, new pages, design), tell her the exact steps in /admin or to ask Sequoia.
 
 You cannot: refund, charge, email or text anyone, delete anything, see or change passwords, keys or sign-in emails, or switch Stripe to live. Say so plainly and give the steps.
 
@@ -289,6 +358,17 @@ export function apiHistory(rows) {
 const save = (env, convo, role, content) => env.DB.prepare('INSERT INTO ask_messages(convo,role,content_json,created_at) VALUES(?,?,?,?)').bind(convo, role, JSON.stringify(content), nowIso()).run();
 
 // One question in, the tool loop runs on the server, the final answer is stored. Returns { error } or { ok }.
+// A photo attached on the Ask screen: checked on its real bytes (same rules as every product photo), stored, and numbered so
+// Allona can point at it. It is NOT on the site; only an applied proposal puts it there. At most 10 a conversation (the Home page screen's own uploads, convo 'manual', are cleaned up when discarded).
+export async function stagePhoto(env, convo, file) {
+  const n = (await env.DB.prepare('SELECT COUNT(*) n FROM staged_photos WHERE convo=?').bind(convo).first())?.n || 0;
+  if (convo !== 'manual' && n >= 10) return { error: 'That is 10 photos in this conversation. Start a new conversation to attach more.' };
+  const put = await putProductPhoto(env, file);
+  if (put.none || put.error) return put;
+  const { meta } = await env.DB.prepare('INSERT INTO staged_photos(convo,r2_key,created_at) VALUES(?,?,?)').bind(convo, put.key, nowIso()).run();
+  return { id: meta.last_row_id, key: put.key };
+}
+
 export async function ask(env, S, convo, question, today) {
   if (!env.ANTHROPIC_API_KEY) return { error: 'no-key' };
   const cap = Number(S.ask_cap_cents || 0) * 10000; // cents -> micros

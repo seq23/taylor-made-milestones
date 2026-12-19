@@ -1,0 +1,18 @@
+/* Page text and photo suggestions (/admin/text and the Ask Allona cards): before and after, side by side on a wide screen, stacked on a phone. */
+.pt-pair{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+@media (min-width:640px){.pt-pair{grid-template-columns:1fr 1fr}}
+.pt-side{border:1px solid var(--rule);border-radius:var(--radius-sm);padding:10px 12px;background:var(--surface);overflow-wrap:anywhere;min-width:0}
+.pt-side.after{border-color:var(--pink)}
+.pt-tag{display:block;font:600 12px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+.pt-side p{margin:0}
+.pt-side img{display:block;width:100%;max-width:240px;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface)}
+.pt-none{color:var(--ink-soft)}
+.pt-card{border:1px solid var(--rule);border-left:4px solid var(--pink);border-radius:var(--radius-sm);padding:12px 14px;background:var(--ground);margin:0 0 12px;max-width:46rem}
+.pt-card.applied{border-left-color:var(--ok)}.pt-card.done{opacity:.75}
+.pt-card h3{margin:0 0 4px;font-size:1rem}
+.pt-card .why{color:var(--ink-soft);font-size:15px;margin:0 0 6px}
+.pt-card form{display:inline-block;margin:0 8px 0 0}
+.pt-edit{border-top:1px solid var(--rule);padding:12px 0;max-width:46rem}
+.pt-edit textarea{width:100%;min-height:84px}
+.pt-edit .help{margin:2px 0 8px}
+.pt-live{font-size:15px;color:var(--ink-soft)}

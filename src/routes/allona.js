@@ -4,7 +4,8 @@ import { html, raw, esc, redirect, formData, field, toInt, money, randomToken } 
 import { flash } from '../lib/layout.js';
 import { setSetting } from '../lib/db.js';
 import { view, guard } from './admin.js';
-import { ask, decide, loadConvo, spentMicros } from '../lib/allona.js';
+import { ask, decide, loadConvo, spentMicros, stagePhoto } from '../lib/allona.js';
+import { changeCard } from './pagetext.js';
 
 const STARTERS = [
   'How did sales go this month?',
@@ -27,6 +28,7 @@ export function toHtml(text) {
 }
 
 function card(ch) {
+  if (ch.kind === 'text' || ch.kind === 'photo') return changeCard(ch, '/admin/ask/changes');
   const st = ch.status;
   const act = (a, label, cls = 'btn small') => html`<form method="post" action="/admin/ask/changes/${ch.id}/${a}"><button class="${cls}">${label}</button></form>`;
   const status = { pending: '', applied: 'Applied.', discarded: 'Discarded. Nothing changed.', undone: 'Undone.', stale: 'Not applied: it was changed since.' }[st] || '';
@@ -50,15 +52,16 @@ async function page(ctx, msg = null, kind = 'ok') {
     if (r.role === 'note' && texts.length) shown.push(html`<div class="al-msg note" role="status"><span class="al-who">${name}</span>${raw(toHtml(texts.join('\n\n')))}</div>`);
   }
   const noKey = !env.ANTHROPIC_API_KEY;
-  const body = html`<link rel="stylesheet" href="/css/allona.css">
+  const body = html`<link rel="stylesheet" href="/css/allona.css"><link rel="stylesheet" href="/css/pagetext.css">
 <div class="al-head"><img src="${S.helper_avatar || '/img/allona.jpg'}" alt="" width="72" height="72"><div><h1>Ask ${name}</h1><p>Your helper for money, customers, marketing and running the shop. She can suggest small site changes; you press Apply.</p></div></div>
 ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 ${noKey ? flash('error', html`${name} needs your Claude key before she can answer. It is added once in Cloudflare as the secret ANTHROPIC_API_KEY (see the handbook, Accounts).`) : ''}
 <p class="al-spend">This month: ${money(spent / 10000)} of your ${money(cap / 10000)} limit. Change the limit in <a href="/admin/settings">Settings</a>.</p>
 <div class="al-chat" aria-live="polite">${shown.length ? shown : html`<p>Ask anything about the business. Try one of these:</p>`}${changes.map(card)}</div>
 ${shown.length ? '' : html`<form method="post" action="/admin/ask" class="al-chips">${STARTERS.map((s) => html`<button name="q" value="${s}">${s}</button>`)}</form>`}
-<form method="post" action="/admin/ask" class="al-ask">
+<form method="post" action="/admin/ask" class="al-ask" enctype="multipart/form-data">
   <div class="field"><label for="q">Your question</label><textarea id="q" name="q" maxlength="4000" required placeholder="Ask ${name} anything about the shop"></textarea>
+  <div class="field"><label for="ph">Attach a photo (optional)</label><input id="ph" name="photo" type="file" accept="image/png,image/jpeg,image/webp"><p class="help">To put a photo on a home page tile, attach it and say which tile. She suggests it; nothing changes until you press Apply. JPG, PNG or WebP, up to 5 MB.</p></div>
   <p class="help">She can take up to a minute on money questions. She never sends emails, refunds or charges anyone.</p></div>
   <div class="al-row"><button class="btn" type="submit">Ask ${name}</button></div>
 </form>
@@ -69,10 +72,13 @@ ${shown.length ? '' : html`<form method="post" action="/admin/ask" class="al-chi
 async function askPost(ctx) {
   const { env, S } = ctx;
   const fd = await formData(ctx.request);
-  const q = field(fd, 'q', 4000);
+  let q = field(fd, 'q', 3900);
   if (!q) return redirect('/admin/ask');
   const convo = await currentConvo(env, S);
   if (!env.ANTHROPIC_API_KEY) return page(ctx, `${S.helper_name || 'Allona'} needs your Claude key first.`, 'err');
+  const up = await stagePhoto(env, convo, fd.get('photo'));
+  if (up.error) return page(ctx, up.error, 'err');
+  if (up.id) q += `\n\n[photo attached: #${up.id}]`;
   await ask(env, S, convo, q, ctx.today);
   return redirect('/admin/ask#q');
 }
