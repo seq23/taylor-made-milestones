@@ -129,6 +129,7 @@ export function checkSetting(S, key, raw) {
   }
   if (TEXT_SETTINGS[key]) {
     const v = clean(raw, 300);
+    if (key === 'business_tagline') { if (/\$\s?\d|\d\s?(dollars|usd)\b/i.test(v)) return { error: 'Prices are not changed here. Change a price in Products or Settings.' }; if (!v) return { error: 'The footer line can\u2019t be empty.' }; }
     if ((key === 'card_line_name' || key === 'card_line_short') && v.length < 2) return { error: 'The card line name can\u2019t be empty.' };
     return { label: TEXT_SETTINGS[key], old: String(S[key] ?? ''), value: v, oldShow: String(S[key] ?? ''), newShow: v };
   }

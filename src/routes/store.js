@@ -42,6 +42,12 @@ function occasionTile(g, count, spots) {
   const sample = spots.some((sp) => sp.item && isSample(sp.item));
   return html`<a class="card occ ${spots.length > 1 ? 'occ-collage' : 'occ-one'}" href="/shop#${g.slug}"><div class="occ-pics occ-${spots.length}">${pics}</div><div class="occ-body"><h3>${g.name}</h3><p class="blurb">${g.blurb}</p>${sample ? html`<p class="sample">${SAMPLE_LINE}</p>` : ''}<p class="occ-more">See all ${count}</p></div></a>`;
 }
+// About and Questions blocks: nothing is written for them today, so they show only after Brittny presses Apply on her own words.
+const aboutBlock = (T) => (T('home_about') ? html`<section class="about-block"><h2>Who makes this</h2><p>${T('home_about')}</p></section>` : '');
+const faqBlock = (T) => {
+  const pairs = [1, 2, 3].map((n) => [T(`home_faq_${n}_q`), T(`home_faq_${n}_a`)]).filter(([q, a]) => q && a);
+  return pairs.length ? html`<section class="faq-block"><h2>Questions people ask</h2>${pairs.map(([q, a]) => html`<h3>${q}</h3><p>${a}</p>`)}</section>` : '';
+};
 async function home(ctx) {
   const { S, env } = ctx;
   const T = await loadSiteText(env);
@@ -79,7 +85,8 @@ ${picks.length ? html`<h2>Popular right now</h2><div class="catalog">${picks.map
   <li><b>Send your photos and words.</b> Names and dates exactly as you want them.</li>
   <li><b>Pay at checkout and approve your proof.</b> Nothing is made until you check the names and dates and say yes.</li>
 </ol>
-<p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>`;
+<p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>
+${aboutBlock(T)}${faqBlock(T)}`;
   const desc = 'Custom funeral programs, memorial buttons, tribute tees, photo blankets and slates, plus senior banners and party decor. Pickup in Bartlett, TN or shipped. You approve a proof first.';
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: S.store_name, url: siteOrigin(ctx), description: desc, areaServed: 'Greater Memphis Area, TN', address: { '@type': 'PostalAddress', addressLocality: 'Bartlett', addressRegion: 'TN', addressCountry: 'US' } };
   return htmlResponse(page(ctx, { title: 'Memorial blankets, shirts and funeral programs in Memphis', fullTitle: 'Memorial blankets, shirts and funeral programs in Memphis | Taylor-Made Milestones', desc, canonical: '/', jsonld: org, lead, body, wide: true }));
