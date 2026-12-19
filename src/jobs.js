@@ -4,6 +4,7 @@ import { loadSettings, setSetting } from './lib/db.js';
 import { todayIn, hourIn, addDays, diffDays, pretty } from './lib/dates.js';
 import { notifyOwner, stageLabel } from './routes/common.js';
 import { nowIso, money } from './lib/util.js';
+import { runCardPrints } from './lib/cardprint.js';
 
 const DAY = 86400000;
 const isoDaysAgo = (now, n) => new Date(now.getTime() - n * DAY).toISOString();
@@ -104,6 +105,7 @@ export async function runScheduled(event, env) {
   const S = await loadSettings(env);
   try {
     if (event.cron === '15 8 * * *') return await retention(env, S);
+    if (event.cron === '*/10 * * * *') return await runCardPrints(env);
     return await dailyBrief(env, S);
   } catch (e) {
     console.error('scheduled job failed', event.cron, e && e.stack || e);

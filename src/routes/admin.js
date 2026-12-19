@@ -281,13 +281,6 @@ async function adminFile(ctx, id) {
 
 // ---- cards
 const backLine = (c, S) => c.back_line ? html`<p>${c.back_line}</p>` : '';
-async function cardsGet(ctx) {
-  const { results } = await ctx.env.DB.prepare("SELECT c.*, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.status IN ('paid','printed','mailed') ORDER BY CASE c.status WHEN 'mailed' THEN 1 ELSE 0 END, c.id DESC LIMIT 200").all();
-  const row = (c) => html`<div class="qrow"><span class="what"><b>${c.occasion_name}</b> for ${c.recipient || 'someone'} <small>${c.public_id} \u00b7 card ${c.position}</small></span><span class="chip">${c.status === 'paid' ? 'To print' : c.status === 'printed' ? 'Printed' : 'Mailed'}</span>
-${c.text_deleted_at ? html`<small>words deleted</small>` : c.status !== 'mailed' ? html`<a href="/admin/cards/${c.id}/print" target="_blank">Print page</a>
-<form method="post" action="/admin/cards/${c.id}/mailed"><button class="btn" type="submit">Mark mailed</button></form>` : ''}</div>`;
-  return view(ctx, 'cards', 'Cards', html`<h1>Cards to print and mail</h1><p class="small">Printing uses the words the buyer approved at payment, not later edits. Mailed cards have their words and photo deleted after ${ctx.S.keep_card_days} days.</p>${results.length ? results.map(row) : html`<p>No paid cards yet.</p>`}`);
-}
 async function cardPrint(ctx, id) {
   const { env, S } = ctx;
   const c = await env.DB.prepare("SELECT c.*, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=? AND c.status IN ('paid','printed','mailed')").bind(toInt(id)).first();
@@ -312,7 +305,10 @@ async function printCss(ctx) {
 async function cardMailed(ctx, id) {
   const c = await ctx.env.DB.prepare("SELECT c.*, o.email, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=? AND c.status IN ('paid','printed')").bind(toInt(id)).first();
   if (!c) return redirect('/admin/cards');
+  const kp = await ctx.env.DB.prepare('SELECT status FROM card_prints WHERE card_id=?').bind(c.id).first();
+  if (kp && ['placed', 'printed', 'mailed'].includes(kp.status)) return redirect('/admin/cards'); // Cardly has it: it mails it, never also by hand
   const up = await ctx.env.DB.prepare("UPDATE cards SET status='mailed', mailed_at=? WHERE id=? AND status IN ('paid','printed')").bind(nowIso(), c.id).run();
+  if (up.meta.changes) await ctx.env.DB.prepare("UPDATE card_prints SET status='hand_mailed', reason='Mailed by hand.', locked_until=NULL, updated_at=? WHERE card_id=? AND status NOT IN ('placed','printed','mailed')").bind(nowIso(), c.id).run();
   if (up.meta.changes && c.email) await sendEmail(ctx.env, { to: c.email, kind: 'mailed', orderId: c.order_id, subject: `Your card is in the mail (${c.public_id})`, body: `Your ${c.occasion_name} card for ${c.recipient} is on its way.\n\nIt goes by USPS First-Class with no tracking, so it usually takes a few days. If it has not arrived in ${ctx.S.tok_card_lost_report_days || '21'} days, write back and we will reprint it and mail it again at no charge.\n\n${ctx.S.store_name}` });
   return redirect('/admin/cards');
 }
@@ -417,7 +413,6 @@ export const adminRoutes = [
   ['POST', /^\/admin\/orders\/(\d+)\/quote$/, guard(quotePost)],
   ['GET', /^\/admin\/orders\/(\d+)\/zip$/, guard(zip)],
   ['GET', /^\/admin\/file\/(\d+)$/, guard(adminFile)],
-  ['GET', /^\/admin\/cards$/, guard(cardsGet)],
   ['GET', /^\/admin\/cards\/(\d+)\/print$/, guard(cardPrint)],
   ['POST', /^\/admin\/cards\/(\d+)\/mailed$/, guard(cardMailed)],
   ['GET', /^\/css\/print-card\.css$/, printCss],

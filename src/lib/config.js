@@ -25,6 +25,9 @@ export const DEFAULT_SETTINGS = {
   card_line_name: 'Heavenly Hello',
   card_line_short: 'Heavenly Hello',
   card_line_domain: 'heavenlyhello.co',
+  cardly_auto_send: '0',           // Cardly prints and mails paid cards by itself ONLY while this is 1; default OFF
+  cardly_art_check_first: '20',    // the first N cards wait for the owner's "Art looks right" tap
+  cardly_auto_from: '',            // set when auto-send is switched on: older paid cards stay for hand mailing
   bnpl_note_min_cents: '5000',     // pay-later is shown only on orders of $50 or more (Stripe applies each method's own limits)
   timezone: 'America/Chicago',
   rush_open: '1',

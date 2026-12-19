@@ -11,6 +11,7 @@ CREATE TABLE card_prints (
   art_ok_at TEXT,
   cardly_order_id TEXT, credit_cost REAL,
   dispatch_date TEXT, arrive_min TEXT, arrive_max TEXT,
+  place_started_at TEXT,
   placed_at TEXT, printed_at TEXT, shipped_at TEXT,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );

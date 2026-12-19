@@ -27,7 +27,7 @@ bucket_name = "taylor-made-milestones-files"
 # Two crons so the 7 AM summary lands at 7 Central in both summer and winter; the job checks the local hour itself.
 # The third is the nightly clean-up (retention). All times UTC.
 [triggers]
-crons = ["0 12 * * *", "0 13 * * *", "15 8 * * *"]
+crons = ["0 12 * * *", "0 13 * * *", "15 8 * * *", "*/10 * * * *"]
 
 [vars]
 # Non-secret. Secrets (ADMIN_SESSION_KEY, STRIPE_SECRET_KEY, ...) go in .dev.vars locally and `wrangler secret put` in production.

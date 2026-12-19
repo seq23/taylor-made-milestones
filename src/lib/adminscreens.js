@@ -21,7 +21,7 @@ export const SCREENS = [
   { key: 'homepage', side: 'tmm', tab: 'Home page', href: '/admin/homepage', paths: ['/admin/homepage'],
     where: 'Taylor-Made Milestones, Home page', does: 'The pictures on the shop home page, in page order: change a photo, or show a different product in that spot.',
     steps: ['Open Taylor-Made Milestones, then Home page.', 'Under a spot, choose a photo and press Change photo, or pick another product and press Show this one.', 'Open the shop home page to see it. A retired product falls back to the standard picture.'] },
-  { key: 'cards', side: 'hh', tab: 'Cards', href: '/admin/cards', paths: ['/admin/cards', '/admin/cards/1/print'],
+  { key: 'cards', side: 'hh', tab: 'Cards', href: '/admin/cards', paths: ['/admin/cards', '/admin/cards/1/print', '/admin/cards/1/pages/front.png'],
     where: 'Heavenly Hello, Cards', does: 'Paid Heavenly Hello cards waiting to print and mail. Printing uses the words the buyer approved at payment.',
     steps: ['Open Heavenly Hello, then Cards.', 'Tap Print on a card and print it.', 'After it is in the mail, press Mark mailed.'] },
   { key: 'shop', side: 'shop', tab: 'Shop settings', href: '/admin/shop', paths: ['/admin/shop'],

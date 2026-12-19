@@ -9,6 +9,7 @@ import { orderRoutes } from './routes/order.js';
 import { proofRoutes } from './routes/proof.js';
 import { cardRoutes } from './routes/cards.js';
 import { adminRoutes } from './routes/admin.js';
+import { cardlyRoutes } from './routes/cardly.js';
 import { productRoutes } from './routes/products.js';
 import { homepageRoutes } from './routes/homepage.js';
 import { legalRoutes } from './routes/legal.js';
@@ -17,7 +18,7 @@ import { policyAdminRoutes } from './routes/policies-admin.js';
 import { allonaRoutes } from './routes/allona.js';
 import { runScheduled } from './jobs.js';
 
-const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes];
+const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...cardlyRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes];
 
 export function securityHeaders(env) {
   const ts = env.TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
@@ -51,7 +52,7 @@ export async function handle(request, env, ctx0 = {}) {
   const finish = (res) => { const r = new Response(res.body, res); for (const [k, v] of Object.entries(hdrs)) r.headers.set(k, v); return r; };
   try {
     if (!['GET', 'POST'].includes(method)) return finish(new Response('Method not allowed', { status: 405 }));
-    if (method === 'POST' && path !== '/webhooks/stripe' && crossSite(request, url)) return finish(new Response('Cross-site request refused.', { status: 403 }));
+    if (method === 'POST' && path !== '/webhooks/stripe' && path !== '/webhooks/cardly' && crossSite(request, url)) return finish(new Response('Cross-site request refused.', { status: 403 }));
     for (const [m, re, fn] of routes) {
       if (m !== method) continue;
       const mt = path.match(re);
