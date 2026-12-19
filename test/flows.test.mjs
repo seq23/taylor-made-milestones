@@ -61,7 +61,7 @@ test('quote flow: request, admin quote, pay link', async () => {
   const row = await env.DB.prepare('SELECT * FROM orders WHERE public_id=?').bind(draft).first();
   assert.equal(row.stage, 'quote_requested');
   const cookie = await login(env);
-  const q = await req(env, 'POST', `/admin/orders/${row.id}/quote`, { cookie, form: { total: '120.00', note: 'Thanks!' } });
+  const q = await req(env, 'POST', `/admin/orders/${row.id}/quote`, { cookie, form: { d0: 'Tote bags', q0: '6', p0: '20.00', act: 'send', note: 'Thanks!' } });
   assert.equal(q.status, 200);
   const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(row.id).first();
   assert.equal(o.total_cents, 12000); assert.equal(o.stage, 'quote_sent');

@@ -18,7 +18,7 @@ Do these in order, right after the shop is put online.
 - Open `/admin`. The **Queue** tab shows every order and what it needs from you.
 - **New paid orders:** open the order, look at the photos and the details, then send the proof (the preview of what you will make).
 - **Proof approved:** the customer typed their name to approve it. Start making it, then move it to "Being made", then "Ready".
-- **Quote requests:** open the order and use the suggested price helper. Send your quote. The customer pays in full, and then you start.
+- **Invoices:** Invoices tab, then New invoice (name, plus a phone or email). On the order, type each line (what, how many, price each), tick shipping (flat fee from Settings) and Tennessee sales tax if it applies, press Check the total, then Send the invoice. The server works out the tax and total; the customer gets an email and/or you text the link. They pay in full, and then you start. Pages: /admin/invoices.
 - You also get a short summary email at 7 in the morning.
 
 ## Every week

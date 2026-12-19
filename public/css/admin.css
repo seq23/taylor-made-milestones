@@ -26,3 +26,14 @@ body.side-hh .adminbar .switch{border-color:var(--gold)}
 body.side-hh footer.band{border-top:3px solid var(--gold)}
 body.side-shop .adminbar{border-bottom-color:var(--rule)}
 .top .hh-logo{display:block;height:40px;width:auto}
+/* Invoice builder (390 px first): each line stacks, how many and price each sit side by side */
+.invrow{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--space-3);padding:var(--space-3);margin:0 0 var(--space-3);border:1.5px solid var(--rule);border-radius:12px}
+.invrow legend{padding:0 6px} .invrow .field:first-of-type{grid-column:1/-1}
+.invrow input{width:100%;min-width:0}
+.field.check label{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-weight:400}
+.field.check input{margin-top:4px;flex:none;width:22px;height:22px}
+.btn.secondary,button.btn.secondary{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.invsum{background:var(--surface);border:1.5px solid var(--rule);border-radius:12px;padding:var(--space-4);margin:0 0 var(--space-4)}
+.invsum .row{display:flex;justify-content:space-between;gap:var(--space-3);padding:6px 0;border-bottom:1px solid var(--rule)} .invsum .row b{white-space:nowrap}
+.invsum .row.total{border-bottom:0;font-size:19px;padding-top:var(--space-3)}
+.invlist{display:grid;gap:var(--space-2)}

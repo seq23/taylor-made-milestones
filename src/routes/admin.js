@@ -14,6 +14,8 @@ import { stageLabel, deliveryLabel, notifyOwner, backSignoff } from './common.js
 import { createProof } from './proof.js';
 import { SIDES, SCREENS, tabsFor, byKey, sideOf, otherSide } from '../lib/adminscreens.js';
 import { EDITABLE_TOKENS, tokenSettingKey } from '../lib/policies.js';
+import { buildInvoice, invoiceView, invoiceText, smsDigits, MAX_LINES } from '../lib/invoice.js';
+import { isTnAddress } from '../lib/delivery.js';
 
 const A = { admin: true, noindex: true, wide: true };
 const q = encodeURIComponent;
@@ -27,7 +29,7 @@ ${side === 'shop' ? html`<a class="switch" href="/admin">\u2190 Back to the two 
 <nav class="tabsnav" aria-label="${me.label}">${tabsFor(side).map((t) => html`<a href="${t.href}"${cur === t.key ? raw(' aria-current="page"') : ''}>${t.tab}</a>`)}</nav>
 <div class="adminmeta"><a href="/admin">Home</a><a href="/admin/help">How do I\u2026?</a>${side === 'shop' ? '' : html`<a href="/admin/shop">Shop settings</a>`}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
 };
-export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, side: sideOf(cur), body: html`${tabs(cur)}${body}` }), status);
+export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, scripts: ['/js/copy.js'], side: sideOf(cur), body: html`${tabs(cur)}${body}` }), status);
 const helpGet = (ctx) => view(ctx, 'help', 'How do I\u2026?', html`<h1>How do I\u2026?</h1><p class="help">Every screen in the admin, with the steps. Tap Open to go there. Not here? <a href="/admin/ask">Ask Allona</a>.</p>
 ${SCREENS.filter((s) => s.key !== 'help').map((s) => html`<section class="card"><h2>${s.where}</h2><p>${s.does}</p><ol>${s.steps.map((t) => html`<li>${t}</li>`)}</ol><p><a class="btn small" href="${s.href}">Open ${s.tab}</a></p></section>`)}`);
 const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the admin home</a></p>`, 404);
@@ -158,6 +160,50 @@ async function quoteHelper(ctx, o) {
 <button class="btn ghost" type="submit">Suggest a price</button>
 ${sug ? (sug.ok ? html`<p role="status"><b>Suggested: ${money(sug.suggestedCents)}</b> <span class="small">(materials and your time ${money(sug.baseCents)}; ${sug.bulk ? 'bundle or 10+' : 'single'} margin)</span></p>${high ? html`<p class="small">Above what local shops charge: suggest a cheaper blank or a bundle.</p>` : ''}` : flash('error', sug.error)) : ''}</form>`;
 }
+// ---- invoice: the lines she types, the flat shipping tick, the Tennessee tax tick. "Check the total" shows the numbers and saves nothing.
+function invoiceRows(ctx, o) {
+  const fv = ctx.formVals;
+  if (fv) return Array.from({ length: MAX_LINES }, (_, i) => ({ label: fv.get('d' + i) || '', qty: fv.get('q' + i) || '', each: fv.get('p' + i) || '' }));
+  let saved = [];
+  try { saved = JSON.parse(o.lines_json || '[]'); } catch { saved = []; }
+  saved = saved.filter((l) => l && l.each_cents > 0);
+  let rows = saved.map((l) => ({ label: l.label, qty: String(l.qty), each: (l.each_cents / 100).toFixed(2) }));
+  if (!rows.length && o.total_cents && !o.tax_cents && !o.ship_cents) rows = [{ label: o.item_name || '', qty: '1', each: (o.total_cents / 100).toFixed(2) }];
+  if (!rows.length && ctx.sug?.ok) rows = [{ label: o.item_name || '', qty: '1', each: (ctx.sug.suggestedCents / 100).toFixed(2) }];
+  return rows;
+}
+function invoiceForm(ctx, o, ship) {
+  if (!['quote_requested', 'quote_sent'].includes(o.stage)) return html`<p class="small">This invoice is closed: ${o.paid_at ? 'it is paid' : 'the order has moved on'}.</p>`;
+  const fv = ctx.formVals;
+  const rows = invoiceRows(ctx, o);
+  const shipOn = fv ? fv.get('ship') === '1' : Boolean(o.ship_cents) || o.delivery === 'ship';
+  const taxOn = fv ? fv.get('tax') === '1' : !(ship && !isTnAddress({ state: ship.state, zip: ship.zip }));
+  const flat = Number(ctx.S.ship_small_cents) || 0;
+  const pv = ctx.preview;
+  const v = pv?.ok ? invoiceView({ lines_json: JSON.stringify(pv.lines), ship_cents: pv.ship_cents, tax_cents: pv.tax_cents, total_cents: pv.total_cents }) : null;
+  return html`${pv && !pv.ok ? flash('error', pv.error) : ''}
+${v ? html`<div class="invsum" aria-live="polite"><h3>This is what the customer will see</h3>${v.rows.map((r) => html`<div class="row"><span>${r.text}</span><b>${money(r.cents)}</b></div>`)}<div class="row total"><span>Total</span><b>${money(v.total_cents)}</b></div><p class="small">Nothing is sent yet. Press the send button below to email it and make the payment link.</p></div>` : ''}
+<form method="post" action="/admin/orders/${o.id}/quote">
+${Array.from({ length: MAX_LINES }, (_, i) => { const r = rows[i] || { label: '', qty: '', each: '' }; return html`<fieldset class="invrow"><legend>Line ${i + 1}</legend>
+<div class="field"><label for="d${i}">What it is</label><input id="d${i}" name="d${i}" maxlength="120" value="${r.label}"></div>
+<div class="field half"><label for="q${i}">How many</label><input id="q${i}" name="q${i}" inputmode="numeric" value="${r.qty}"></div>
+<div class="field half"><label for="p${i}">Price each ($)</label><input id="p${i}" name="p${i}" inputmode="decimal" value="${r.each}"></div></fieldset>`; })}
+<div class="field check"><label><input type="checkbox" name="ship" value="1"${shipOn ? raw(' checked') : ''}> Add the flat shipping fee (${money(flat)})</label></div>
+<div class="field check"><label><input type="checkbox" name="tax" value="1"${taxOn ? raw(' checked') : ''}> Charge Tennessee sales tax (pickup and Tennessee addresses; untick for an address in another state)</label></div>
+<div class="field"><label for="qn">Note to the customer</label><textarea id="qn" name="note" maxlength="600"></textarea></div>
+<div class="actions"><button class="btn secondary" name="act" value="check" type="submit">Check the total</button> <button class="btn" name="act" value="send" type="submit">Send the invoice and payment link</button></div></form>`;
+}
+function payLinkPanel(ctx, o) {
+  if (!ctx.payUrl) return '';
+  const d = smsDigits(o.phone);
+  const first = String(o.customer_name || '').trim().split(/\s+/)[0];
+  const body = `Hi${first ? ' ' + first : ''}, here is your invoice from ${ctx.S.store_name}, ${money(ctx.payTotal)} in full: ${ctx.payUrl}`;
+  return html`<section class="panel" id="paylink"><h2>Payment link</h2>
+<p>Send this to the customer. It stops working if you send a new invoice, and it is only shown now, so copy it before you leave this page.</p>
+<div class="field"><label for="plink">Link</label><input id="plink" readonly value="${ctx.payUrl}"></div>
+<div class="actions"><button class="btn secondary" type="button" data-copy="plink">Copy link</button> ${d ? html`<a class="btn" href="sms:${d}?&body=${encodeURIComponent(body)}">Text it</a>` : html`<span class="small">No phone number on this order, so there is no Text button.</span>`}</div></section>`;
+}
+
 async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const { env, today } = ctx;
   const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
@@ -176,11 +222,12 @@ ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <section class="panel"><h2>Order</h2><div class="kv">
 <p><b>Stage</b> ${stageLabel[o.stage] || o.stage}</p>
 <p><b>Need by</b> ${o.need_by ? html`${prettyYear(o.need_by)} (${left < 0 ? 'past' : left + ' days'})` : 'none'}${o.rush ? ' \u00b7 RUSH' : ''}</p>
-<p><b>Customer</b> ${o.customer_name || ''} \u00b7 <a href="mailto:${o.email}">${o.email}</a>${o.phone ? ' \u00b7 ' + o.phone : ''}</p>
+<p><b>Customer</b> ${o.customer_name || ''} \u00b7 ${o.email ? html`<a href="mailto:${o.email}">${o.email}</a>` : 'no email'}${o.phone ? html` \u00b7 <a href="tel:${smsDigits(o.phone) || o.phone}">${o.phone}</a>` : ''}</p>
 <p><b>Getting it</b> ${deliveryLabel[o.delivery] || 'Not chosen yet'}</p>
 ${ship ? html`<p><b>Ship to</b> ${ship.address || Object.values(ship).filter(Boolean).join(', ')}</p>` : ''}
 ${o.words ? html`<p><b>Words, exactly as typed</b></p><pre class="words">${o.words}</pre>` : ''}${o.notes ? html`<p><b>Request</b></p><pre class="words">${o.notes}</pre>` : ''}
 ${lines.map((l) => html`<p>${l.label}${l.option ? ' (' + l.option + ')' : ''} \u00d7 ${l.qty} \u00b7 ${money(l.line_cents)}</p>`)}
+${o.ship_cents ? html`<p><b>Shipping (flat fee)</b> ${money(o.ship_cents)}</p>` : ''}
 ${o.tax_cents ? html`<p><b>Tennessee sales tax</b> ${money(o.tax_cents)} (included in the total)</p>` : ''}
 ${o.total_cents ? html`<p><b>Total</b> ${money(o.total_cents)} \u00b7 ${o.paid_at ? 'paid in full' : 'not paid yet'}</p>` : ''}
 </div></section>
@@ -198,11 +245,10 @@ ${canProof ? html`<form method="post" action="/admin/orders/${o.id}/proof" encty
 <div class="field"><label for="pf">Proof images or PDF (up to 6)</label><input id="pf" name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></div>
 <div class="actions"><button class="btn" type="submit">Send proof to the customer</button></div></form>` : html`<p class="small">A proof can be sent once the payment is received.</p>`}
 ${proofFiles.length ? html`<p class="small">${proofFiles.length} proof file${proofFiles.length === 1 ? '' : 's'} stored.</p>` : ''}</section>
-${o.kind === 'quote' || o.stage === 'quote_requested' || o.stage === 'quote_sent' ? html`<section class="panel"><h2>Quote</h2>
+${o.kind === 'quote' || o.stage === 'quote_requested' || o.stage === 'quote_sent' ? html`<section class="panel" id="invoice"><h2>Invoice</h2>
 ${await quoteHelper(ctx, o)}
-<form method="post" action="/admin/orders/${o.id}/quote"><div class="field"><label for="qt">Total price in dollars (you can always change it)</label><input id="qt" name="total" inputmode="decimal" value="${o.total_cents ? (o.total_cents / 100).toFixed(2) : ctx.sug?.ok ? (ctx.sug.suggestedCents / 100).toFixed(2) : ''}" required></div>
-<div class="field"><label for="qn">Note to the customer</label><textarea id="qn" name="note" maxlength="600"></textarea></div>
-<div class="actions"><button class="btn" type="submit">Email the quote and payment link</button></div></form></section>` : ''}
+${invoiceForm(ctx, o, ship)}</section>` : ''}
+${payLinkPanel(ctx, o)}
 <section class="panel"><h2>Notes (only you see these)</h2><form method="post" action="/admin/orders/${o.id}/notes"><div class="field"><label for="an" class="sr">Notes</label><textarea id="an" name="notes" maxlength="2000">${o.admin_notes || ''}</textarea></div><div class="actions"><button class="btn" type="submit">Save notes</button></div></form></section>
 <section class="panel"><h2>Approval log</h2>${log.length ? log.map((l) => html`<p class="small">${l.at} \u00b7 ${l.event}${l.name ? ' \u00b7 ' + l.name : ''}</p>`) : html`<p class="small">Nothing yet.</p>`}</section>`;
   return view(ctx, 'queue', `Order ${o.public_id}`, body, msg && kind !== 'ok' ? 400 : 200);
@@ -244,24 +290,37 @@ async function proofPost(ctx, id) {
   return orderGet(ctx, id, 'Proof sent. It is in the Outbox until email is switched on.');
 }
 
+// Makes a fresh payment link for the order's saved total (the old link stops working) and emails it if the customer has an email.
+// Returns the link (shown to her once; only a hash of it is stored) and what happened to the email.
 async function payLink(env, order, kind, amount, label, origin, S, extra = '') {
   const token = randomToken(20);
   await env.DB.prepare("UPDATE payments SET status='superseded' WHERE order_id=? AND kind=? AND status='link'").bind(order.id, kind).run();
   await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,link_token_hash,created_at) VALUES(?,?,?,'link',?,?)").bind(order.id, kind, amount, await linkTokenHash(token), nowIso()).run();
   const url = `${origin}/pay/${token}`;
-  await sendEmail(env, { to: order.email, kind: 'paylink', orderId: order.id, subject: `${label} (${order.public_id})`,
+  const mail = await sendEmail(env, { to: order.email, kind: 'paylink', orderId: order.id, subject: `${label} (${order.public_id})`,
     body: `Hello ${order.customer_name || ''},\n\n${extra}${extra ? '\n\n' : ''}You can pay ${money(amount)} here:\n\n${url}\n\n${S.store_name}` });
-  return url;
+  return { url, mail };
 }
 async function quotePost(ctx, id) {
-  const o = await ctx.env.DB.prepare("SELECT * FROM orders WHERE id=? AND stage IN ('quote_requested','quote_sent')").bind(toInt(id)).first();
-  if (!o) return orderGet(ctx, id, 'This order is not waiting for a quote.', 'err');
+  const o = await ctx.env.DB.prepare("SELECT * FROM orders WHERE id=? AND stage IN ('quote_requested','quote_sent') AND paid_at IS NULL").bind(toInt(id)).first();
+  if (!o) return orderGet(ctx, id, 'This order is not waiting for an invoice.', 'err');
   const fd = await formData(ctx.request);
-  const total = dollarsToCents(fd.get('total'));
-  if (!total || total < 100) return orderGet(ctx, id, 'Enter a price in dollars.', 'err');
-  await ctx.env.DB.prepare("UPDATE orders SET total_cents=?, subtotal_cents=?, stage='quote_sent', updated_at=? WHERE id=?").bind(total, total, nowIso(), o.id).run();
-  await payLink(ctx.env, { ...o, total_cents: total }, 'order', total, 'Your quote', ctx.url.origin, ctx.S, `Your quote is ${money(total)}. Pay it in full with the link below and we start your order.${field(fd, 'note', 600) ? '\n\n' + field(fd, 'note', 600) : ''}`);
-  return orderGet(ctx, id, 'Quote emailed with a payment link.');
+  ctx.formVals = fd;
+  const rows = Array.from({ length: MAX_LINES }, (_, i) => ({ label: fd.get('d' + i), qty: fd.get('q' + i), each: fd.get('p' + i) }));
+  const inv = buildInvoice(ctx.S, rows, { shipping: fd.get('ship') === '1', taxable: fd.get('tax') === '1' });
+  if (fd.get('act') === 'check' || !inv.ok) {
+    ctx.preview = inv;
+    return orderGet(ctx, id, inv.ok ? null : 'The invoice is not ready: fix the line below.', inv.ok ? 'ok' : 'err');
+  }
+  await ctx.env.DB.prepare("UPDATE orders SET lines_json=?, subtotal_cents=?, ship_cents=?, tax_cents=?, total_cents=?, stage='quote_sent', updated_at=? WHERE id=?")
+    .bind(JSON.stringify(inv.lines), inv.subtotal_cents, inv.ship_cents, inv.tax_cents, inv.total_cents, nowIso(), o.id).run();
+  const v = invoiceView({ lines_json: JSON.stringify(inv.lines), ship_cents: inv.ship_cents, tax_cents: inv.tax_cents, total_cents: inv.total_cents });
+  const note = field(fd, 'note', 600);
+  const sent = await payLink(ctx.env, { ...o, total_cents: inv.total_cents }, 'order', inv.total_cents, 'Your invoice', ctx.url.origin, ctx.S,
+    `Here is your invoice. Pay it in full with the link below and we start your order.\n\n${invoiceText(v)}${note ? '\n\n' + note : ''}`);
+  ctx.formVals = null; ctx.payUrl = sent.url; ctx.payTotal = inv.total_cents;
+  const how = sent.mail.ok ? 'Invoice emailed with a payment link.' : sent.mail.reason === 'no-recipient' ? 'Invoice saved. This order has no email, so nothing was emailed: send the link below by text.' : 'Invoice saved. Email is not switched on yet, so it is waiting in the Outbox: send the link below by text.';
+  return orderGet(ctx, id, how);
 }
 
 async function zip(ctx, id) {
