@@ -24,9 +24,11 @@ export function names(S) {
 
 const monogram = (S) => (S.store_name || 'T').trim().charAt(0).toUpperCase();
 
-export function page(ctx, { title, body, heaven = false, wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '' }) {
+// theme: 'heavenly' is the card line's own look (light only, own header and footer, heavenly.css). Everything else is the shop.
+export function page(ctx, { title, body, theme = '', wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '' }) {
   const S = ctx.S;
   const L = hostLinks(ctx);
+  const heavenly = theme === 'heavenly' && !admin;
   const nav = admin ? '' : html`<nav class="nav" aria-label="Main">
       <a href="${L.shop('/shop')}"${current === 'shop' ? raw(' aria-current="page"') : ''}>Shop</a>
       <a href="${L.shop('/contact')}"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
@@ -39,26 +41,45 @@ export function page(ctx, { title, body, heaven = false, wide = false, admin = f
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · ${S.store_name}</title>
 ${desc ? html`<meta name="description" content="${desc}">` : ''}
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="${heavenly ? 'light' : 'light dark'}">
 ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''}
-<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">
-</head><body${heaven ? raw(' class="heaven"') : ''}>
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">${heavenly ? raw('<link rel="stylesheet" href="/css/heavenly.css">') : ''}
+</head><body${heavenly ? raw(' class="heavenly"') : ''}>
 <a class="skip" href="#main">Skip to the page</a>
 ${preview}
-<header class="top"><div class="top-in">
+${heavenly ? heavenHeader(S, L) : html`<header class="top"><div class="top-in">
   <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${monogram(S)}</span>
   <span class="mark"><b>Taylor-Made</b><span>Milestones</span></span></a>${nav}
-</div></header>
+</div></header>`}
 ${lead}
 <main id="main"${wide ? raw(' class="wide"') : ''}>${body}</main>
-<footer class="band"><div class="in">
+${heavenly ? heavenFooter(S, L) : html`<footer class="band"><div class="in">
   <p><b>${S.store_name}</b>. ${S.business_tagline}</p>
   <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/contact')}">Contact</a></p>
   <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
-</div></footer>
+</div></footer>`}
 ${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}
 </body></html>`;
   return out.toString();
+}
+
+// The card line's own header: a wordmark, a small line back to the shop, and three links. No shop menu.
+function heavenHeader(S, L) {
+  const home = L.cards; // '/cards' here, the card line's own address in production
+  const at = (hash) => `${home}${hash}`;
+  return html`<header class="hh-top"><div class="hh-top-in">
+  <div class="hh-id"><a class="hh-word" href="${home}">${S.card_line_name}</a>
+  <a class="hh-by" href="${L.shop('/')}">by ${S.store_name}</a></div>
+  <nav class="hh-nav" aria-label="Main"><a href="${at('#how')}">How it works</a><a href="${at('#price')}">Price</a><a class="hh-start" href="${at('#occasions')}">Start a card</a></nav>
+</div></header>`;
+}
+
+function heavenFooter(S, L) {
+  return html`<footer class="hh-foot"><div class="in">
+  <p class="hh-foot-word">${S.card_line_name}</p>
+  <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/shop')}">Shop</a> · <a href="${L.shop('/contact')}">Contact</a></p>
+  <p class="small">${S.card_line_name} is a line of cards by <a href="${L.shop('/')}">${S.store_name}</a>.</p>
+</div></footer>`;
 }
 
 export function htmlResponse(str, status = 200, headers = {}) {

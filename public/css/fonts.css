@@ -3,3 +3,6 @@
    DM Serif Display ships ONE weight (400) and is already heavy: never set font-weight 700 on it, browsers fake-bold it. */
 @font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-serif-display-400.woff2) format('woff2');}
 @font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/figtree-var.woff2) format('woff2');}
+/* Heavenly Hello (the card line) heading font: Cormorant Garamond, variable weight, Google Fonts, SIL OFL, latin subset. Used only by heavenly.css. It is declared as 'Heavenly Serif' (not its own name) so the printed-card pages, which name Cormorant Garamond themselves, are not changed. */
+@font-face{font-family:'Heavenly Serif';font-style:normal;font-weight:500 700;font-display:swap;src:url(/fonts/cormorant-garamond-var.woff2) format('woff2');}
+@font-face{font-family:'Heavenly Serif';font-style:italic;font-weight:500 700;font-display:swap;src:url(/fonts/cormorant-garamond-italic-var.woff2) format('woff2');}

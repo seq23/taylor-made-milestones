@@ -96,7 +96,6 @@ a.card{border:1.5px solid transparent} a.card:hover{border-color:var(--ink)}
 .status-line{font-weight:600}
 
 /* card builder */
-.heaven{background:var(--pink-tint)} .heaven main{padding-top:var(--space-4)}
 .progress{display:flex;gap:6px;margin:0 0 var(--space-6);padding:0;list-style:none}
 .progress li{flex:1;height:6px;border-radius:3px;background:var(--rule)} .progress li.on{background:var(--pink)}
 .stepname{font-size:14px;color:var(--ink-soft);margin:0 0 4px}

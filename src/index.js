@@ -56,7 +56,8 @@ export async function handle(request, env, ctx0 = {}) {
       return finish(await fn(ctx, ...mt.slice(1)));
     }
     const S = await loadSettings(env);
-    return finish(htmlResponse(page({ S }, { title: 'Not found', noindex: true, body: html`<h1>We couldn\u2019t find that page</h1><p><a href="/">Back to the home page</a></p>` }), 404));
+    const onCards = !!env.CARDS_HOST && url.hostname === env.CARDS_HOST; // the card line's own address keeps its own look on a 404
+    return finish(htmlResponse(page({ S, env, url }, { title: 'Not found', noindex: true, ...(onCards ? { theme: 'heavenly' } : {}), body: html`<h1>We couldn\u2019t find that page</h1><p><a href="${onCards ? '/cards' : '/'}">${onCards ? 'Start a card' : 'Back to the home page'}</a></p>` }), 404));
   } catch (e) {
     console.error('request failed', url.pathname, e && e.stack || e);
     return finish(htmlResponse(page({ S: { store_name: 'Taylor-Made Milestones', business_tagline: '', card_line_short: 'Cards', card_line_name: 'Cards' } }, { title: 'Something went wrong', noindex: true, body: html`<h1>Something went wrong on our side</h1><p>Nothing was charged by this page. Please try again in a minute, or contact us.</p>` }), 500));

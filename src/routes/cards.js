@@ -9,7 +9,7 @@ import { MAX_DRAFTS_PER_CARD, MAX_CARDS_PER_ORDER } from '../lib/config.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { draftAuth, newDraft, priceTag } from './common.js';
 
-const HEAVEN = { heaven: true, current: 'cards' };
+const HEAVEN = { theme: 'heavenly', current: 'cards' };
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, ...HEAVEN, body: html`<h1>We couldn\u2019t find that card</h1><p><a href="/cards">Start a card</a></p>` }), 404);
 const sampleOk = (ctx) => isLocalHost(ctx.url) || ctx.env.ALLOW_TEST_CHECKOUT === '1';
 
@@ -43,15 +43,25 @@ async function picker(ctx) {
     const sub = !st.holiday ? 'Any day of the year' : st.pastCutoff ? `${pretty(st.date)} \u00b7 may arrive after` : `${pretty(st.date)} \u00b7 order by ${pretty(st.orderBy)}`;
     return html`<a class="tile" href="/cards/new?o=${o.slug}">${o.name}<small>${sub}</small></a>`;
   };
-  const lead = bannerHtml(ctx);
-  const body = html`<h1>${S.card_line_name}</h1>
-<p>A keepsake card for someone you love, written from your own memories of someone you miss. You tell us the memories. We draft the words with AI, you edit every line, and we print and mail the card to them.</p>
-<p class="small">The card is a gift from you. It is not their real words, and the card never says it is.</p>
-<h2>Choose the occasion</h2>
-<div class="tiles">${list.map(tile)}</div>
-<h2>Price</h2>
-<p>${priceTag(S, Number(S.card_price_1))} for one card, ${money(Number(S.card_price_2))} for two, ${money(Number(S.card_price_3))} for three. Printed on thick card stock and mailed in the United States.</p>
-<p class="small">The words are drafted with AI from the memories you share, and you can edit them. The AI is told to use only what you give it.</p>`;
+  const price = (n, label, cents) => html`<li><span class="hh-n">${label}</span>${priceTag(S, Number(cents))}</li>`;
+  const lead = html`${bannerHtml(ctx)}<section class="hh-hero"><div class="hh-hero-in">
+  <p class="hh-kicker">Keepsake cards</p>
+  <h1>${S.card_line_name}</h1>
+  <p class="hh-lede">A card for someone you love, written from your memories of someone you miss.</p>
+  <p><a class="btn" href="#occasions">Start a card</a></p>
+  <p class="small">The card is a gift from you. It is not their real words, and the card never says it is.</p>
+</div></section>`;
+  const body = html`<section id="how" class="hh-how"><h2>How it works</h2>
+<ol class="hh-steps">
+<li><b>Share your memories.</b> Tell us a few things you remember: a story, a saying, a quiet Sunday.</li>
+<li><b>Edit every line.</b> We draft the words with AI, using only what you gave us. You change anything until it sounds like you.</li>
+<li><b>We print and mail it.</b> Thick card stock, mailed in the United States to the person you choose.</li>
+</ol></section>
+<section id="occasions"><h2>Choose the occasion</h2>
+<div class="tiles">${list.map(tile)}</div></section>
+<section id="price"><h2>Price</h2>
+<ul class="hh-prices">${price(1, 'One card', S.card_price_1)}${price(2, 'Two cards', S.card_price_2)}${price(3, 'Three cards', S.card_price_3)}</ul>
+<p class="small">Printed on thick card stock and mailed in the United States. The words are drafted with AI from the memories you share, and you can edit them. The AI is told to use only what you give it.</p></section>`;
   return htmlResponse(page(ctx, { title: S.card_line_name, lead, body, ...HEAVEN, desc: 'Keepsake cards written from your memories.' }));
 }
 
