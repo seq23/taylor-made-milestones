@@ -7,6 +7,9 @@ export const W = 135, H = 185, PX_W = 2125, PX_H = 2913;
 export const BOX = { x: 18, y: 22, w: 99, h: 141 };      // letter box on each inside page, mm (inside the trim and its safe margin)
 export const SIZES_MM = [5.29, 4.94, 4.59, 4.23, 3.88, 3.70]; // 15 pt down to 10.5 pt (panel ruling)
 const GOLD = '#b8893b', PINK = '#d4467f', INK = '#2a2118', PAPER = '#fbf6ee';
+// The engine only asks for pictures whose address is an http(s) one (a "photo:1" address is skipped without a word and nothing is drawn), so
+// every picture is given a made-up https address here and its bytes are handed over under that address. Nothing is ever fetched from it.
+const HREF = { photo: 'https://art.invalid/photo', front: 'https://art.invalid/design-front', back: 'https://art.invalid/design-back' };
 export class CardTooLong extends Error {}
 
 const esc = (s) => String(s ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -100,7 +103,42 @@ export function photoTransform(orient, w, h) {
   return { w: swap ? h : w, h: swap ? w : h, t: tf };
 }
 
-export function pagesSvg({ card, turns, S, fonts, photo }) {
+// A card with a chosen design (card.design_ref) prints the design's own art. `design` = { spec, upload, front, back } from designart.js: front and back are
+// the art's bytes when that side was read, or null when it could not be, and that side is then drawn exactly as a card with no design is.
+const SLOT = { c: { x: 38.5, y: 34, w: 58, h: 66 }, h: { x: 41, y: 33, w: 53, h: 58 } };
+export const photoSlot = (spec) => SLOT[spec?.s] || null;
+const VEIL = { x: 14, y: 52, w: 107, h: 84, rx: 6 };
+function designFront({ design, photo }) {
+  const art = `<image href="${HREF.front}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
+  const slot = photoSlot(design.spec);
+  if (!photo || !slot) return { svg: art, defs: '' };
+  // The customer's photo goes in the picture's own oval, cover-fitted (centred, never stretched), over the placeholder glow. A "signature" design
+  // has a soft edge, so its photo fades out at the rim instead of ending in a hard line.
+  const { w, h, t } = photoTransform(photo.orient, photo.w, photo.h);
+  const s = Math.max(slot.w / w, slot.h / h), dw = w * s, dh = h * s;
+  const ox = slot.x + (slot.w - dw) / 2, oy = slot.y + (slot.h - dh) / 2, cx = slot.x + slot.w / 2, cy = slot.y + slot.h / 2;
+  const img = `<g transform="translate(${ox.toFixed(3)} ${oy.toFixed(3)}) scale(${s.toFixed(5)})"><g transform="${t}"><image href="${HREF.photo}" x="0" y="0" width="${photo.w}" height="${photo.h}" preserveAspectRatio="none"/></g></g>`;
+  if (design.spec.f) {
+    const defs = `<filter id="fb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><mask id="pm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><ellipse cx="${cx}" cy="${cy}" rx="${slot.w / 2 - 4}" ry="${slot.h / 2 - 4}" fill="#fff" filter="url(#fb)"/></mask>`;
+    return { svg: art + `<g mask="url(#pm)">${img}</g>`, defs };
+  }
+  return { svg: art + `<g clip-path="url(#pc)">${img}</g>`, defs: `<clipPath id="pc"><ellipse cx="${cx}" cy="${cy}" rx="${slot.w / 2}" ry="${slot.h / 2}"/></clipPath>` };
+}
+// The design's back has a panel with a verse and a "{sender}" placeholder baked in. We cover that panel with a plain one of the same colour and shape and
+// write our own words on it: the sender's line for the back if they wrote one, else the design's verse, and always the "Written with love by..." line.
+function designBack({ card, design, fonts, S }) {
+  const sp = design.spec, mS = measurer(fonts, 'script'), mI = measurer(fonts, 'italic');
+  const verse = card.back_line || (card.lang === 'es' ? sp.es : sp.en) || '';
+  let size = 8, lines = verse ? wrapText(mS, verse, size, 90) : [];
+  while (size > 5.5 && lines.length > Math.floor(38 / (size * 1.25)) + 1) { size -= 0.5; lines = wrapText(mS, verse, size, 90); }
+  const sign = wrapText(mI, backSignoff(card.sender_name, card.loved_one), 3.8, 90), v = VEIL;
+  return `<image href="${HREF.back}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" rx="${v.rx}" fill="${sp.v}"/>` +
+    centered(lines, { y: 70, size, lead: size * 1.25, family: 'Great Vibes', fill: design.upload ? GOLD : sp.k }) +
+    centered(sign, { y: 118, size: 3.8, lead: 5.6, family: 'Playfair Display', fill: sp.k, style: 'italic' }) +
+    (design.upload ? centered([`${S.card_line_name || 'Heavenly Hello'} \u00b7 ${S.card_line_domain || 'heavenlyhello.co'}`], { y: 165, size: 3, lead: 0, family: 'Playfair Display', fill: PINK }) : '');
+}
+
+export function pagesSvg({ card, turns, S, fonts, photo, design }) {
   const out = {};
   const title = card.occasion_name || 'With love';
   const mS = measurer(fonts, 'script');
@@ -110,12 +148,13 @@ export function pagesSvg({ card, turns, S, fonts, photo }) {
     const bx = 17, by = 22, bw = 101, bh = 100, s = Math.max(bw / w, bh / h), dw = w * s, dh = h * s;
     const ox = bx + (bw - dw) / 2, oy = by + (bh - dh) / 2;
     front = `<clipPath id="ph"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="2"/></clipPath>
-<g clip-path="url(#ph)"><g transform="translate(${ox.toFixed(3)} ${oy.toFixed(3)}) scale(${s.toFixed(5)})"><g transform="${t}"><image href="photo:1" x="0" y="0" width="${photo.w}" height="${photo.h}" preserveAspectRatio="none"/></g></g></g>
+<g clip-path="url(#ph)"><g transform="translate(${ox.toFixed(3)} ${oy.toFixed(3)}) scale(${s.toFixed(5)})"><g transform="${t}"><image href="${HREF.photo}" x="0" y="0" width="${photo.w}" height="${photo.h}" preserveAspectRatio="none"/></g></g></g>
 <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="2" fill="none" stroke="${GOLD}" stroke-width="0.6"/>`;
   } else front = `<circle cx="${W / 2}" cy="78" r="27" fill="none" stroke="${GOLD}" stroke-width="0.5"/><circle cx="${W / 2}" cy="78" r="3" fill="${PINK}"/>`;
   let ts = 15; while (ts > 8 && mS(title, ts) > 100) ts -= 1;
   out.front = wrapSvg(frame() + front + centered([title], { y: photo ? 148 : 140, size: ts, lead: 0, family: 'Great Vibes', fill: GOLD }) +
     centered(['HEAVENLY HELLO'], { y: 166, size: 3.2, lead: 0, family: 'Playfair Display', fill: PINK }).replace('<text ', '<text letter-spacing="0.8" '));
+  if (design?.front) { const d = designFront({ design, photo }); out.front = wrapSvg(d.svg, d.defs); }
   const fl = flowLetter(fonts, turns);
   const page = (lines) => {
     let y = BOX.y + fl.size, s = '';
@@ -126,6 +165,7 @@ export function pagesSvg({ card, turns, S, fonts, photo }) {
   out.inside_left = wrapSvg(page(fl.left));
   out.inside_right = wrapSvg(page(fl.right));
   const mI = measurer(fonts, 'italic');
+  if (design?.back) { out.back = wrapSvg(designBack({ card, design, fonts, S })); return out; }
   const back = card.back_line ? wrapText(mS, card.back_line, 8, 90) : [];
   const sign = wrapText(mI, backSignoff(card.sender_name, card.loved_one), 3.8, 90);
   out.back = wrapSvg(frame() + centered(back, { y: 70, size: 8, lead: 10, family: 'Great Vibes', fill: GOLD }) +
@@ -143,7 +183,10 @@ export async function renderCard(env, args) {
   const list = [fonts.serif, fonts.italic, fonts.script];
   const pages = {};
   for (const k of ['front', 'inside_left', 'inside_right', 'back']) {
-    const images = k === 'front' && args.photo ? { 'photo:1': args.photo.bytes } : {};
+    const d = args.design, images = {};
+    if (k === 'front' && args.photo && (!d?.front || photoSlot(d.spec))) images[HREF.photo] = args.photo.bytes;
+    if (k === 'front' && d?.front) images[HREF.front] = d.front;
+    if (k === 'back' && d?.back) images[HREF.back] = d.back;
     const r = await eng.render(svgs[k], { fonts: list, images, width: PX_W });
     if (r.width !== PX_W || r.height !== PX_H) throw new Error(`rendered ${r.width}x${r.height}, Cardly needs ${PX_W}x${PX_H}`);
     pages[k] = r.png;

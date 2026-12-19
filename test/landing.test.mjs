@@ -100,13 +100,13 @@ test('a holiday page sends the card to the holiday while it can arrive, and to "
 test('the sympathy start exists, reads for a friend who may not have known them, and the AI is told so', async () => {
   const env = await hhEnv();
   const [, home] = await get(env, '/', HH);
-  assert.match(home, /href="\/cards\/new\?o=sympathy"/);
+  assert.match(home, /href="\/cards\/design\?o=sympathy"/);
   assert.match(home, /Someone who is grieving/);
-  const [r, form] = await get(env, '/cards/new?o=sympathy', HH);
+  const [r, form] = await get(env, '/cards/new?o=sympathy&d=', HH);
   assert.equal(r.status, 200);
   assert.match(form, /The person who died/);
   assert.match(form, /do not need to have known them well/i);
-  const [, plain] = await get(env, '/cards/new?o=birthday', HH);
+  const [, plain] = await get(env, '/cards/new?o=birthday&d=', HH);
   assert.match(plain, /The person you miss/);
   assert.ok(!/do not need to have known them well/i.test(plain), 'the grieving wording stays on its own start');
   assert.match(SYSTEM_PROMPT, /Someone who is grieving/);
@@ -154,6 +154,6 @@ test('the shop\u2019s old /cards picker moves to the card line for good; a draft
   assert.equal(r.headers.get('location'), 'https://heavenlyhello.co/');
   const r2 = await req(env, 'GET', '/cards/', { origin: TMM });
   assert.equal(r2.status, 301);
-  assert.equal((await req(env, 'GET', '/cards/new?o=sympathy', { origin: TMM })).status, 200);
+  assert.equal((await req(env, 'GET', '/cards/new?o=sympathy&d=', { origin: TMM })).status, 200);
   assert.equal((await req(env, 'GET', '/', { origin: HH })).status, 200);
 });

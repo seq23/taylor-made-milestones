@@ -52,7 +52,7 @@ test('Clarity is not on checkout, order, proof, pay pages or a card of someone\'
 
 test('masks: the card builder, custom and contact forms, and the product order form carry data-clarity-mask', async () => {
   const env = await makeEnv();
-  const nb = await text(await req(env, 'GET', '/cards/new?o=birthday', { origin: HH }));
+  const nb = await text(await req(env, 'GET', '/cards/new?o=birthday&d=', { origin: HH }));
   assert.match(nb, /<main id="main"[^>]*data-clarity-mask="true"/); assert.match(nb, /data-clarity-id="zvbdq7kcrv"/, 'the builder start is recorded, masked');
   for (const p of ['/custom', '/contact']) assert.match(await text(await req(env, 'GET', p, { origin: TMM })), /<main id="main"[^>]*data-clarity-mask="true"/, p);
   assert.match(await text(await req(env, 'GET', '/shop/memorial-blanket', { origin: TMM })), /<form method="post" action="\/shop\/memorial-blanket"[^>]*data-clarity-mask="true"/);

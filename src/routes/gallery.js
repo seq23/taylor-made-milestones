@@ -5,6 +5,7 @@ import { html, raw, esc } from '../lib/util.js';
 import { page, htmlResponse } from '../lib/layout.js';
 import { isLocalHost } from '../lib/payments.js';
 import { STYLES } from '../lib/designs.js';
+import { startHref, isRef } from '../lib/pick.js';
 import { LIB_STYLES, occasionLabel, publicGallery, libraryLoaded, catalogRow, previewKey, CATALOG_ID } from '../lib/library.js';
 
 const HEAVEN = { theme: 'heavenly', current: 'cards' };
@@ -24,20 +25,50 @@ async function gallery(ctx) {
   const shown = designs.filter((d) => (!occ || d.occasions.includes(occ)) && (!style || d.style === style));
   const occs = [...new Set(designs.flatMap((d) => d.occasions))].sort((a, b) => occasionLabel(a, names).localeCompare(occasionLabel(b, names)));
   const styles = [...new Set(designs.map((d) => d.style))].filter((s) => STYLE_NAMES[s]).sort();
+  const q = (d) => { const x = new URLSearchParams(); if (occ) x.set('occ', occ); if (style) x.set('style', style); if (lang === 'es') x.set('lang', 'es'); const t = x.toString(); return `/card-designs/${d.ref}${t ? '?' + t : ''}`; };
   const chip = (label, to, on) => html`<a class="chip" href="${to}"${on ? raw(' aria-current="true"') : ''}>${label}</a>`;
-  const card = (d) => html`<li class="gal-card"><img src="/card-designs/img/${d.ref}/front${lang === 'es' ? '?lang=es' : ''}" alt="${d.name}${lang === 'es' && d.headlineEs ? ': ' + d.headlineEs : d.headline ? ': ' + d.headline : ''}" width="425" height="583" loading="lazy" decoding="async">
-<b>${d.name}</b><small>${STYLE_NAMES[d.style] || ''}${d.occasions[0] ? ' \u00b7 ' + occasionLabel(d.occasions[0], names) : ''}</small></li>`;
+  const card = (d) => html`<li class="gal-card"><a class="gal-link" href="${q(d)}"><img src="/card-designs/img/${d.ref}/front${lang === 'es' ? '?lang=es' : ''}" alt="${d.name}${lang === 'es' && d.headlineEs ? ': ' + d.headlineEs : d.headline ? ': ' + d.headline : ''}" width="425" height="583" loading="lazy" decoding="async">
+<b>${d.name}</b><small>${STYLE_NAMES[d.style] || ''}${d.occasions[0] ? ' \u00b7 ' + occasionLabel(d.occasions[0], names) : ''}</small></a></li>`;
+  const opt = (v, label, cur) => html`<option value="${v}"${cur === v ? raw(' selected') : ''}>${label}</option>`;
   const body = html`<h1>Our card designs</h1>
-<p class="lead">${designs.length} designs for every season, tradition and kind of day. Every card is printed on thick card stock and mailed in the United States. When you start a card, we help you write the words.</p>
-<p><a class="btn" href="/cards">Start a card</a></p>
+<p class="lead">${designs.length} designs for every season, tradition and kind of day. Choose one to see it larger and start your card from it. Every card is printed on thick card stock and mailed in the United States.</p>
 <nav class="chips" aria-label="Language"><span class="small gal-lang">Language</span>${chip('English', href(occ, style, 'en'), lang === 'en')}${chip('Espa\u00f1ol', href(occ, style, 'es'), lang === 'es')}</nav>
-<details class="gal-filter"${occ || style ? raw(' open') : ''}><summary>Filter by occasion or style</summary>
-<nav class="chips" aria-label="Occasion">${chip('All designs', href('', style, lang), !occ)}${occs.map((o) => chip(occasionLabel(o, names), href(o, style, lang), occ === o))}</nav>
-<nav class="chips" aria-label="Style">${chip('Every style', href(occ, '', lang), !style)}${styles.map((s) => chip(STYLE_NAMES[s], href(occ, s, lang), style === s))}</nav></details>
+<form class="gal-filter" method="get" action="/card-designs">${lang === 'es' ? raw('<input type="hidden" name="lang" value="es">') : ''}
+<div class="gal-sel"><label for="f-occ">Occasion</label><select id="f-occ" name="occ" data-autosubmit>${opt('', 'All occasions', occ)}${occs.map((o) => opt(o, occasionLabel(o, names), occ))}</select></div>
+<div class="gal-sel"><label for="f-style">Style</label><select id="f-style" name="style" data-autosubmit>${opt('', 'Every style', style)}${styles.map((s) => opt(s, STYLE_NAMES[s], style))}</select></div>
+<button class="btn" type="submit">Show</button></form>
 <p class="small" role="status">${shown.length} of ${designs.length} shown.</p>
-${shown.length ? html`<ul class="gal">${shown.map(card)}</ul>` : html`<p>No designs match that filter. <a href="${href('', '', lang)}">See all designs</a>.</p>`}`;
-  return htmlResponse(page(ctx, { title: 'Our card designs', fullTitle: `Card designs | ${ctx.S.card_line_name}`, desc: 'Browse the sympathy, remembrance and holiday card designs from Heavenly Hello.', canonical: '/card-designs', ...HEAVEN, body }), 200, fallback ? { 'cache-control': 'no-store' } : {});
+${shown.length ? html`<ul class="gal">${shown.map(card)}</ul>` : html`<p>No designs match that filter. <a href="${href('', '', lang)}">See all designs</a>.</p>`}
+<p><a href="/cards">Not sure yet? Start a card and choose the design as your first step.</a></p>`;
+  return htmlResponse(page(ctx, { title: 'Our card designs', fullTitle: `Card designs | ${ctx.S.card_line_name}`, desc: 'Browse the sympathy, remembrance and holiday card designs from Heavenly Hello.', canonical: '/card-designs', ...HEAVEN, scripts: ['/js/filter.js'], body }), 200, fallback ? { 'cache-control': 'no-store' } : {});
 }
+
+// One design, large: the front, the back when it has one, its name, occasion and style, and the one button that starts a card from it. Only a live
+// design has a page (a retired or made-up ref is 404). On an outage the built-in catalog stands in, as the pictures do.
+async function detail(ctx, ref) {
+  if (!onCardsHost(ctx) || !isRef(ref)) return notFound(ctx);
+  const sp = ctx.url.searchParams;
+  const lang = sp.get('lang') === 'es' ? 'es' : 'en';
+  const { designs, fallback } = await publicGallery(ctx.env);
+  const d = designs.find((x) => x.ref === ref);
+  if (!d) return notFound(ctx);
+  const names = Object.fromEntries((ctx.occasions || []).map((o) => [o.slug, o.name]));
+  const occ = (sp.get('occ') || '').slice(0, 60), style = (sp.get('style') || '').slice(0, 30);
+  const l = lang === 'es' ? '?lang=es' : '';
+  const head = lang === 'es' && d.headlineEs ? d.headlineEs : d.headline;
+  const me = (lg) => { const x = new URLSearchParams(); if (occ) x.set('occ', occ); if (style) x.set('style', style); if (lg === 'es') x.set('lang', 'es'); const t = x.toString(); return `/card-designs/${d.ref}${t ? '?' + t : ''}`; };
+  const back = href(occ, style, lang);
+  const body = html`<p class="small"><a href="${back}">&larr; All designs</a></p>
+<h1>${d.name}</h1>
+<p class="lead">${d.occasions.map((o) => occasionLabel(o, names)).join(', ')}${STYLE_NAMES[d.style] ? ' \u00b7 ' + STYLE_NAMES[d.style] : ''}</p>
+<nav class="chips" aria-label="Language"><span class="small gal-lang">Language</span>${chip2('English', me('en'), lang === 'en')}${chip2('Espa\u00f1ol', me('es'), lang === 'es')}</nav>
+<div class="gal-big"><figure><img src="/card-designs/img/${d.ref}/front${l}" alt="${d.name}${head ? ': ' + head : ''}, the front of the card" width="425" height="583" decoding="async"><figcaption>Front</figcaption></figure>
+${d.hasBack ? html`<figure><img src="/card-designs/img/${d.ref}/back${l}" alt="${d.name}, the back of the card" width="425" height="583" loading="lazy" decoding="async"><figcaption>Back</figcaption></figure>` : ''}</div>
+<p><a class="btn" href="${startHref(ctx, d, occ)}">Start a card with this design</a></p>
+<p class="small">You add the photo and the words. We print it on thick card stock and mail it in the United States.</p>`;
+  return htmlResponse(page(ctx, { title: d.name, fullTitle: `${d.name} | Card designs | ${ctx.S.card_line_name}`, desc: `${d.name}: a card design from ${ctx.S.card_line_name}. See it larger and start your card from it.`, canonical: `/card-designs/${d.ref}`, ...HEAVEN, body }), 200, fallback ? { 'cache-control': 'no-store' } : {});
+}
+const chip2 = (label, to, on) => html`<a class="chip" href="${to}"${on ? raw(' aria-current="true"') : ''}>${label}</a>`;
 
 // One picture of one design. Library designs follow Keep and Retire (a retired or waiting one is 404). If the table cannot be read, or the library
 // was never loaded, the picture is found from the catalog id alone, so the page does not break on an outage.
@@ -63,5 +94,6 @@ async function img(ctx, ref, side) {
 
 export const galleryRoutes = [
   ['GET', /^\/card-designs$/, gallery],
+  ['GET', /^\/card-designs\/([A-Za-z0-9-]+)$/, detail],
   ['GET', /^\/card-designs\/img\/([A-Za-z0-9-]+)\/(front|back)$/, img]
 ];
