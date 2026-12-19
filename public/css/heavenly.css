@@ -33,7 +33,7 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 .hh-top-in{max-width:1000px;margin:0 auto;padding:12px var(--space-4);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
 .hh-id{display:flex;flex-direction:column;line-height:1.1}
 .hh-word{font:600 30px/1 var(--font-display);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:36px}
-.hh-word::before{content:"";width:20px;height:8px;border:2px solid var(--gold);border-radius:50%;flex:none;transform:translateY(-3px)}
+.hh-logo{display:block;height:40px;width:auto}
 .hh-by{font-size:13px;color:var(--ink-soft);text-decoration:none;padding:2px 0 2px 26px;min-height:24px}
 .hh-by:hover{text-decoration:underline}
 .hh-nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}

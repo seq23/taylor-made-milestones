@@ -78,11 +78,16 @@ test('card pages carry the heavenly theme (light only, own header and footer, no
     assert.match(h, /href="\/css\/heavenly\.css"/);
     assert.match(h, /<meta name="color-scheme" content="light">/, 'light only');
     assert.match(h, /class="hh-top"/); assert.match(h, /class="hh-foot"/);
-    assert.doesNotMatch(h, /class="top"|class="band"|nav-cta|class="mono"/, 'no shop band, shop menu or monogram');
+    assert.doesNotMatch(h, /class="top"|class="band"|nav-cta|tmm-horizontal|tmm-icon/, 'no shop band, shop menu or shop logo');
+    assert.match(h, /class="hh-logo" src="\/img\/logo\/hh-wordmark\.svg" alt="Heavenly Hello"/, 'the Heavenly Hello logo in the header');
+    assert.match(h, /rel="icon" href="\/img\/logo\/hh-icon\.svg"/, 'the Heavenly Hello tab icon');
   }
   const shop = await text(await req(env, 'GET', '/shop', { origin: SHOP }));
   assert.doesNotMatch(shop, /class="heavenly"|heavenly\.css|hh-top/);
-  assert.match(shop, /<header class="top">/); assert.match(shop, /content="light dark"/);
+  assert.match(shop, /<header class="top">/);
+  assert.match(shop, /class="logo" src="\/img\/logo\/tmm-horizontal-on-dark\.svg"/, 'the shop logo in the header');
+  assert.match(shop, /rel="icon" href="\/img\/logo\/tmm-icon\.svg"/, 'the shop tab icon');
+  assert.doesNotMatch(shop, /hh-icon/); assert.match(shop, /content="light dark"/);
 });
 
 test('the heavenly stylesheet has no black or hot pink and ignores dark mode', () => {

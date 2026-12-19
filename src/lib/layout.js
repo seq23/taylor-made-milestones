@@ -34,7 +34,6 @@ export function names(S) {
   return { cardName: S.card_line_name, cardShort: S.card_line_short, cardDomain: S.card_line_domain, biz: S.store_name };
 }
 
-const monogram = (S) => (S.store_name || 'T').trim().charAt(0).toUpperCase();
 
 // theme: 'heavenly' is the card line's own look (light only, own header and footer, heavenly.css). Everything else is the shop.
 export function page(ctx, { title, body, theme = '', wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '', canonical = '', image = '', jsonld = null, ogType = 'website' }) {
@@ -57,13 +56,13 @@ ${desc ? html`<meta name="description" content="${desc}">` : ''}
 ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''}
 ${canonical && !noindex && !admin ? seoTags(ctx, { title: `${title} · ${S.store_name}`, desc, canonical, image, ogType, siteName: heavenly ? S.card_line_name : S.store_name }) : ''}
 ${jsonld && !noindex && !admin ? (Array.isArray(jsonld) ? jsonld : [jsonld]).map(ldBlock) : ''}
+${raw(heavenly ? '<link rel="icon" href="/img/logo/hh-icon.svg" type="image/svg+xml"><link rel="icon" href="/img/logo/hh-icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/logo/hh-icon-180.png">' : '<link rel="icon" href="/img/logo/tmm-icon.svg" type="image/svg+xml"><link rel="icon" href="/img/logo/tmm-icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/logo/tmm-icon-180.png">')}
 <link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">${heavenly ? raw('<link rel="stylesheet" href="/css/heavenly.css">') : ''}
 </head><body${heavenly ? raw(' class="heavenly"') : ''}>
 <a class="skip" href="#main">Skip to the page</a>
 ${preview}
 ${heavenly ? heavenHeader(S, L) : html`<header class="top"><div class="top-in">
-  <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${monogram(S)}</span>
-  <span class="mark"><b>Taylor-Made</b><span>Milestones</span></span></a>${nav}
+  <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><img class="logo" src="/img/logo/tmm-horizontal-on-dark.svg" alt="" width="146" height="44"></a>${nav}
 </div></header>`}
 ${lead}
 <main id="main"${wide ? raw(' class="wide"') : ''}>${body}</main>
@@ -89,7 +88,7 @@ function heavenHeader(S, L) {
   const home = L.cards; // '/cards' here, the card line's own address in production
   const at = (hash) => `${home}${hash}`;
   return html`<header class="hh-top"><div class="hh-top-in">
-  <div class="hh-id"><a class="hh-word" href="${home}">${S.card_line_name}</a>
+  <div class="hh-id"><a class="hh-word" href="${home}"><img class="hh-logo" src="/img/logo/hh-wordmark.svg" alt="${S.card_line_name}" width="143" height="40"></a>
   <a class="hh-by" href="${L.shop('/')}">by ${S.store_name}</a></div>
   <nav class="hh-nav" aria-label="Main"><a href="${at('#how')}">How it works</a><a href="${at('#price')}">Price</a><a class="hh-start" href="${at('#occasions')}">Start a card</a></nav>
 </div></header>`;
