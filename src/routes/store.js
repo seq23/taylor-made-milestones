@@ -143,6 +143,9 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const rushLine = S.rush_open === '1'
     ? html`Rush is <b>open</b>: if you need it in fewer than ${item.lead_days} days, rush adds ${S.rush_pct}% (at least ${money(Number(S.rush_min_cents))}). A date that fits our normal ${item.lead_days} days costs nothing extra.`
     : html`Rush is <b>closed</b> right now. Dates that are at least ${item.lead_days} days out are fine.`;
+  // Turnaround and reply time are Brittny's words from Settings > Policy wording (tok_turnaround_*, tok_reply_hours), never typed here.
+  const turn = String((item.heavy ? S.tok_turnaround_large : S.tok_turnaround_small) || '').trim(), replyH = String(S.tok_reply_hours || '').trim();
+  const turnLine = turn || replyH ? html`<p class="small turnaround" data-turnaround>${turn ? html`<b>Turnaround:</b> ${turn}.` : ''} ${replyH ? html`We reply within ${replyH} hours.` : ''}</p>` : '';
   const shipHint = isQuote ? '' : item.ship_class === 'pickup' ? html`<p class="small">${pickupLine(S)} We don\u2019t ship this item.</p>` : item.ship_class === 'quote' ? html`<p class="small">${pickupLine(S)} For shipping, ask us and we send a price.</p>` : html`<p class="small">${pickupLine(S)} Shipping is a flat ${money(Number(S['ship_' + item.ship_class + '_cents']))}. Tennessee sales tax is added where it applies.</p>`;
   const christmas = !isQuote && (item.seasons || '').split(',').includes('christmas') ? christmasLine(S, item, ctx.today) : '';
   const lines = (cfg.lines || []).map((l) => {
@@ -157,7 +160,7 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const qf = isQuote ? quoteFrom(cfg) : null;
   const fromLine = qf ? html`<p class="from-line"><b>${priceTag(S, qf.cents, { from: true })}</b>${qf.note ? html` \u00b7 ${qf.note}` : ''}</p><p class="small">Ask for a quote below: we reply with the exact price and a date. Nothing is charged until you agree.</p>` : '';
   const bnpl = !isQuote && firstPrice(cfg) >= toInt(S.bnpl_note_min_cents, 5000) ? html`<p class="small bnpl">Pay in 4 with Klarna, Afterpay or Affirm at checkout, where eligible.</p>` : '';
-  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${fromLine}${bnpl}${shipHint}${item.customizable && !isQuote ? html`<p class="small invite">Order it below as shown, with your photos and words. Want something different? <a href="/custom?item=${item.slug}">Ask us to customize it</a>.</p>` : ''}</div></div>
+  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${fromLine}${turnLine}${bnpl}${shipHint}${item.customizable && !isQuote ? html`<p class="small invite">Order it below as shown, with your photos and words. Want something different? <a href="/custom?item=${item.slug}">Ask us to customize it</a>.</p>` : ''}</div></div>
 ${error ? flash('error', error) : ''}
 <form method="post" action="/shop/${item.slug}" data-form data-clarity-mask="true" novalidate>
   <input type="hidden" name="draft" value="${v.draft || ''}"><input type="hidden" name="token" value="${v.token || ''}">

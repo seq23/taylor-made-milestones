@@ -115,7 +115,7 @@ test('Spanish: the pictures and captions switch to the Spanish card, and the lin
   const env = await mk(); await loadLibrary(env);
   const h = await text(await hh(env, '/card-designs?lang=es'));
   const [cid, , , , , es] = RUNWARE_CATALOG[0];
-  assert.ok(h.includes(`/card-designs/img/${cid}/front?lang=es`));
+  assert.ok(h.includes(`/card-designs/img/${cid}/front?s=thumb&amp;lang=es`), 'the thumbnail link keeps the language');
   assert.ok(h.includes(es.replace(/&/g, '&amp;').replace(/'/g, '&#39;')) || h.includes(es), 'Spanish headline in the alt text');
   assert.match(h, /<input type="hidden" name="lang" value="es">/, 'the dropdowns keep the language');
   assert.ok(h.includes(`href="/card-designs/${cid}?lang=es"`), 'each design links to its page, keeping the language');

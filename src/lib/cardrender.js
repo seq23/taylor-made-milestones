@@ -106,7 +106,7 @@ export function photoTransform(orient, w, h) {
 // A card with a chosen design (card.design_ref) prints the design's own art. `design` = { spec, upload, front, back } from designart.js: front and back are
 // the art's bytes when that side was read, or null when it could not be, and that side is then drawn exactly as a card with no design is.
 const SLOT = { c: { x: 38.5, y: 34, w: 58, h: 66 }, h: { x: 41, y: 33, w: 53, h: 58 } };
-export const photoSlot = (spec) => SLOT[spec?.s] || null;
+export const photoSlot = (spec) => spec?.slot || SLOT[spec?.s] || null; // an upload's own photo spot (printsetup.js), else the library oval
 const VEIL = { x: 14, y: 52, w: 107, h: 84, rx: 6 };
 function designFront({ design, photo }) {
   const art = `<image href="${HREF.front}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
@@ -122,16 +122,40 @@ function designFront({ design, photo }) {
     const defs = `<filter id="fb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><mask id="pm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><ellipse cx="${cx}" cy="${cy}" rx="${slot.w / 2 - 4}" ry="${slot.h / 2 - 4}" fill="#fff" filter="url(#fb)"/></mask>`;
     return { svg: art + `<g mask="url(#pm)">${img}</g>`, defs };
   }
-  return { svg: art + `<g clip-path="url(#pc)">${img}</g>`, defs: `<clipPath id="pc"><ellipse cx="${cx}" cy="${cy}" rx="${slot.w / 2}" ry="${slot.h / 2}"/></clipPath>` };
+  const shape = design.spec.shape === 'rect' ? `<rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="1.5"/>` : `<ellipse cx="${cx}" cy="${cy}" rx="${slot.w / 2}" ry="${slot.h / 2}"/>`;
+  return { svg: art + `<g clip-path="url(#pc)">${img}</g>`, defs: `<clipPath id="pc">${shape}</clipPath>` };
 }
 // The design's back has a panel with a verse and a "{sender}" placeholder baked in. We cover that panel with a plain one of the same colour and shape and
 // write our own words on it: the sender's line for the back if they wrote one, else the design's verse, and always the "Written with love by..." line.
+// In a box: lines centred on the box's middle (an uploaded design's words area or sign-off spot).
+const inBox = (b, lines, { y, size, lead, family, fill, style = 'normal' }) => lines.map((l, i) => `<text x="${(b.x + b.w / 2).toFixed(2)}" y="${(y + i * lead).toFixed(2)}" font-family="${family}" font-size="${size}" font-style="${style}" text-anchor="middle" fill="${fill}">${esc(l)}</text>`).join('');
+// Brittny's uploaded back with her print setup (printsetup.js): "exactly as uploaded" writes only the sign-off, in her spot; a words area gets the verse
+// and the sign-off written straight on her art, sized down until they fit inside it. Nothing covers her art in either case.
+function uploadBack({ card, design, fonts }) {
+  const sp = design.spec, mS = measurer(fonts, 'script'), mI = measurer(fonts, 'italic');
+  const art = `<image href="${HREF.back}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
+  const signText = backSignoff(card.sender_name, card.loved_one, card.lang);
+  const fitSign = (b, maxSize) => { let size = maxSize, l = wrapText(mI, signText, size, b.w - 4); while (size > 2.6 && l.length * size * 1.45 > b.h) { size -= 0.2; l = wrapText(mI, signText, size, b.w - 4); } return { size, l }; };
+  if (sp.asIs) {
+    const b = sp.sign, { size, l } = fitSign(b, 3.8);
+    return art + inBox(b, l, { y: b.y + (b.h - (l.length - 1) * size * 1.45) / 2 + size * 0.35, size, lead: size * 1.45, family: 'Playfair Display', fill: sp.k, style: 'italic' });
+  }
+  const b = sp.words, verse = card.back_line || (card.lang === 'es' ? sp.es : sp.en) || '';
+  const signBox = { x: b.x, y: b.y + b.h * 0.72, w: b.w, h: b.h * 0.28 }, { size: ss, l: sl } = fitSign(signBox, 3.8);
+  const room = b.h * 0.68;
+  let size = 8, lines = verse ? wrapText(mS, verse, size, b.w - 6) : [];
+  while (size > 4 && lines.length * size * 1.25 > room) { size -= 0.25; lines = wrapText(mS, verse, size, b.w - 6); }
+  const vTop = b.y + (room - lines.length * size * 1.25) / 2 + size;
+  return art + inBox(b, lines, { y: vTop, size, lead: size * 1.25, family: 'Great Vibes', fill: sp.k }) +
+    inBox(signBox, sl, { y: signBox.y + ss * 1.1, size: ss, lead: ss * 1.45, family: 'Playfair Display', fill: sp.k, style: 'italic' });
+}
 function designBack({ card, design, fonts, S }) {
+  if (design.upload && (design.spec.asIs || design.spec.words)) return uploadBack({ card, design, fonts });
   const sp = design.spec, mS = measurer(fonts, 'script'), mI = measurer(fonts, 'italic');
   const verse = card.back_line || (card.lang === 'es' ? sp.es : sp.en) || '';
   let size = 8, lines = verse ? wrapText(mS, verse, size, 90) : [];
   while (size > 5.5 && lines.length > Math.floor(38 / (size * 1.25)) + 1) { size -= 0.5; lines = wrapText(mS, verse, size, 90); }
-  const sign = wrapText(mI, backSignoff(card.sender_name, card.loved_one), 3.8, 90), v = VEIL;
+  const sign = wrapText(mI, backSignoff(card.sender_name, card.loved_one, card.lang), 3.8, 90), v = VEIL;
   return `<image href="${HREF.back}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" rx="${v.rx}" fill="${sp.v}"/>` +
     centered(lines, { y: 70, size, lead: size * 1.25, family: 'Great Vibes', fill: design.upload ? GOLD : sp.k }) +
     centered(sign, { y: 118, size: 3.8, lead: 5.6, family: 'Playfair Display', fill: sp.k, style: 'italic' }) +
@@ -167,7 +191,7 @@ export function pagesSvg({ card, turns, S, fonts, photo, design }) {
   const mI = measurer(fonts, 'italic');
   if (design?.back) { out.back = wrapSvg(designBack({ card, design, fonts, S })); return out; }
   const back = card.back_line ? wrapText(mS, card.back_line, 8, 90) : [];
-  const sign = wrapText(mI, backSignoff(card.sender_name, card.loved_one), 3.8, 90);
+  const sign = wrapText(mI, backSignoff(card.sender_name, card.loved_one, card.lang), 3.8, 90);
   out.back = wrapSvg(frame() + centered(back, { y: 70, size: 8, lead: 10, family: 'Great Vibes', fill: GOLD }) +
     centered(sign, { y: 112, size: 3.8, lead: 5.6, family: 'Playfair Display', fill: INK, style: 'italic' }) +
     centered([`${S.card_line_name || 'Heavenly Hello'} \u00b7 ${S.card_line_domain || 'heavenlyhello.co'}`], { y: 165, size: 3, lead: 0, family: 'Playfair Display', fill: PINK }));

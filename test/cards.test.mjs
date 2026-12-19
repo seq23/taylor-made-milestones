@@ -137,3 +137,12 @@ test('a paid card order cannot be checked out again: no second charge row, and t
   assert.equal(o.stage, 'paid'); assert.equal(o.total_cents, 1646);
   assert.match(await text(await req(env, 'GET', `/cards/${c.pub}/done?t=${c.t}`)), /We received your payment/);
 });
+
+test('Spanish card: the choice is stored, anything else is English, and the back line is written in Spanish', async () => {
+  const es = await newCard({ lang: 'es' }), odd = await newCard({ lang: 'fr' });
+  const row = (cid) => env.DB.prepare('SELECT lang FROM cards WHERE id=?').bind(Number(cid)).first();
+  assert.equal((await row(es.cid)).lang, 'es'); assert.equal((await row(odd.cid)).lang, 'en');
+  await req(env, 'POST', `/cards/${es.pub}/${es.cid}/save?t=${es.t}`, { form: myWords });
+  const page = await text(await req(env, 'GET', `/cards/${es.pub}/${es.cid}/finish?t=${es.t}`));
+  assert.match(page, /Escrito con amor/);
+});

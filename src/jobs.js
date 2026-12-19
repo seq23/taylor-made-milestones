@@ -1,10 +1,12 @@
 // Scheduled work. Three crons in wrangler.toml: 12:00 and 13:00 UTC (the 7 AM summary; whichever one lands on the shop's
-// 7 o'clock in its timezone sends it, and last_brief_date makes it once a day through the clock change) and 08:15 UTC (retention).
+// 7 o'clock in its timezone sends it, and last_brief_date makes it once a day through the clock change) and 08:15 UTC (retention, then the orphan-photo cleanup: src/lib/photoclean.js).
 import { loadSettings, setSetting } from './lib/db.js';
 import { todayIn, hourIn, addDays, diffDays, pretty } from './lib/dates.js';
 import { notifyOwner, stageLabel } from './routes/common.js';
 import { nowIso, money } from './lib/util.js';
 import { runCardPrints } from './lib/cardprint.js';
+import { dueReminders, markReminded } from './lib/frontdesk.js';
+import { retirePhotos } from './lib/photoclean.js';
 
 const DAY = 86400000;
 const isoDaysAgo = (now, n) => new Date(now.getTime() - n * DAY).toISOString();
@@ -94,8 +96,11 @@ export async function dailyBrief(env, S, now = new Date(), { force = false } = {
     const when = o.need_by ? `${pretty(o.need_by)}${left < 0 ? ' (PAST)' : left <= 3 ? ` (${left} day${left === 1 ? '' : 's'})` : ''}` : 'no date';
     return `- ${when}: ${o.public_id} ${o.item_name || ''}${o.customer_name ? ' for ' + o.customer_name : ''}, ${stageLabel[o.stage] || o.stage}${o.rush ? ', RUSH' : ''}`;
   });
-  const body = `Good morning. Here is ${pretty(today)}.\n\nPayments received in the last day: ${newPaid[0].n}\nCards waiting to print or mail: ${toMail[0].n}\n${waiting.length ? `Proofs waiting on a customer for 2+ days: ${waiting.map((w) => w.public_id).join(', ')}\n` : ''}\nOpen orders, soonest need-by first:\n${lines.join('\n') || '(none)'}\n\nOpen the shop: /admin`;
+  const remind = await dueReminders(env, today);
+  const remindText = remind.length ? `Reminders for today:\n${remind.map((o) => `- ${o.public_id} ${o.item_name || ''}${o.customer_name ? ' for ' + o.customer_name : ''}${o.need_by ? ', needed ' + pretty(o.need_by) : ''}`).join('\n')}\n\n` : '';
+  const body = `Good morning. Here is ${pretty(today)}.\n\n${remindText}Payments received in the last day: ${newPaid[0].n}\nCards waiting to print or mail: ${toMail[0].n}\n${waiting.length ? `Proofs waiting on a customer for 2+ days: ${waiting.map((w) => w.public_id).join(', ')}\n` : ''}\nOpen orders, soonest need-by first:\n${lines.join('\n') || '(none)'}\n\nOpen the shop: /admin`;
   await notifyOwner(env, S, { subject: `${S.store_name}: ${open.length} open order${open.length === 1 ? '' : 's'}, ${pretty(today)}`, body, kind: 'brief', orderId: null });
+  await markReminded(env, remind.map((o) => o.id));
   await setSetting(env, 'last_brief_date', today);
   await env.DB.prepare('INSERT INTO job_runs(job,ran_at,summary) VALUES(?,?,?)').bind('brief', nowIso(), `sent: ${open.length} open`).run();
   return { sent: true, open: open.length };
@@ -104,7 +109,12 @@ export async function dailyBrief(env, S, now = new Date(), { force = false } = {
 export async function runScheduled(event, env) {
   const S = await loadSettings(env);
   try {
-    if (event.cron === '15 8 * * *') return await retention(env, S);
+    if (event.cron === '15 8 * * *') {
+      const r = await retention(env, S);
+      // Own try/catch: a photo-cleanup failure is logged and must never stop (or hide) the retention run above.
+      try { await retirePhotos(env); } catch (e) { console.error('photo cleanup failed', e && e.stack || e); try { await env.DB.prepare('INSERT INTO job_runs(job,ran_at,summary) VALUES(?,?,?)').bind('FAILED photo-clean', nowIso(), String(e.message || e).slice(0, 300)).run(); } catch { /* nothing else to do */ } }
+      return r;
+    }
     if (event.cron === '*/10 * * * *') return await runCardPrints(env);
     return await dailyBrief(env, S);
   } catch (e) {

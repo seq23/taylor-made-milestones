@@ -79,7 +79,7 @@ async function askPost(ctx) {
   const up = await stagePhoto(env, convo, fd.get('photo'));
   if (up.error) return page(ctx, up.error, 'err');
   if (up.id) q += `\n\n[photo attached: #${up.id}]`;
-  await ask(env, S, convo, q, ctx.today);
+  await ask(env, S, convo, q, ctx.today, up.id || 0);
   return redirect('/admin/ask#q');
 }
 async function newPost(ctx) { await setSetting(ctx.env, 'ask_convo', randomToken(9)); return redirect('/admin/ask'); }

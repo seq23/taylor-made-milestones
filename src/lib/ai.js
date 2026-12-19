@@ -38,7 +38,8 @@ export function buildUserMessage(card, occasionName, variation = 0) {
     how_they_talked: card.how_they_talked,
     faith_tone: card.tone
   };
-  return `<buyer_facts>\n${JSON.stringify(facts)}\n</buyer_facts>\nWrite the card conversation now. Version ${variation + 1}: vary the wording from earlier versions.`;
+  const lang = card.lang === 'es' ? '\nWrite every line of the card in warm, natural Spanish, the way a Latin American family speaks at home (keep names exactly as given).' : '';
+  return `<buyer_facts>\n${JSON.stringify(facts)}\n</buyer_facts>${lang}\nWrite the card conversation now. Version ${variation + 1}: vary the wording from earlier versions.`;
 }
 
 export function parseTurns(text) {
