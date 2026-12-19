@@ -1,6 +1,6 @@
 import { addDays, diffDays, isDate, prettyYear } from './dates.js';
 
-// Can Brittany make this need-by date, and is it a rush? Decided on the server from her settings, never from the browser.
+// Can Brittny make this need-by date, and is it a rush? Decided on the server from her settings, never from the browser.
 export function needByCheck({ needBy, today, leadDays, rushOpen, rushMinDays, maxDays = 365 }) {
   const earliestStandard = addDays(today, leadDays);
   const earliestRush = rushOpen ? addDays(today, rushMinDays) : null;

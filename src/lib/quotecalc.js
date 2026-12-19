@@ -1,4 +1,4 @@
-// The "suggested price" helper for the quote screen. Formula and ladder from pricing.md section 3. A suggestion only: Brittany can always type her own price.
+// The "suggested price" helper for the quote screen. Formula and ladder from pricing.md section 3. A suggestion only: Brittny can always type her own price.
 // margin = (price - cost - labor - card fee) / price, so price = (cost + labor + fixed fee) / (1 - margin - card fee %).
 
 // Charm prices: 15, 19, 25, 29 ... 75, 85, 95, then every $10 ending in 5 up to 195, then every $25 from 210 (ending in 5 or 0).

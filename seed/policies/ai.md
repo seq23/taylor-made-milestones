@@ -19,3 +19,6 @@ Anthropic processes the details you type only to write your draft. Under Anthrop
 
 ### Before you order a card
 At checkout, you confirm that you are family or close to the loved one, that the person receiving the card knows you and would welcome it, and that you have read every word. Cards for a child are addressed to a parent or guardian.
+
+### Product pictures
+Some product pictures are computer-made samples. We are replacing them with photos of our real work.

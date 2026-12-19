@@ -5,12 +5,15 @@ import { makeEnv, req, text, buildOrder, disposeAll } from './helper.mjs';
 
 after(() => disposeAll());
 const BAD = [/sample/i, /to be added/i, /\(\)/, /\bat \./, /\bat ,/, /lorem/i, /\{\{/, /undefined/, /\bnull\b/, /\[object/];
+// The two honest sample sentences are required wording (AI Disclosure, picture caption); any other "sample" is still placeholder text.
+const APPROVED = [/Some product pictures are computer-made samples\./g, /Sample pictures?: yours (?:is|are) printed with your photos/g];
+const strip = (t) => APPROVED.reduce((a, re) => a.replace(re, ''), t);
 const PAGES = ['/', '/shop', '/custom', '/contact', '/terms', '/privacy', '/shipping', '/returns', '/photo-rights', '/ai', '/shop/memorial-bundle', '/shop/photo-lighters', '/llms.txt'];
 
 async function sweep(env, label) {
   for (const p of PAGES) {
     const r = await req(env, 'GET', p, { origin: 'https://shop.example' }); assert.equal(r.status, 200, `${label} ${p}`);
-    const t = await text(r);
+    const t = strip(await text(r));
     for (const re of BAD) assert.doesNotMatch(t, re, `${label}: ${p} contains ${re}`);
   }
   const o = await buildOrder(env);

@@ -71,11 +71,14 @@ test('a quote-only item has a Product but no price offer, and an admin or checko
   assert.doesNotMatch(a, /rel="canonical"|og:title|ld\+json/);
 });
 
-test('home: Organization JSON-LD with only the name, address of the site and description, nothing we do not know', async () => {
+test('home: Organization JSON-LD with the name, site address, description and the city served, never a street address', async () => {
   const env = await makeEnv(HOSTS);
   const h = await text(await req(env, 'GET', '/', { origin: SHOP }));
   const o = ld(h).find((x) => x['@type'] === 'Organization'); assert.ok(o);
-  assert.deepEqual(Object.keys(o).sort(), ['@context', '@type', 'description', 'name', 'url']);
+  assert.deepEqual(Object.keys(o).sort(), ['@context', '@type', 'address', 'areaServed', 'description', 'name', 'url']);
+  assert.equal(o.areaServed, 'Greater Memphis Area, TN');
+  assert.deepEqual(Object.keys(o.address).sort(), ['@type', 'addressCountry', 'addressLocality', 'addressRegion']);
+  assert.equal(o.address.addressLocality, 'Bartlett');
   assert.equal(o.url, 'https://taylormademilestones.com');
   assert.match(h, /<link rel="canonical" href="https:\/\/taylormademilestones\.com\/">/);
 });

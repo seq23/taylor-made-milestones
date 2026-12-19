@@ -7,7 +7,7 @@ import { notifyOwner } from './common.js';
 
 export const proofHash = (t) => sha256Hex('proof:' + String(t || ''));
 
-// Called by the admin when Brittany sends a proof. Older open proofs become "superseded" so only the newest can be approved.
+// Called by the admin when Brittny sends a proof. Older open proofs become "superseded" so only the newest can be approved.
 export async function createProof(env, S, order, fileIds, origin) {
   const token = randomToken(20), view = randomToken(20);
   const last = await env.DB.prepare('SELECT COALESCE(MAX(version),0) v FROM proofs WHERE order_id=?').bind(order.id).first();

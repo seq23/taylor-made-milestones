@@ -11,7 +11,7 @@ export const UPLOAD = { maxBytes: 10 * 1024 * 1024, maxFilesPerOrder: 20, maxTot
 
 export const CARD_LINE_PLACEHOLDER = 'Heaven Cards'; // the guard value: the launch check fails while a name is still this
 
-// Defaults for every editable setting. Brittany changes these in /admin/settings; nothing here is hard-coded in a page.
+// Defaults for every editable setting. Brittny changes these in /admin/settings; nothing here is hard-coded in a page.
 export const DEFAULT_SETTINGS = {
   store_name: 'Taylor-Made Milestones',
   business_tagline: 'Made by hand for the moments you\u2019ll keep.',
@@ -72,7 +72,7 @@ export function launchProblems(S) {
   return p;
 }
 
-// Settings Brittany edits as plain numbers. One list drives the Settings page, its validation and the tests.
+// Settings Brittny edits as plain numbers. One list drives the Settings page, its validation and the tests.
 // kind: dollars (stored as cents), int, pct (decimal percent), mmdd (a month-day like 12-10).
 export const NUM_SETTINGS = [
   { group: 'Rush', key: 'rush_pct', label: 'Rush fee, percent of the order', kind: 'pct', min: 0, max: 200 },

@@ -1,4 +1,4 @@
-// Card draft adapter. Customer text (photos' captions, memories, names) goes ONLY to Brittany's own Anthropic key
+// Card draft adapter. Customer text (photos' captions, memories, names) goes ONLY to Brittny's own Anthropic key
 // (ANTHROPIC_API_KEY). There is no other model route and no fallback: no key, or any failure, means no draft.
 // Docs: https://platform.claude.com/docs/en/api/messages  ·  model: AI_MODEL in config.js
 import { AI_MODEL } from './config.js';

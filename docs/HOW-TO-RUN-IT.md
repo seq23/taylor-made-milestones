@@ -1,6 +1,6 @@
 # How to run your shop
 
-This is for you, Brittany. It is written in plain English. You do not need to write or read any code to run the shop day to day. Everything you change lives in the admin area at **your-shop-address/admin**.
+This is for you, Brittny. It is written in plain English. You do not need to write or read any code to run the shop day to day. Everything you change lives in the admin area at **your-shop-address/admin**.
 
 ## First day: set it up (about 20 minutes)
 

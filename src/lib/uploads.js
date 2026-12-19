@@ -11,13 +11,13 @@ export function sniffImage(buf) {
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { type: 'image/jpeg', ext: 'jpg', ...jpegSize(b) };
   if (ASCII(b, 1, 'PNG') && b[0] === 0x89) return { type: 'image/png', ext: 'png', width: dv(b).getUint32(16), height: dv(b).getUint32(20) };
   if (ASCII(b, 0, 'RIFF') && ASCII(b, 8, 'WEBP')) return { type: 'image/webp', ext: 'webp', ...webpSize(b) };
-  if (ASCII(b, 4, 'ftyp')) { // HEIC/HEIF (iPhone). Stored as-is; Brittany opens it on her phone/Mac.
+  if (ASCII(b, 4, 'ftyp')) { // HEIC/HEIF (iPhone). Stored as-is; Brittny opens it on her phone/Mac.
     const brand = String.fromCharCode(...b.slice(8, 12));
     if (['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1', 'heim', 'heis'].includes(brand)) return { type: 'image/heic', ext: 'heic', width: null, height: null };
   }
   return null;
 }
-// Proofs Brittany uploads may also be PDFs.
+// Proofs Brittny uploads may also be PDFs.
 export function sniffProof(buf) {
   const img = sniffImage(buf);
   if (img && img.type !== 'image/heic') return img;

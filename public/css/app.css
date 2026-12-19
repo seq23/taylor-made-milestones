@@ -32,7 +32,7 @@ footer.band a{color:var(--on-band)} footer.band p{margin:0 0 8px}
 /* hero */
 .hero{background:var(--band);color:var(--on-band);padding:var(--space-12) var(--space-4) var(--space-12)}
 .hero-in{max-width:720px;margin:0 auto}
-.hero h1{font-size:44px;line-height:1.05}
+.hero h1{font-size:clamp(30px,8vw,44px);line-height:1.05}
 .hero p{font-size:18px}
 .hero .price{color:var(--pink);font-weight:800}
 .hero .gold-line{color:var(--pink)}
@@ -162,7 +162,7 @@ pre.mail{white-space:pre-wrap;background:var(--surface);padding:12px;border-radi
 .nav-app-sub{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-ink)}
 .nav a.nav-cards:hover{background:var(--pink-tint)}
 .nav a.nav-cards[aria-current=page]{text-decoration:none;box-shadow:0 0 0 2px var(--pink)}
-@media (max-width:719px){.top-in{flex-wrap:wrap}.nav{width:100%;justify-content:flex-start}.nav a.nav-cards{order:-1;width:100%;margin:0 0 6px;flex-direction:row;align-items:center;justify-content:space-between;border-radius:var(--radius-md);padding:8px 14px}.nav a.nav-cards::before{display:none}}
+@media (max-width:719px){.top-in{flex-wrap:wrap}.nav{width:100%;justify-content:flex-start}.nav a.nav-cards{margin:0 0 6px;flex-direction:row;align-items:center;justify-content:space-between;border-radius:var(--radius-md);padding:8px 14px}.nav a.nav-cards::before{display:none}}
 @media (prefers-color-scheme:dark){.nav a.nav-cards{background:#fafafa;color:#0b0b0c}.nav-app-sub{color:#c8006b}}
 
 /* Catalogue: products sit in a grid of photo tiles. */
@@ -190,4 +190,37 @@ a.card.card-line:hover{border-color:var(--pink-ink)}
 main.wide > ol, main.wide > p:not(.see-all), main.wide > h2:not(.home-h){max-width:720px}
 /* Phones: a shorter header and hero, so the first products show sooner; hero buttons never touch. */
 .hero-in > .btn{margin:0 8px 12px 0}
-@media (max-width:719px){.top-in{padding:8px var(--space-4)}.nav a{min-height:44px;padding:8px 10px}.nav a.nav-cards{padding:6px 14px;min-height:44px}.hero{padding:var(--space-6) var(--space-4) 32px}.hero h1{font-size:34px}.hero p{font-size:17px}}
+@media (max-width:719px){.top-in{padding:8px var(--space-4)}.nav a{min-height:44px;padding:8px 10px}.nav a.nav-cards{padding:6px 14px;min-height:44px}.hero{padding:var(--space-6) var(--space-4) 32px}.hero p{font-size:17px}}
+
+/* Honest picture caption: a computer-made sample says so */
+figure.pic{margin:0;display:block}
+.sample{font-size:12px;line-height:1.35;color:var(--ink-soft);margin:0;padding:4px 14px 0}
+figure.pic .sample{padding:4px 0 0}
+a.card.product figure.pic .sample{padding:4px 14px 0}
+/* Home: Shop by occasion */
+.occ-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--space-6)}
+a.card.occ{padding:0;margin:0;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.occ-pics{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--rule)}
+.occ-1{grid-template-columns:1fr}
+.occ-pics img,.occ-ph{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--pink-tint)}
+.occ-ph{display:grid;place-items:center;font:400 40px/1 var(--font-display);color:var(--ink-soft)}
+.occ-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.occ-body h3{font-size:19px;line-height:1.2;margin:0}
+.occ-body .blurb{font-size:14px;line-height:1.45;color:var(--ink-soft);margin:0}
+.occ-body .sample{padding:0}
+.occ-more{margin:auto 0 0;padding-top:6px;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media (max-width:719px){.occ-collage{grid-column:1/-1}.occ-grid .occ-one:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:720px){.occ-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.occ-collage{grid-column:span 3}.occ-one{grid-column:span 2}}
+.group-blurb{margin:0 0 var(--space-3);color:var(--ink-soft)}
+.chips .chip{min-height:44px;display:inline-flex;align-items:center;margin:0 4px 6px 0;text-decoration:none}
+h2[id]{scroll-margin-top:72px}
+/* Admin: Home page photos and the release form */
+.hp-list{list-style:none;padding:0;margin:0}
+.hp-spot{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.hp-pic img,.hp-none{display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;background:var(--pink-tint)}
+.hp-none{display:grid;place-items:center;font-size:13px;color:var(--ink-soft)}
+.hp-main{flex:1;min-width:0}.hp-main h3{margin:0 0 4px;font-size:17px}
+.hp-form{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.hp-form input[type=file],.hp-form select{max-width:100%;min-height:44px}.hp-form .btn{min-height:44px}
+@media (max-width:480px){.hp-spot{flex-direction:column}}
+.rel-line{display:flex;gap:8px;align-items:flex-end;margin:18px 0}.rel-fill{flex:1;border-bottom:1px solid var(--ink);min-width:60px;height:1.2em}
+@media print{.top,.tabsnav,.adminmeta,footer,.no-print{display:none!important}}

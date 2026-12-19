@@ -1,14 +1,14 @@
-// Allona: Brittany's helper inside /admin. She answers any question about the business (money, customers, marketing,
-// how the shop works) from the shop's real data, and SUGGESTS small site changes that Brittany applies with one press
+// Allona: Brittny's helper inside /admin. She answers any question about the business (money, customers, marketing,
+// how the shop works) from the shop's real data, and SUGGESTS small site changes that Brittny applies with one press
 // and can undo. Sequoia's ask, 18 Dec 2026: "build allona to be able to answer any question about the business (finances,
 // customer serivice ,marketing etc... but also she should be able to make small changes to the site and brittny will use
 // her own claude sign in api key".
 //
 // Safety by design, not by spotting bad input:
-// - The ONLY model route is Brittany's own ANTHROPIC_API_KEY (paid API; no free or training route; no fallback).
+// - The ONLY model route is Brittny's own ANTHROPIC_API_KEY (paid API; no free or training route; no fallback).
 // - Allona's tools are a fixed allowlist. Reads: summary, orders, products, settings, policies. Writes: none. She can
 //   only PROPOSE three kinds of change (a listed setting, five product fields, a find-and-replace in a policy); each is
-//   validated twice (when proposed and when applied) and applied by Brittany's button, logged, and undoable.
+//   validated twice (when proposed and when applied) and applied by Brittny's button, logged, and undoable.
 // - No tool refunds, charges, emails a customer, deletes, touches passwords, keys, emails used for sign-in, or Stripe.
 // - A monthly spend cap (Settings, ask_cap_cents) is checked before every call; usage is priced from the API's own counts.
 // Docs: https://platform.claude.com/docs/en/build-with-claude/tool-use/overview · pricing: https://platform.claude.com/docs/en/about-claude/pricing
@@ -50,12 +50,12 @@ export const TOOLS = [
   { name: 'business_summary', description: 'Sales and order numbers computed from the shop database: paid revenue and order count by month for the last 12 months, top products by revenue, average order, orders by stage, open quotes, and orders due in the next 7 days. Use for any money or "how is the business doing" question. Never guess a number.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'list_orders', description: 'Recent orders, newest first. Optional filter by stage (e.g. quote_requested, paid, in_production, ready, completed) or a search word matched against the customer name, item or order number.', input_schema: { type: 'object', properties: { stage: { type: 'string' }, search: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 25 } }, additionalProperties: false } },
   { name: 'get_order', description: 'One order in full by its order number (like TMM-4F7K2Q): items, price, dates, stage, the customer\u2019s words and notes. Use before drafting a reply to a customer.', input_schema: { type: 'object', properties: { public_id: { type: 'string' } }, required: ['public_id'], additionalProperties: false } },
-  { name: 'list_products', description: 'Every product: id, name, category, how it is priced, price, on sale or hidden, days needed.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'list_products', description: 'Every product: id, name, category, how it is priced, price, on sale or retired, days needed.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'get_settings', description: 'The shop\u2019s rules and prices from Settings (rush fees, shipping, pay-later minimum, turnaround, margins, design fees, banner, tagline) with their current values.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'get_policy', description: 'The current text of one policy page. slug: terms, privacy, returns, shipping, photo-rights, ai or checkout.', input_schema: { type: 'object', properties: { slug: { type: 'string' } }, required: ['slug'], additionalProperties: false } },
-  { name: 'propose_setting_change', description: 'Suggest changing one setting. Nothing changes until Brittany presses Apply. Dollar settings take dollars (e.g. "12" or "12.50"), percents a number, on/off settings "on" or "off".', input_schema: { type: 'object', properties: { key: { type: 'string' }, new_value: { type: 'string' }, reason: { type: 'string' } }, required: ['key', 'new_value', 'reason'], additionalProperties: false } },
-  { name: 'propose_product_change', description: 'Suggest changing one field of one product: name, blurb (the description), price (dollars; only for products with one price), active ("on" to sell, "off" to hide), or lead_days. Nothing changes until Brittany presses Apply.', input_schema: { type: 'object', properties: { product_id: { type: 'integer' }, field: { type: 'string', enum: Object.keys(PRODUCT_FIELDS) }, new_value: { type: 'string' }, reason: { type: 'string' } }, required: ['product_id', 'field', 'new_value', 'reason'], additionalProperties: false } },
-  { name: 'propose_policy_edit', description: 'Suggest replacing one exact piece of text in a policy with new text. find must appear exactly once in the current policy (copy it from get_policy). Nothing changes until Brittany presses Apply; the old version is kept.', input_schema: { type: 'object', properties: { slug: { type: 'string' }, find: { type: 'string' }, replace: { type: 'string' }, reason: { type: 'string' } }, required: ['slug', 'find', 'replace', 'reason'], additionalProperties: false } }
+  { name: 'propose_setting_change', description: 'Suggest changing one setting. Nothing changes until Brittny presses Apply. Dollar settings take dollars (e.g. "12" or "12.50"), percents a number, on/off settings "on" or "off".', input_schema: { type: 'object', properties: { key: { type: 'string' }, new_value: { type: 'string' }, reason: { type: 'string' } }, required: ['key', 'new_value', 'reason'], additionalProperties: false } },
+  { name: 'propose_product_change', description: 'Suggest changing one field of one product: name, blurb (the description), price (dollars; only for products with one price), active ("on" to sell, "off" to retire it: it leaves the shop, the home page and search), or lead_days. Nothing changes until Brittny presses Apply.', input_schema: { type: 'object', properties: { product_id: { type: 'integer' }, field: { type: 'string', enum: Object.keys(PRODUCT_FIELDS) }, new_value: { type: 'string' }, reason: { type: 'string' } }, required: ['product_id', 'field', 'new_value', 'reason'], additionalProperties: false } },
+  { name: 'propose_policy_edit', description: 'Suggest replacing one exact piece of text in a policy with new text. find must appear exactly once in the current policy (copy it from get_policy). Nothing changes until Brittny presses Apply; the old version is kept.', input_schema: { type: 'object', properties: { slug: { type: 'string' }, find: { type: 'string' }, replace: { type: 'string' }, reason: { type: 'string' } }, required: ['slug', 'find', 'replace', 'reason'], additionalProperties: false } }
 ];
 
 const priceOf = (it) => {
@@ -137,7 +137,7 @@ export function checkProduct(it, field, raw) {
   if (!PRODUCT_FIELDS[field]) return { error: 'That field can\u2019t be changed here.' };
   if (field === 'name') { const v = clean(raw, 100); if (v.length < 2) return { error: 'Name is too short.' }; return { old: it.name, value: v }; }
   if (field === 'blurb') { const v = clean(raw, 400); return { old: it.blurb || '', value: v }; }
-  if (field === 'active') { const on = /^(on|yes|true|1)$/i.test(String(raw).trim()); const off = /^(off|no|false|0)$/i.test(String(raw).trim()); if (!on && !off) return { error: 'Use on or off.' }; return { old: String(it.active), value: on ? '1' : '0', oldShow: it.active ? 'on sale' : 'hidden', newShow: on ? 'on sale' : 'hidden' }; }
+  if (field === 'active') { const on = /^(on|yes|true|1)$/i.test(String(raw).trim()); const off = /^(off|no|false|0)$/i.test(String(raw).trim()); if (!on && !off) return { error: 'Use on or off.' }; return { old: String(it.active), value: on ? '1' : '0', oldShow: it.active ? 'on sale' : 'retired', newShow: on ? 'on sale' : 'retired' }; }
   if (field === 'lead_days') { const n = Number(String(raw).trim()); if (!Number.isInteger(n) || n < 0 || n > 120) return { error: 'Days needed must be 0 to 120.' }; return { old: String(it.lead_days), value: String(n) }; }
   const p = priceOf(it);
   if (!p.single) return { error: 'This product has amounts or is quote only. Change its price yourself in Products.' };
@@ -157,7 +157,7 @@ export function checkPolicy(row, find, replace) {
 async function propose(env, S, convo, name, input) {
   const add = async (kind, target, field, label, old, value, reason) => {
     const { meta } = await env.DB.prepare('INSERT INTO ask_changes(convo,kind,target,field,label,old_value,new_value,reason,created_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(convo, kind, String(target), field, label, old, value, clean(reason, 500), nowIso()).run();
-    return { proposed: true, change_id: meta.last_row_id, note: 'Shown to Brittany with Apply and Discard buttons. Tell her what you suggested and why; do not say it is done.' };
+    return { proposed: true, change_id: meta.last_row_id, note: 'Shown to Brittny with Apply and Discard buttons. Tell her what you suggested and why; do not say it is done.' };
   };
   if (name === 'propose_setting_change') {
     const c = checkSetting(S, input.key, input.new_value); if (c.error) return { error: c.error };
@@ -194,7 +194,7 @@ export async function runTool(env, S, convo, name, input = {}) {
   } catch (e) { return { error: 'That lookup failed: ' + String(e?.message || e).slice(0, 200) }; }
 }
 
-// ---------- apply / discard / undo (Brittany's buttons). Each re-checks that the site still holds the value the card was
+// ---------- apply / discard / undo (Brittny's buttons). Each re-checks that the site still holds the value the card was
 // made from, so an old card never overwrites a newer edit.
 async function currentValue(env, S, ch) {
   if (ch.kind === 'setting') return String(S[ch.target] ?? '');
@@ -250,15 +250,15 @@ export async function decide(env, S, id, action) {
 
 // ---------- the conversation
 export function systemPrompt(S, today) {
-  return `You are ${S.helper_name || 'Allona'}, the helper inside the back office of ${S.store_name}, a small handmade business run by Brittany Taylor in ${String(S.business_state || 'Tennessee').replace(/\s*\(.*\)$/, '')}. Today is ${today}.
+  return `You are ${S.helper_name || 'Allona'}, the helper inside the back office of ${S.store_name}, a small handmade business run by Brittny Taylor in ${String(S.business_state || 'Tennessee').replace(/\s*\(.*\)$/, '')}. Today is ${today}.
 
-What the business sells: custom memorial items (TV trays, tables, ribbons, buttons, shirts, banners, blankets, slates, programs), personalized gifts and apparel, party items, and a printed card line called "${S.card_line_name}" (written with AI help, printed and mailed by Cardly). Everyone pays in full at checkout; custom work is quote, then pay in full, then work starts. Klarna, Afterpay and Affirm show on orders of ${money(Number(S.bnpl_note_min_cents || 5000))} or more and pay Brittany in full. Lighters are pickup only. No team logos, cartoon or movie characters, brand names or paid-entry giveaways: offer generic versions (team colors, her own designs).
+What the business sells: custom memorial items (TV trays, tables, ribbons, buttons, shirts, banners, blankets, slates, programs), personalized gifts and apparel, party items, and a printed card line called "${S.card_line_name}" (written with AI help, printed and mailed by Cardly). Everyone pays in full at checkout; custom work is quote, then pay in full, then work starts. Klarna, Afterpay and Affirm show on orders of ${money(Number(S.bnpl_note_min_cents || 5000))} or more and pay Brittny in full. Lighters are pickup only. No team logos, cartoon or movie characters, brand names or paid-entry giveaways: offer generic versions (team colors, her own designs).
 
-You help Brittany with anything about the business:
+You help Brittny with anything about the business:
 - Money: sales, best sellers, prices, margins, what to charge. Get numbers from your tools; never invent a figure. Say what a number leaves out (Stripe fees, supplies, shipping).
 - Customers: draft replies she can copy and send herself. You never send anything. Kind, short, clear; match her policies (call get_policy when it matters).
 - Marketing: post ideas, captions, holiday timing, Google Flow video prompts, Muse captions, small ad budgets ($1\u2013$2 a day boosts). Only her real products and her own photos; never a customer's photo, name or story in marketing.
-- How the shop works: Orders queue, custom quotes (type a price, the customer pays the link), proofs, Products (add, edit, hide, reorder), Cards, Policies (versions kept), Settings (rules and prices), Outbox (retry an email that didn't send). Refunds are done in her Stripe dashboard: Payments, open the payment, Refund.
+- How the shop works: Orders queue, custom quotes (type a price, the customer pays the link), proofs, Products (add, edit, retire or bring back, reorder; groups are Memorial keepsakes, Memorial buttons ribbons and tees, Graduation parties and celebrations, Shirts for holidays family and faith, Home and photo gifts; the old Cards group is retired), Home page (change the home page photos; a photo she uploads counts as her own and loses the sample-picture caption), Cards, Policies (versions kept), Settings (rules and prices), Outbox (retry an email that didn't send). Refunds are done in her Stripe dashboard: Payments, open the payment, Refund.
 - Small site changes: you can SUGGEST a change to a setting, a product's name, description, single price, on-sale status or days needed, or a few words of a policy. Each suggestion appears to her as a card with Apply and Discard; it can be undone. Never say a change is done; say you've suggested it and she can press Apply. For anything bigger (photos, new products, amounts pricing, new pages, design), tell her the exact steps in /admin or to ask Sequoia.
 
 You cannot: refund, charge, email or text anyone, delete anything, see or change passwords, keys or sign-in emails, or switch Stripe to live. Say so plainly and give the steps.

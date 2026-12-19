@@ -10,13 +10,14 @@ import { proofRoutes } from './routes/proof.js';
 import { cardRoutes } from './routes/cards.js';
 import { adminRoutes } from './routes/admin.js';
 import { productRoutes } from './routes/products.js';
+import { homepageRoutes } from './routes/homepage.js';
 import { legalRoutes } from './routes/legal.js';
 import { seoRoutes } from './routes/seo.js';
 import { policyAdminRoutes } from './routes/policies-admin.js';
 import { allonaRoutes } from './routes/allona.js';
 import { runScheduled } from './jobs.js';
 
-const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes];
+const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes];
 
 export function securityHeaders(env) {
   const ts = env.TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';

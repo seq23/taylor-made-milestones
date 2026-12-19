@@ -1,13 +1,9 @@
 // The starting catalog and its prices. Prices are the "Recommended price and tiers" in ../pricing.md (18 Dec 2026), never the old posted prices.
 // It loads through the SAME items and categories tables she edits in /admin/products. Run `node scripts/build-seed.mjs` after editing.
 // Left out on purpose: anything with a team name or logo, cartoon characters, and any raffle or giveaway.
-export const categories = [
-  { slug: 'memorial', name: 'Memorial keepsakes', market_high_cents: 12000 },
-  { slug: 'apparel', name: 'Shirts and apparel', market_high_cents: 6000 },
-  { slug: 'party', name: 'Parties and events', market_high_cents: 12000 },
-  { slug: 'home', name: 'Home and gifts', market_high_cents: 9000 },
-  { slug: 'cards', name: 'Cards', market_high_cents: 2500 }
-];
+// Groups, their order and which group each product lives in: src/lib/catalog-layout.js (the one source).
+import { GROUPS } from '../src/lib/catalog-layout.js';
+export const categories = GROUPS.map(({ slug, name, blurb, sort, active, market_high_cents }) => ({ slug, name, blurb, sort, active, market_high_cents }));
 
 // Standard turnaround in calendar days (shown to the customer; a need-by date faster than this is a rush).
 const HEAVY_DAYS = 10, LIGHT_DAYS = 5;

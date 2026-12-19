@@ -1,6 +1,6 @@
 # Taylor-Made Milestones
 
-Custom keepsakes for life's biggest moments, made by hand by Brittany Taylor. The umbrella shop (taylormademilestones.com) sells memorial items (programs, buttons, tees, face blankets, framed pictures), photo gifts and graduation gear. Its sister line, **Conversations from Heaven** (conversationsfromheaven.com), sells printed and mailed two-voice cards for any occasion.
+Custom keepsakes for life's biggest moments, made by hand by Brittny Taylor. The umbrella shop (taylormademilestones.com) sells memorial items (programs, buttons, tees, face blankets, framed pictures), photo gifts and graduation gear. Its sister line, **Conversations from Heaven** (conversationsfromheaven.com), sells printed and mailed two-voice cards for any occasion.
 
 Approved: 18 Dec 2026 (decided by Claude per the brand method, for Sequoia's go).
 

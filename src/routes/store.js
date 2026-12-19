@@ -7,6 +7,7 @@ import { UPLOAD, CUSTOM_INVITE } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
 import { pickupLine } from '../lib/delivery.js';
+import { GROUPS, LEGACY_ANCHORS, HOME_SETTING, resolveSpots } from '../lib/catalog-layout.js';
 import { priceTag, itemBySlug, draftAuth, newDraft, notifyOwner, requestReceived } from './common.js';
 
 const lineFrom = (l) => (l.tiers?.length ? Math.min(...l.tiers.map((t) => t.cents)) : l.unit_cents * (l.qty_default ?? 1));
@@ -25,34 +26,51 @@ function productLd(ctx, item) {
   return ld;
 }
 const isFrom = (cfg) => (cfg.lines || []).some((l) => l.tiers?.length > 1 || l.options?.some((o) => o.delta_cents)) || (cfg.lines || []).length > 1;
-// A product photo she uploaded, or a plain tile with the first letter until she adds one.
-export const thumb = (it) => it.photo_key ? html`<img class="thumb" src="/img/product/${it.slug}?v=${it.photo_key.slice(-6)}" alt="${it.name}" loading="lazy">` : html`<div class="thumb ph" role="img" aria-label="Photo coming soon">${String(it.name).charAt(0)}</div>`;
+// A picture is a computer-made sample unless it is the photo Brittny herself uploaded (items.real_photo_key). A key a script loaded never matches, so it stays a sample.
+export const isSample = (it) => !!it.photo_key && it.photo_key !== it.real_photo_key;
+export const SAMPLE_LINE = 'Sample picture: yours is printed with your photos';
+// A product photo with its honest caption, or a plain tile with the first letter until she adds one.
+export const thumb = (it) => it.photo_key ? html`<figure class="pic"><img class="thumb" src="/img/product/${it.slug}?v=${it.photo_key.slice(-6)}" alt="${it.name}" loading="lazy">${isSample(it) ? html`<figcaption class="sample">${SAMPLE_LINE}</figcaption>` : ''}</figure>` : html`<div class="thumb ph" role="img" aria-label="Photo coming soon">${String(it.name).charAt(0)}</div>`;
 
 // Home: what she sells, with prices, on the first screens. The tiles come from the product list so prices never drift.
-const FEATURED = ['memorial-blanket', 'memorial-bundle', 'memorial-tumbler', 'memorial-buttons', 'funeral-programs', 'custom-tumbler-20oz', 'senior-banner', 'photo-magnets'];
+const FEATURED = ['memorial-buttons', 'funeral-bulk-tees', 'memorial-blanket', 'senior-banner'];
+const smsHref = (phone) => { const d = String(phone || '').replace(/\D/g, ''); return d.length === 10 ? `sms:+1${d}` : d.length === 11 && d[0] === '1' ? `sms:+${d}` : ''; };
+// One "Shop by occasion" tile. A collage shows four photos; a missing or retired pick has already fallen back (resolveSpots) and a product with no photo is a plain tile.
+function occasionTile(g, count, spots) {
+  const pics = spots.map((sp) => sp.item ? html`<img src="/img/product/${sp.item.slug}?v=${sp.item.photo_key.slice(-6)}" alt="" loading="lazy">` : html`<span class="occ-ph" aria-hidden="true">${String((sp.plain || {}).name || g.name).charAt(0)}</span>`);
+  const sample = spots.some((sp) => sp.item && isSample(sp.item));
+  return html`<a class="card occ ${spots.length > 1 ? 'occ-collage' : 'occ-one'}" href="/shop#${g.slug}"><div class="occ-pics occ-${spots.length}">${pics}</div><div class="occ-body"><h3>${g.name}</h3><p class="blurb">${g.blurb}</p>${sample ? html`<p class="sample">${SAMPLE_LINE}</p>` : ''}<p class="occ-more">See all ${count}</p></div></a>`;
+}
 async function home(ctx) {
   const { S, env } = ctx;
   const L = hostLinks(ctx);
   const { results: items } = await env.DB.prepare('SELECT * FROM items WHERE active=1').all();
+  const { results: cats } = await env.DB.prepare('SELECT * FROM categories WHERE active=1 ORDER BY sort, id').all();
   const bySlug = new Map(items.map((i) => [i.slug, i]));
-  const picks = FEATURED.map((k) => bySlug.get(k)).filter(Boolean);
+  const spots = resolveSpots(S[HOME_SETTING], bySlug);
+  const picks = spots.filter((sp) => sp.group === 'popular').map((sp) => sp.item).filter(Boolean);
+  const count = (slug) => items.filter((i) => i.category === slug && !JSON.parse(i.config_json || '{}').addon).length;
+  const occasions = GROUPS.filter((g) => g.active && cats.some((c) => c.slug === g.slug) && count(g.slug)).map((g) => {
+    const c = cats.find((x) => x.slug === g.slug);
+    return occasionTile({ slug: c.slug, name: c.name, blurb: c.blurb || g.blurb }, count(g.slug), spots.filter((sp) => sp.group === g.slug));
+  });
   const payLater = Number(S.bnpl_note_min_cents || 0);
+  const sms = smsHref(S.contact_phone);
   const lead = html`${bannerHtml(ctx)}
 <section class="hero"><div class="hero-in">
   <p class="gold-line small on-band">Handmade in Tennessee, one order at a time</p>
-  <h1>Keepsakes made by hand, for the moments you want to keep.</h1>
-  <p>Memorial blankets, tumblers, buttons and programs, plus custom gifts for graduations, weddings and milestones. Pick the date you need it, send your photos, and approve a proof before anything is made.</p>
+  <h1>Custom memorial and celebration keepsakes, made in Bartlett, TN</h1>
+  <p>Keepsakes made by hand, for the moments you want to keep. Pick the date you need it, send your photos, and approve a proof before anything is made.</p>
   <a class="btn" href="/shop">Shop everything</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a>
-  <p class="small on-band">Need it soon? Pick your date on any item and we tell you right away whether we can make it in time, and whether rush is open.</p>
+  <p class="small on-band">Pickup in Bartlett, TN or shipped anywhere in the US.${sms ? html` <a class="link" href="${sms}">Service coming up? Text Brittny at ${S.contact_phone}</a>` : ''}</p>
 </div></section>`;
   const body = html`
-${picks.length ? html`<h2 class="home-h">Popular right now</h2><div class="catalog">${picks.map((i) => tile(S, i))}</div><p class="see-all"><a class="btn ghost" href="/shop">See everything we make</a></p>` : ''}
-<section class="service-band"><h2>Planning a service?</h2><p>Memorial blankets, tables, buttons, ribbons and programs, made from the photos your family chooses.</p><a class="btn" href="/shop?season=memorial">See memorial keepsakes</a></section>
+${occasions.length ? html`<h2 class="home-h">Shop by occasion</h2><div class="occ-grid">${occasions}</div>` : ''}
+${picks.length ? html`<h2>Popular right now</h2><div class="catalog">${picks.map((i) => tile(S, i))}</div><p class="see-all"><a class="btn ghost" href="/shop">See everything we make</a></p>` : ''}
 <div class="grid two">
-  <a class="card" href="/shop?season=graduation"><h3>Graduation</h3><p>Senior banners, posters, outfits and party decor in your school colors.</p></a>
   <a class="card" href="/custom"><h3>Something else in mind?</h3><p>Weddings, birthdays, team colors, church events. Tell us what you are picturing and we will design it.</p></a>
+  <a class="card card-line" href="${L.cards}"><p class="small card-line-k">Our card line ${raw('&#8599;')}</p><h3>${S.card_line_name} cards</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed for you.</p></a>
 </div>
-<a class="card card-line" href="${L.cards}"><p class="small card-line-k">Our card line ${raw('&#8599;')}</p><h3>${S.card_line_name} cards</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed for you.</p></a>
 <h2>How it works</h2>
 <ol>
   <li><b>Pick the date you need it by.</b> We tell you right away whether we can make it, and whether rush is open.</li>
@@ -60,7 +78,9 @@ ${picks.length ? html`<h2 class="home-h">Popular right now</h2><div class="catal
   <li><b>Pay at checkout and approve your proof.</b> Nothing is made until you check the names and dates and say yes.</li>
 </ol>
 <p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>`;
-  return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, canonical: '/', jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: S.store_name, url: siteOrigin(ctx), description: S.business_tagline }, lead, body, wide: true }));
+  const desc = 'Custom funeral programs, memorial buttons, tribute tees, photo blankets and slates, plus senior banners and party decor. Pickup in Bartlett, TN or shipped. You approve a proof first.';
+  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: S.store_name, url: siteOrigin(ctx), description: desc, areaServed: 'Greater Memphis Area, TN', address: { '@type': 'PostalAddress', addressLocality: 'Bartlett', addressRegion: 'TN', addressCountry: 'US' } };
+  return htmlResponse(page(ctx, { title: 'Custom Memorial Shirts, Buttons and Keepsakes in Memphis', desc, canonical: '/', jsonld: org, lead, body, wide: true }));
 }
 
 export const SEASONS = { christmas: 'Christmas', valentines: 'Valentine\u2019s Day', 'mothers-day': 'Mother\u2019s Day', graduation: 'Graduation', memorial: 'Memorial', thanksgiving: 'Thanksgiving', football: 'Football season' };
@@ -74,9 +94,12 @@ async function shop(ctx) {
   const sec = cats.map((c) => {
     const rows = results.filter((i) => i.category === c.slug);
     if (!rows.length) return '';
-    return html`<h2 id="${c.slug}">${c.name}</h2><div class="catalog">${rows.map((i) => tile(S, i))}</div>`;
+    const old = Object.entries(LEGACY_ANCHORS).filter(([, to]) => to === c.slug).map(([from]) => html`<span id="${from}"></span>`);
+    return html`${old}<h2 id="${c.slug}">${c.name}</h2>${c.blurb ? html`<p class="group-blurb">${c.blurb}</p>` : ''}<div class="catalog">${rows.map((i) => tile(S, i))}</div>`;
   });
-  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', canonical: '/shop', desc: 'Made-to-order keepsakes: blankets, tumblers, magnets, programs and more.', wide: true, body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
+  const groupChips = cats.filter((c) => results.some((i) => i.category === c.slug));
+  const jump = groupChips.length > 1 ? html`<p class="chips" aria-label="Jump to a group">${groupChips.map((c) => html`<a class="chip" href="#${c.slug}">${c.name}</a>`)}</p>` : '';
+  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', canonical: '/shop', desc: 'Made-to-order keepsakes: blankets, tumblers, magnets, programs and more.', wide: true, body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${jump}${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
 }
 
 // One catalogue tile: photo, name, two-line blurb, price (or "Ask for a quote").
@@ -155,6 +178,14 @@ async function loadFiles(env, orderId, kind = 'photo') {
 
 async function itemGet(ctx, slug) {
   const item = await itemBySlug(ctx.env, slug);
+  if (!item) {
+    // A retired product keeps its URL: a friendly page, not a dead end, and never indexed.
+    const gone = await ctx.env.DB.prepare('SELECT i.name, i.category, c.name AS cname, c.active AS cactive FROM items i LEFT JOIN categories c ON c.slug=i.category WHERE i.slug=? AND i.active=0').bind(slug).first();
+    if (gone) {
+      const group = gone.cactive ? html`<a class="btn" href="/shop#${gone.category}">See ${gone.cname}</a> ` : html`<a class="btn" href="/shop">See the shop</a> `;
+      return htmlResponse(page(ctx, { title: 'This item isn\u2019t available right now', noindex: true, current: 'shop', body: html`<h1>This item isn\u2019t available right now</h1><p>We aren\u2019t making ${gone.name} at the moment. Here is where to look next.</p><p>${group}<a class="btn ghost" href="/custom">Make something custom</a></p>` }), 404);
+    }
+  }
   if (!item) return htmlResponse(page(ctx, { title: 'Not found', body: html`<h1>We couldn\u2019t find that item</h1><p><a href="/shop">Back to the shop</a></p>` }), 404);
   if (item.config.addon) return htmlResponse(page(ctx, { title: item.name, current: 'shop', body: html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p><p>${priceTag(ctx.S, item.config.lines[0].unit_cents)} each</p><p>This one is an add-on. Choose it when you order something else, and we add it to the same order.</p><p><a class="btn" href="/shop">Back to the shop</a></p></div></div>` }));
   ctx.addons = await loadAddons(ctx.env);
@@ -292,9 +323,20 @@ async function apiNeedBy(ctx) {
   return json({ ok: c.ok, rush: c.rush, message });
 }
 
+// Read by the post-deploy check: every product on sale that takes a card payment, with the price it would charge. A retired product is not listed.
+// "ok" is false when a product on sale has no price to charge, so a shop that cannot sell says so.
+async function checkoutHealth(ctx) {
+  const { results } = await ctx.env.DB.prepare("SELECT slug, config_json FROM items WHERE active=1 AND kind='checkout' ORDER BY sort, id").all();
+  const products = results.map((r) => { const cfg = JSON.parse(r.config_json || '{}'); return { slug: r.slug, addon: !!cfg.addon, first_price_cents: cfg.addon ? (cfg.lines?.[0]?.unit_cents ?? 0) : firstPrice(cfg) }; });
+  const res = json({ ok: products.length > 0 && products.every((p) => p.first_price_cents > 0), count: products.length, products });
+  res.headers.set('x-robots-tag', 'noindex');
+  return res;
+}
+
 export const storeRoutes = [
   ['GET', /^\/$/, home],
   ['GET', /^\/shop$/, shop],
+  ['GET', /^\/checkout-health$/, checkoutHealth],
   ['GET', /^\/shop\/([a-z0-9-]+)$/, itemGet],
   ['POST', /^\/shop\/([a-z0-9-]+)$/, itemPost],
   ['POST', /^\/api\/draft$/, apiDraft],

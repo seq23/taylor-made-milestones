@@ -1,4 +1,4 @@
-// Allona: answers from real data through a fixed tool list, suggests changes that only Brittany's button applies,
+// Allona: answers from real data through a fixed tool list, suggests changes that only Brittny's button applies,
 // undo, stale-card protection, spend cap, no key = no call, customer text is data. Real routes, in-memory D1, a fake
 // Claude API (env.__fetch) that replays scripted responses and records every request.
 import { test, after } from 'node:test';

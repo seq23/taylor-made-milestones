@@ -6,7 +6,7 @@ import { POLICY_PAGES } from '../lib/policies.js';
 import { money } from '../lib/util.js';
 import { pickupLine } from '../lib/delivery.js';
 
-const BLOCKED = ['/admin', '/checkout', '/order', '/proof', '/webhooks', '/api', '/pay', '/test-checkout', '/cards/'];
+const BLOCKED = ['/admin', '/checkout', '/order', '/proof', '/webhooks', '/api', '/pay', '/test-checkout', '/checkout-health', '/cards/'];
 const onCards = (ctx) => !!ctx.env.CARDS_HOST && ctx.url.hostname === ctx.env.CARDS_HOST;
 const plain = (body, type) => new Response(body, { headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'public, max-age=3600' } });
 

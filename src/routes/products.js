@@ -1,7 +1,7 @@
-// /admin/products: Brittany adds, edits, hides and reorders what the shop sells, and edits categories. No code needed.
-import { html, raw, clean, toInt, redirect, formData, dollarsToCents, randomToken } from '../lib/util.js';
+// /admin/products: Brittny adds, edits, retires and reorders what the shop sells, and edits categories. No code needed.
+import { html, raw, clean, toInt, redirect, formData, dollarsToCents } from '../lib/util.js';
 import { flash } from '../lib/layout.js';
-import { sniffImage } from '../lib/uploads.js';
+import { putProductPhoto, dropPhotoIfUnused } from '../lib/productphoto.js';
 import { view, guard } from './admin.js';
 import { SEASONS } from './store.js';
 
@@ -18,16 +18,17 @@ async function list(ctx, msg = null, kind = 'ok') {
   const move = (path) => html`<form method="post" action="${path}" class="inline"><button class="btn small ghost" name="dir" value="up" aria-label="Move up">Up</button><button class="btn small ghost" name="dir" value="down" aria-label="Move down">Down</button></form>`;
   const groups = cats.map((c) => {
     const rows = items.filter((i) => i.category === c.slug);
-    return html`<h3>${c.name}${c.active ? '' : ' (hidden)'}</h3>${rows.length ? html`<ul class="plist">${rows.map((i) => html`<li class="${i.active ? '' : 'off'}"><span><b>${i.name}</b> <small>${i.kind === 'checkout' ? 'fixed price' : 'quote only'}${i.active ? '' : ' \u00b7 hidden'}</small></span>
+    return html`<h3>${c.name}${c.active ? '' : ' (not shown)'}</h3>${rows.length ? html`<ul class="plist">${rows.map((i) => html`<li class="${i.active ? '' : 'off'}"><span><b>${i.name}</b> <small>${i.kind === 'checkout' ? 'fixed price' : 'quote only'}${i.active ? '' : ' \u00b7 retired'}</small></span>
       <span class="acts"><a class="btn small" href="/admin/products/${i.id}">Edit</a>
-      <form method="post" action="/admin/products/${i.id}/hide" class="inline"><button class="btn small ghost">${i.active ? 'Hide' : 'Show'}</button></form>${move(`/admin/products/${i.id}/move`)}</span></li>`)}</ul>` : html`<p class="small">Nothing here yet.</p>`}`;
+      <form method="post" action="/admin/products/${i.id}/hide" class="inline"><button class="btn small ghost">${i.active ? 'Retire' : 'Bring back'}</button></form>${move(`/admin/products/${i.id}/move`)}</span></li>`)}</ul>` : html`<p class="small">Nothing here yet.</p>`}`;
   });
   const orphans = items.filter((i) => !cats.some((c) => c.slug === i.category));
-  const body = html`<h1>Products</h1>${flashMsg}<p><a class="btn" href="/admin/products/new">Add a product</a></p>
+  const body = html`<h1>Products</h1>${flashMsg}<p><a class="btn" href="/admin/products/new">Add a product</a> <a class="btn ghost" href="/admin/homepage">Home page photos</a> <a class="btn ghost" href="/admin/release">Photo release form</a></p><p class="small">Retire a product to take it off the shop; Bring back puts it on sale again. Nothing is ever deleted.</p>
 ${groups}${orphans.length ? html`<h3>No category</h3><ul class="plist">${orphans.map((i) => html`<li><b>${i.name}</b> <a class="btn small" href="/admin/products/${i.id}">Edit</a></li>`)}</ul>` : ''}
 <h2>Categories</h2>
 <ul class="plist">${cats.map((c) => html`<li class="${c.active ? '' : 'off'}"><form method="post" action="/admin/categories/${c.id}" class="inline wide-form"><label class="sr" for="cn${c.id}">Category name</label><input id="cn${c.id}" name="name" value="${c.name}" maxlength="60" required>
   <label class="sr" for="mh${c.id}">Highest price local shops charge, dollars (for the quote helper)</label><input id="mh${c.id}" name="market_high" inputmode="decimal" placeholder="Local high $" value="${c.market_high_cents == null ? '' : (c.market_high_cents / 100).toFixed(2)}" size="8">
+  <label class="sr" for="cb${c.id}">One line shown under the group name in the shop</label><input id="cb${c.id}" name="blurb" placeholder="One line under the group name" value="${c.blurb || ''}" maxlength="160">
   <label class="check"><input type="checkbox" name="active" value="1" ${c.active ? raw('checked') : ''}><span>Show</span></label><button class="btn small">Save</button></form>${move(`/admin/categories/${c.id}/move`)}</li>`)}</ul>
 <form method="post" action="/admin/categories" class="inline wide-form"><label for="newcat">New category</label><input id="newcat" name="name" maxlength="60" required><button class="btn small">Add category</button></form>`;
   return view(ctx, 'products', 'Products', body);
@@ -66,7 +67,7 @@ ${err ? flash('error', err) : ''}
   ${ck('addon', cfg.addon, 'Add-on only: sold with another order, never alone (single buttons, pins)')}
   <fieldset><legend>Seasons (optional)</legend>${Object.entries(SEASONS).map(([k, l]) => ck('season_' + k, seasons.includes(k), l))}</fieldset>
   ${ck('customizable', val('customizable', it.customizable ?? 1) && val('customizable', it.customizable ?? 1) !== '0', 'Show "Customize this" on this product')}
-  ${ck('active', it.id ? !!it.active : true, 'On sale (untick to hide it from the shop)')}
+  ${ck('active', it.id ? !!it.active : true, 'On sale (untick to retire it: it leaves the shop, the home page and search, and its link shows a friendly "not available" page)')}
   ${ck('photos_required', cfg.photos_required, 'Customer must add a photo')}
   ${ck('words_required', cfg.words_required, 'Customer must type words to print')}
   <div class="actions"><button class="btn" type="submit">Save</button></div>
@@ -130,28 +131,24 @@ async function save(ctx, id) {
   const shipClass = SHIP.includes(fd.get('ship_class')) ? fd.get('ship_class') : 'small', heavy = fd.get('heavy') === '1' ? 1 : 0;
   const cfg = { ...(old?.config || {}), addon: fd.get('addon') === '1', lines: pr.lines, photos_required: fd.get('photos_required') === '1', words_required: fd.get('words_required') === '1', min_px: old?.config?.min_px || 800 };
   const seasons = SEASON_KEYS.filter((k) => fd.get('season_' + k) === '1').join(',');
-  let photoKey = old?.photo_key ?? null;
-  const file = fd.get('photo');
-  if (file && typeof file !== 'string' && file.size > 0) {
-    if (file.size > 5 * 1024 * 1024) return again('That photo is over 5 MB. Try a smaller copy.');
-    const buf = await file.arrayBuffer(); const info = sniffImage(buf);
-    if (!info || info.type === 'image/heic') return again('Please upload a JPG, PNG or WebP photo.');
-    const key = `product/${randomToken(12)}.${info.ext}`;
-    await env.R2.put(key, buf, { httpMetadata: { contentType: info.type } });
-    if (photoKey) await env.R2.delete(photoKey);
-    photoKey = key;
-  } else if (fd.get('remove_photo') === '1' && photoKey) { await env.R2.delete(photoKey); photoKey = null; }
+  let photoKey = old?.photo_key ?? null, realKey = old?.real_photo_key ?? null;
+  const put = await putProductPhoto(env, fd.get('photo'));
+  if (put.error) return again(put.error);
+  const dropKeys = [];
+  if (put.key) { dropKeys.push(photoKey, realKey); photoKey = realKey = put.key; } // her own photo: no "sample" caption
+  else if (fd.get('remove_photo') === '1' && photoKey) { dropKeys.push(photoKey, realKey); photoKey = realKey = null; }
   const active = fd.get('active') === '1' ? 1 : 0, custom = fd.get('customizable') === '1' ? 1 : 0;
   if (old) {
-    await env.DB.prepare('UPDATE items SET name=?, category=?, kind=?, blurb=?, config_json=?, lead_days=?, active=?, customizable=?, seasons=?, photo_key=?, ship_class=?, heavy=? WHERE id=?')
-      .bind(v.name, v.category, pr.kind, v.blurb, JSON.stringify(cfg), lead, active, custom, seasons, photoKey, shipClass, heavy, old.id).run();
+    await env.DB.prepare('UPDATE items SET name=?, category=?, kind=?, blurb=?, config_json=?, lead_days=?, active=?, customizable=?, seasons=?, photo_key=?, real_photo_key=?, ship_class=?, heavy=? WHERE id=?')
+      .bind(v.name, v.category, pr.kind, v.blurb, JSON.stringify(cfg), lead, active, custom, seasons, photoKey, realKey, shipClass, heavy, old.id).run();
   } else {
     let slug = slugify(v.name);
     for (let n = 2; await env.DB.prepare('SELECT 1 FROM items WHERE slug=?').bind(slug).first(); n++) slug = `${slugify(v.name)}-${n}`;
     const top = (await env.DB.prepare('SELECT COALESCE(MAX(sort),0) m FROM items').first()).m;
-    await env.DB.prepare('INSERT INTO items(slug,name,category,kind,blurb,config_json,lead_days,active,sort,customizable,seasons,photo_key,ship_class,heavy) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .bind(slug, v.name, v.category, pr.kind, v.blurb, JSON.stringify(cfg), lead, active, top + 10, custom, seasons, photoKey, shipClass, heavy).run();
+    await env.DB.prepare('INSERT INTO items(slug,name,category,kind,blurb,config_json,lead_days,active,sort,customizable,seasons,photo_key,real_photo_key,ship_class,heavy) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(slug, v.name, v.category, pr.kind, v.blurb, JSON.stringify(cfg), lead, active, top + 10, custom, seasons, photoKey, realKey, shipClass, heavy).run();
   }
+  for (const k of new Set(dropKeys)) await dropPhotoIfUnused(env, k);
   return redirect('/admin/products?saved=1');
 }
 const SEASON_KEYS = Object.keys(SEASONS);
@@ -182,7 +179,7 @@ async function catSave(ctx, id) {
   if (name.length < 2) return list(ctx, 'Please name the category.', 'error');
   const mh = String(fd.get('market_high') || '').trim(); const mhc = mh === '' ? null : dollarsToCents(mh);
   if (mh !== '' && mhc === null) return list(ctx, 'The local market high must be a dollar amount.', 'error');
-  await ctx.env.DB.prepare('UPDATE categories SET name=?, active=?, market_high_cents=? WHERE id=?').bind(name, fd.get('active') === '1' ? 1 : 0, mhc, toInt(id)).run();
+  await ctx.env.DB.prepare('UPDATE categories SET name=?, blurb=?, active=?, market_high_cents=? WHERE id=?').bind(name, clean(fd.get('blurb'), 160), fd.get('active') === '1' ? 1 : 0, mhc, toInt(id)).run();
   return redirect('/admin/products');
 }
 

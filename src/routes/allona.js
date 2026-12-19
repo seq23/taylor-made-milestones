@@ -1,4 +1,4 @@
-// /admin/ask: Allona, Brittany's helper. Works with no JavaScript: each question is a normal form post; the tool loop
+// /admin/ask: Allona, Brittny's helper. Works with no JavaScript: each question is a normal form post; the tool loop
 // runs on the server (src/lib/allona.js). Suggested site changes show as cards with Apply / Discard, and Undo after.
 import { html, raw, esc, redirect, formData, field, toInt, money, randomToken } from '../lib/util.js';
 import { flash } from '../lib/layout.js';
