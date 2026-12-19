@@ -252,3 +252,10 @@ h2[id]{scroll-margin-top:72px}
 .lp-related ul{padding-left:20px}
 .lp-by{margin-top:var(--space-12)}
 @media (max-width:420px){.lp h1{font-size:28px}.heavenly .lp h1{font-size:30px}.heavenly .lp h2{font-size:24px}}
+/* search-loop question pages (the engine's article markup inside .lp) */
+.lp .breadcrumb,.lp .page-dates{font-size:14px;color:var(--ink-soft);margin:0 0 var(--space-2)}
+.lp .direct-answer{font-size:19px;line-height:1.55;margin:0 0 var(--space-4)}
+.lp .table-scroll{max-width:100%;margin:var(--space-2) 0 var(--space-4)}
+.lp .table-scroll table{border-collapse:collapse;width:100%;min-width:480px;font-size:15px}
+.lp .table-scroll th,.lp .table-scroll td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+.lp .search-loop-page section{margin:0}

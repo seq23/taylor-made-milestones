@@ -1,0 +1,145 @@
+{
+  "schema": "search-loop-config-v1",
+  "tier": "friend",
+  "site": "taylormademilestones.com",
+  "base_url": "https://taylormademilestones.com",
+  "site_name": "Taylor-Made Milestones",
+  "publisher": {
+    "name": "Taylor-Made Milestones",
+    "url": "https://taylormademilestones.com"
+  },
+  "audience": "families and friends in Greater Memphis (Memphis, Germantown, Collierville, Bartlett, Cordova, Southaven, Olive Branch) planning a funeral, memorial, graduation, family reunion or milestone celebration and looking for custom printed keepsakes",
+  "voice": "warm, plain and practical; short sentences; helpful to someone who is busy or grieving; no hype, no urgency, no exclamation marks, no emoji; never state a price, shipping cost, turnaround, delivery or pickup promise, a shop address, a phone number or hours (the shop pages state what is true); never a statistic; never advice about funeral law, money or grief; local means the Memphis area the shop serves, never an invented local fact, landmark, venue or business",
+  "topics": [
+    "memorial blankets memphis",
+    "custom funeral programs memphis",
+    "memorial t shirts memphis",
+    "memorial gifts memphis",
+    "senior graduation banners memphis",
+    "custom photo gifts memphis",
+    "matching family christmas shirts memphis",
+    "memorial buttons for a funeral",
+    "memory table ideas for a funeral",
+    "what to put on a memorial table",
+    "how to make a funeral program",
+    "celebration of life ideas",
+    "family reunion shirts memphis",
+    "gravesite memorial ideas",
+    "custom keepsakes for a funeral"
+  ],
+  "find": {
+    "exclude_words": [
+      "jobs",
+      "free template download",
+      "obituary",
+      "lawsuit",
+      "funeral cost",
+      "funeral home near me",
+      "cemetery plot",
+      "lyrics",
+      "wholesale",
+      "coupon"
+    ],
+    "priority_topics": 4
+  },
+  "action": {
+    "label": "See the memorial keepsakes",
+    "url": "https://taylormademilestones.com/shop"
+  },
+  "allowed_link_targets": [
+    "https://taylormademilestones.com"
+  ],
+  "mode": "slow",
+  "menu_pages_need_approval": true,
+  "menu_pages": [
+    "/",
+    "/shop",
+    "/cards",
+    "/cards/new",
+    "/contact"
+  ],
+  "protected_paths": [
+    "src",
+    "migrations",
+    "test",
+    "scripts",
+    "docs",
+    "seed",
+    "public/css",
+    "public/js",
+    "public/img",
+    "public/fonts",
+    "wrangler.toml",
+    "package.json",
+    "package-lock.json",
+    "CLAUDE.md",
+    "search-loop.config.json",
+    "search-loop.hh.config.json",
+    ".github"
+  ],
+  "output": {
+    "dir": "public/_q/tmm/questions",
+    "format": "dir-index",
+    "url_prefix": "/questions/"
+  },
+  "template": {
+    "section_name": "Questions",
+    "header_html": "<header class=\"site-header\"><a href=\"/\">Taylor-Made Milestones</a></header>",
+    "footer_html": "<footer class=\"site-footer\"><p>Taylor-Made Milestones</p></footer>"
+  },
+  "related": {
+    "max_pages_per_new_page": 2,
+    "scan_dirs": [
+      "public/_q/tmm/questions"
+    ],
+    "skip_dirs": [
+      "node_modules",
+      ".search-loop-engine"
+    ]
+  },
+  "gsc": {
+    "site_url_env": "GSC_SITE_URL_TMM"
+  },
+  "indexnow": {
+    "key": "5b1e7c0d93a24f68b2d0c4a7e91f3d56",
+    "key_location": "https://taylormademilestones.com/5b1e7c0d93a24f68b2d0c4a7e91f3d56.txt"
+  },
+  "analytics": {
+    "ai_referrals": "none",
+    "ai_bot_hits": "none"
+  },
+  "conversions": {
+    "source": "none"
+  },
+  "shares_audience_with": [],
+  "ledger_dir": "data/search-loop-tmm",
+  "reserved_titles": "data/search-loop-tmm/reserved-titles.json",
+  "cap": {
+    "max_live_pages": 10,
+    "min_pages": 10,
+    "grow_share": 0.1,
+    "max_per_day": 3
+  },
+  "distinct": {
+    "jaccard": 0.5,
+    "near_dup": 0.35
+  },
+  "local": {
+    "city": "Memphis",
+    "neighbourhoods": [
+      "Germantown",
+      "Collierville",
+      "Bartlett",
+      "Cordova",
+      "Southaven",
+      "Olive Branch"
+    ]
+  },
+  "gate": {
+    "banned_patterns": [
+      "\\b(same[- ]day|next[- ]day|free shipping|guaranteed by)\\b",
+      "\\b(visit|stop by|come to) our (shop|store|showroom)\\b",
+      "\\bour (shop|store) (is )?(located|on|at)\\b"
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schema": "search-loop-config-v1",
+  "tier": "friend",
+  "site": "heavenlyhello.co",
+  "base_url": "https://heavenlyhello.co",
+  "site_name": "Heavenly Hello",
+  "publisher": {
+    "name": "Heavenly Hello",
+    "url": "https://heavenlyhello.co"
+  },
+  "audience": "people who want to comfort someone who is grieving: a friend, neighbor, coworker or relative looking for the right words or a keepsake card to send, often tired, unsure what to say, and reading late at night",
+  "voice": "gentle, plain and unhurried; short sentences; comfort first and never in a hurry; no urgency, no sales pressure, no exclamation marks, no emoji; never advice about grief, therapy, medicine, law or money; never a promise about how a person will feel; never claim or imply that anyone who died is really speaking, that a card is a message from beyond, or any medium, psychic or spirit contact; Heavenly Hello cards are a letter written in the voice of the person who died from the sender's own memories, drafted with AI, edited by the sender and signed as the sender's own; never state a price, shipping cost or turnaround (the shop pages state them); never a statistic or a quoted study",
+  "topics": [
+    "what to write in a sympathy card",
+    "what to say to someone who lost a loved one",
+    "sympathy card messages for a friend",
+    "how to support a grieving friend",
+    "what to write in a card to someone grieving a parent",
+    "sympathy gifts that are not flowers",
+    "how soon to send a sympathy card",
+    "how to write a condolence message",
+    "memorial card ideas",
+    "what to say on the anniversary of a death",
+    "sympathy card for a coworker",
+    "what to write in a card for a funeral",
+    "sympathy card for a neighbor",
+    "remembrance gift ideas",
+    "words of comfort for someone who is grieving"
+  ],
+  "find": {
+    "exclude_words": [
+      "suicide",
+      "overdose",
+      "murder",
+      "homicide",
+      "abortion",
+      "miscarriage",
+      "stillborn",
+      "stillbirth",
+      "cause of death",
+      "lawsuit",
+      "life insurance",
+      "will and estate",
+      "funeral cost",
+      "lyrics",
+      "jokes",
+      "psychic",
+      "medium",
+      "seance",
+      "free download"
+    ],
+    "priority_topics": 4
+  },
+  "action": {
+    "label": "Start a Heavenly Hello card",
+    "url": "https://heavenlyhello.co/cards/new"
+  },
+  "allowed_link_targets": [
+    "https://heavenlyhello.co"
+  ],
+  "mode": "slow",
+  "menu_pages_need_approval": true,
+  "menu_pages": [
+    "/",
+    "/shop",
+    "/cards",
+    "/cards/new",
+    "/contact"
+  ],
+  "protected_paths": [
+    "src",
+    "migrations",
+    "test",
+    "scripts",
+    "docs",
+    "seed",
+    "public/css",
+    "public/js",
+    "public/img",
+    "public/fonts",
+    "wrangler.toml",
+    "package.json",
+    "package-lock.json",
+    "CLAUDE.md",
+    "search-loop.config.json",
+    "search-loop.hh.config.json",
+    ".github"
+  ],
+  "output": {
+    "dir": "public/_q/hh/questions",
+    "format": "dir-index",
+    "url_prefix": "/questions/"
+  },
+  "template": {
+    "section_name": "Questions",
+    "header_html": "<header class=\"site-header\"><a href=\"/\">Heavenly Hello</a></header>",
+    "footer_html": "<footer class=\"site-footer\"><p>Heavenly Hello</p></footer>"
+  },
+  "related": {
+    "max_pages_per_new_page": 2,
+    "scan_dirs": [
+      "public/_q/hh/questions"
+    ],
+    "skip_dirs": [
+      "node_modules",
+      ".search-loop-engine"
+    ]
+  },
+  "gsc": {
+    "site_url_env": "GSC_SITE_URL_HH"
+  },
+  "indexnow": {
+    "key": "5b1e7c0d93a24f68b2d0c4a7e91f3d56",
+    "key_location": "https://heavenlyhello.co/5b1e7c0d93a24f68b2d0c4a7e91f3d56.txt"
+  },
+  "analytics": {
+    "ai_referrals": "none",
+    "ai_bot_hits": "none"
+  },
+  "conversions": {
+    "source": "none"
+  },
+  "shares_audience_with": [],
+  "ledger_dir": "data/search-loop-hh",
+  "reserved_titles": "data/search-loop-hh/reserved-titles.json",
+  "cap": {
+    "max_live_pages": 5,
+    "min_pages": 5,
+    "grow_share": 0.1,
+    "max_per_day": 2
+  },
+  "distinct": {
+    "jaccard": 0.5,
+    "near_dup": 0.35
+  },
+  "gate": {
+    "banned_patterns": [
+      "\\b(psychic|seance|séance|channell?ing|spirit guide|spirit medium)\\b",
+      "\\b(is|are) (really|truly|actually) (speaking|talking|watching|sending)\\b",
+      "\\bmessage(s)? from (beyond|heaven|the other side)\\b",
+      "\\bcommunicat(e|ing) with the (dead|departed)\\b",
+      "\\b(stages of grief|grief) (will|always) (pass|end|heal)\\b",
+      "\\bcure(s|d)?\\b"
+    ]
+  }
+}

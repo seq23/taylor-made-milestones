@@ -14,6 +14,8 @@ compatibility_date = "2026-12-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
+# The search-loop question pages live under /_q/ and are served by the Worker, host by host; never as raw files.
+run_worker_first = ["/_q/*"]
 # Static files (css, js, fonts) are served first; everything else goes to the Worker.
 
 [[d1_databases]]

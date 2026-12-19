@@ -15,12 +15,13 @@ import { homepageRoutes } from './routes/homepage.js';
 import { legalRoutes } from './routes/legal.js';
 import { seoRoutes } from './routes/seo.js';
 import { landingRoutes } from './routes/landing.js';
+import { questionRoutes } from './routes/questions.js';
 import { policyAdminRoutes } from './routes/policies-admin.js';
 import { allonaRoutes } from './routes/allona.js';
 import { runScheduled } from './jobs.js';
 import { clarityCsp } from './lib/clarity.js';
 
-const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...cardlyRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes, ...landingRoutes];
+const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...cardlyRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes, ...landingRoutes, ...questionRoutes];
 
 // Microsoft Clarity (visitor recordings) is allowed only on pages that may load it (clarityCsp): never /admin, checkout, order or proof pages.
 export function securityHeaders(env, pathname = '', search = '') {

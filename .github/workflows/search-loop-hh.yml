@@ -1,0 +1,48 @@
+name: Search Loop (Heavenly Hello)
+
+# The shared search growth engine (seq23/search-loop) for heavenlyhello.co: finds easy searches weekly, publishes a few
+# gated question pages a day under /questions/, checks each page at 2/4/8 weeks. Friend tier (her words 19 Dec 2026:
+# friends' sites get less of the free AI quota): no Gemini lane, slow pace, starts 40-79 min after the cron.
+# The pages are committed as files under public/_q/hh/questions/. They go live at the next deploy of the Worker
+# (the owner's own Cloudflare login); nothing here deploys. Global switch: SEARCH_LOOP_MODE on seq23/search-loop.
+on:
+  schedule:
+    - cron: "43 8 * * *"  # its own minute (no other search-loop caller uses :43)
+  pull_request:
+    paths:
+      - search-loop.hh.config.json
+      - .github/workflows/search-loop-hh.yml
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "auto | find | build | check"
+        required: false
+        default: auto
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+# One run at a time for this repo: both sites commit to main.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('search-loop-pr-{0}', github.ref) || 'search-loop-main' }}
+  cancel-in-progress: false
+
+jobs:
+  search-loop:
+    uses: seq23/search-loop/.github/workflows/search-loop.yml@v1
+    with:
+      engine_ref: v1
+      config: search-loop.hh.config.json
+      stage: ${{ github.event_name == 'pull_request' && 'validate' || inputs.stage || 'auto' }}
+      setup_command: node scripts/search-loop-prep.mjs reserved
+      post_build_command: node scripts/search-loop-prep.mjs index
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+      GSC_SITE_URL: ${{ secrets.GSC_SITE_URL_HH }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.SEARCH_LOOP_CF_USAGE_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SEARCH_LOOP_CF_ACCOUNT_ID }}
+      CLOUDFLARE_WORKERS_AI_TOKEN: ${{ secrets.SEARCH_LOOP_CF_WORKERS_AI_TOKEN }}
+      BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
