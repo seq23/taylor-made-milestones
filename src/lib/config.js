@@ -38,7 +38,7 @@ export const DEFAULT_SETTINGS = {
   rush_hot_days: '2',
   tn_tax_pct: '9.75',              // Tennessee sales tax (Memphis/Shelby County combined rate), added to pickup and Tennessee addresses
   card_mail_days: '3',             // cards are mailed within this many business days of payment
-  ship_small_cents: '1000', ship_medium_cents: '1500', ship_large_cents: '2000',   // flat shipping by size class; pickup is free; tables and trays are quote-only
+  ship_small_cents: '1500', ship_medium_cents: '1500', ship_large_cents: '1500',   // ONE flat shipping rate (19 Dec 2026): ship_small_cents is the one that is read and edited; the other two keys are kept (no migration) and ignored. Pickup is free; tables and trays are quote-only
   labor_rate_cents: '2000', margin_single_pct: '50', margin_bulk_pct: '40', fee_pct: '2.9', fee_fixed_cents: '30', bulk_min_qty: '10',   // quote helper
   design_fee_custom_cents: '3500', design_fee_program_cents: '7500',
   orderby_christmas_heavy: '12-01', orderby_christmas_ship: '12-10', orderby_christmas_pickup: '12-15',   // month-day; tables, trays, blankets and bundles are "heavy"
@@ -82,9 +82,7 @@ export const NUM_SETTINGS = [
   { group: 'Rush', key: 'rush_min_cents', label: 'Rush fee, at least (dollars)', kind: 'dollars', min: 0, max: 500 },
   { group: 'Rush', key: 'rush_hot_pct', label: 'Under-48-hours rush, percent', kind: 'pct', min: 0, max: 300 },
   { group: 'Rush', key: 'rush_hot_min_cents', label: 'Under-48-hours rush, at least (dollars)', kind: 'dollars', min: 0, max: 500 },
-  { group: 'Shipping', key: 'ship_small_cents', label: 'Shipping, small items (dollars)', kind: 'dollars', min: 0, max: 200 },
-  { group: 'Shipping', key: 'ship_medium_cents', label: 'Shipping, medium items (dollars)', kind: 'dollars', min: 0, max: 200 },
-  { group: 'Shipping', key: 'ship_large_cents', label: 'Shipping, large items (dollars)', kind: 'dollars', min: 0, max: 200 },
+  { group: 'Shipping', key: 'ship_small_cents', label: 'Flat shipping, any item, per order (dollars)', kind: 'dollars', min: 0, max: 200 },
   { group: 'Shipping', key: 'card_mail_days', label: 'Cards are mailed within this many business days', kind: 'int', min: 1, max: 14 },
   { group: 'Shipping', key: 'tn_tax_pct', label: 'Tennessee sales tax (percent)', kind: 'pct', min: 0, max: 15 },
   { group: 'Shipping', key: 'bnpl_note_min_cents', label: 'Show pay-later on orders of at least (dollars)', kind: 'dollars', min: 0, max: 5000 },

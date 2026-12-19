@@ -32,7 +32,7 @@ test('a number in a policy comes from Settings, so changing the rule changes the
   const env = await makeEnv();
   const cookie = await login(env);
   const before = await text(await req(env, 'GET', '/shipping'));
-  assert.ok(before.includes('$10'), 'small shipping default shows');
+  assert.ok(before.includes('$15'), 'the flat shipping default shows');
   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('ship_small_cents','1234')").run();
   const after = await text(await req(env, 'GET', '/shipping'));
   assert.ok(after.includes('$12.34'), 'new rate shown');

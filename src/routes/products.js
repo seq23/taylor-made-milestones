@@ -61,7 +61,7 @@ ${err ? flash('error', err) : ''}
     <div class="field"><label for="options">Sizes or styles (one price only), one per line: name | extra dollars</label><textarea id="options" name="options" placeholder="Small | 0&#10;Large | +15">${optText}</textarea></div>
   </fieldset>
   <div class="field"><label for="lead_days">Days needed to make it</label><input id="lead_days" name="lead_days" inputmode="numeric" value="${val('lead_days', it.lead_days ?? 7)}"></div>
-  <div class="field"><label for="ship_class">Shipping size</label><select id="ship_class" name="ship_class">${[['small', 'Small (flat rate)'], ['medium', 'Medium (flat rate)'], ['large', 'Large (flat rate)'], ['quote', 'Ask us for a shipping price (tables, trays)'], ['pickup', 'Pickup only']].map(([k, l]) => html`<option value="${k}"${val('ship_class', it.ship_class || 'small') === k ? raw(' selected') : ''}>${l}</option>`)}</select>
+  <div class="field"><label for="ship_class">Shipping</label><select id="ship_class" name="ship_class">${[['small', 'Ships at the flat shipping rate'], ['quote', 'Ask us for a shipping price (tables, trays)'], ['pickup', 'Pickup only']].map(([k, l]) => html`<option value="${k}"${val('ship_class', it.ship_class || 'small') === k ? raw(' selected') : ''}>${l}</option>`)}</select>
     <p class="help">The flat rates for small, medium and large are in Settings.</p></div>
   ${ck('heavy', it.heavy, 'Heavy item (longer turnaround, earlier Christmas order-by date)')}
   ${ck('addon', cfg.addon, 'Add-on only: sold with another order, never alone (single buttons, pins)')}

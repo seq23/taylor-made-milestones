@@ -47,8 +47,9 @@ export const TOKENS = [
   { key: 'design_fee_program', from: (S) => D(S.design_fee_program_cents) },
   { key: 'pay_later_minimum', from: (S) => D(S.bnpl_note_min_cents) },
   { key: 'ship_small', from: (S) => D(S.ship_small_cents) },
-  { key: 'ship_medium', from: (S) => D(S.ship_medium_cents) },
-  { key: 'ship_large', from: (S) => D(S.ship_large_cents) },
+  { key: 'ship_flat', from: (S) => D(S.ship_small_cents) },
+  { key: 'ship_medium', from: (S) => D(S.ship_small_cents) },   // old wording still in a saved page: one flat rate, so the same value
+  { key: 'ship_large', from: (S) => D(S.ship_small_cents) },
   { key: 'orderby_large', from: (S) => mmdd(S.orderby_christmas_heavy) },
   { key: 'orderby_ship', from: (S) => mmdd(S.orderby_christmas_ship) },
   { key: 'orderby_pickup', from: (S) => mmdd(S.orderby_christmas_pickup) },
@@ -120,6 +121,32 @@ export async function ensurePolicies(env) {
       env.DB.prepare('INSERT OR IGNORE INTO policies(slug,title,body_md,version,updated_at,effective_date) VALUES(?,?,?,1,?,?)').bind(slug, seed.title, seed.body, nowIso(), day),
       env.DB.prepare('INSERT OR IGNORE INTO policy_versions(slug,version,title,body_md,saved_at,effective_date,note) VALUES(?,1,?,?,?,?,?)').bind(slug, seed.title, seed.body, nowIso(), day, 'Starting text')
     ]);
+  }
+  await applyPolicyUpgrades(env);
+}
+// ---- upgrades to a page already saved live (19 Dec 2026). A seed change only reaches new databases; an upgrade rewrites a
+// saved page as a NEW version (history kept, restorable) through savePolicy, and ONLY when the page still holds the exact
+// seeded text it replaces. If she has edited that part, nothing is touched. Each upgrade runs once (a settings row remembers it).
+const SHIP_TIERS = /We ship to \{\{ship_countries\}\} only\. Flat rates, charged at checkout:\n- Small items[^\n]*\n- Medium items[^\n]*\n- Large items[^\n]*\n- Tables, trays and table bundles: pickup, or shipping by quote\.\n/;
+export const POLICY_UPGRADES = [
+  { id: 'ship_flat_2026_12_19', slug: 'shipping', note: 'One flat shipping rate',
+    apply: (body) => SHIP_TIERS.test(body) ? body.replace(SHIP_TIERS, () => 'We ship to {{ship_countries}} only. Shipping is one flat rate of {{ship_flat}} per order, charged at checkout, whatever the size of the item. Tennessee sales tax is added where it applies.\n- Tables, trays and table bundles: pickup, or shipping by quote.\n') : null }
+];
+export async function applyPolicyUpgrades(env) {
+  const done = new Set((await env.DB.prepare("SELECT key FROM settings WHERE key LIKE 'policy_upgrade_%'").all()).results.map((r) => r.key));
+  for (const u of POLICY_UPGRADES) {
+    const key = 'policy_upgrade_' + u.id;
+    if (done.has(key)) continue;
+    const cur = await env.DB.prepare('SELECT title, body_md FROM policies WHERE slug=?').bind(u.slug).first();
+    if (!cur) continue; // not saved yet: the seed already has the new text
+    // claim first (also stops savePolicy -> getPolicy -> ensurePolicies from running this again, and two requests from both saving)
+    const claim = await env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES(?,'running')").bind(key).run();
+    if (!claim.meta?.changes) continue;
+    try {
+      const next = u.apply(cur.body_md);
+      if (next !== null) await savePolicy(env, { timezone: 'America/Chicago' }, u.slug, { title: cur.title, body: next, note: u.note });
+      await env.DB.prepare('UPDATE settings SET value=? WHERE key=?').bind(next !== null ? 'applied' : 'skipped: page was edited', key).run();
+    } catch { await env.DB.prepare('DELETE FROM settings WHERE key=?').bind(key).run(); } // try again on the next visit
   }
 }
 export async function getPolicy(env, slug) {

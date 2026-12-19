@@ -56,11 +56,11 @@ export function rushFee(S, subtotal, needBy, today) {
   const floor = hot ? n('rush_hot_min_cents', 2500) : n('rush_min_cents', 1000);
   return Math.max(Math.round(subtotal * pct / 100), Math.round(floor));
 }
-// Flat shipping by the item's size class. null = quote only (tables and trays): shipping is not offered at checkout.
+// ONE flat shipping rate for every shippable item (ship_small_cents; the medium and large keys are kept but ignored).
+// null = quote only (tables and trays) or an unknown class: shipping is not offered at checkout.
 export function shipFee(S, shipClass) {
-  const k = { small: 'ship_small_cents', medium: 'ship_medium_cents', large: 'ship_large_cents' }[shipClass];
-  if (!k) return null;
-  const v = Number(S[k]);
+  if (!['small', 'medium', 'large'].includes(shipClass)) return null;
+  const v = Number(S.ship_small_cents);
   return Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
 }
 // Add-ons ("a single button, $5 each, with any order"): priced from the add-on items saved in the shop, never from the browser.

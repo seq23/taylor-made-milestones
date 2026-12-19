@@ -34,7 +34,7 @@ async function llms(ctx) {
   }
   const items = await browseItems(ctx.env);
   const list = items.filter((i) => i.kind !== 'quote').map((i) => `- [${i.name}](${o}/shop/${i.slug}): ${i.blurb}`).join('\n');
-  return plain(`# ${S.store_name}\n\n> ${S.business_tagline || 'Custom keepsakes, banners and party goods, designed with you.'}\n\nEvery order is made for you from your photos and words. We send a proof first, and nothing is made until you approve it.\n\n## How to order\n- Shop: ${o}/shop\n- Something else in mind: ${o}/custom\n- Questions: ${o}/contact\n\n## Fulfillment\n- ${pickupLine(S)}\n- Shipping is a flat rate by size, and Tennessee sales tax applies to pickup and Tennessee addresses.\n\n## Items\n${list}\n\n## Policies\n${POLICY_PAGES.map((p) => `- [${p.label}](${o}${p.path})`).join('\n')}\n`, 'text/plain');
+  return plain(`# ${S.store_name}\n\n> ${S.business_tagline || 'Custom keepsakes, banners and party goods, designed with you.'}\n\nEvery order is made for you from your photos and words. We send a proof first, and nothing is made until you approve it.\n\n## How to order\n- Shop: ${o}/shop\n- Something else in mind: ${o}/custom\n- Questions: ${o}/contact\n\n## Fulfillment\n- ${pickupLine(S)}\n- Shipping is one flat rate per order (${money(Number(S.ship_small_cents))} at checkout; tables and trays are quoted), and Tennessee sales tax applies to pickup and Tennessee addresses.\n\n## Items\n${list}\n\n## Policies\n${POLICY_PAGES.map((p) => `- [${p.label}](${o}${p.path})`).join('\n')}\n`, 'text/plain');
 }
 
 export const seoRoutes = [

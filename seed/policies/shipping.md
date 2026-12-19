@@ -6,10 +6,7 @@
 {{pickup_line}} Please pick up within {{pickup_hold_days}} days. After that, we may stop holding the order and it can't be refunded.
 
 ### Shipping rates
-We ship to {{ship_countries}} only. Flat rates, charged at checkout:
-- Small items (under 1 lb, like buttons, ribbons, pins, magnets): {{ship_small}}
-- Medium items (1-3 lb, like shirts, tumblers, purses): {{ship_medium}}
-- Large items (3-5 lb, like blankets, wrapping paper, small bundles): {{ship_large}}
+We ship to {{ship_countries}} only. Shipping is one flat rate of {{ship_flat}} per order, charged at checkout, whatever the size of the item. Tennessee sales tax is added where it applies.
 - Tables, trays and table bundles: pickup, or shipping by quote.
 
 Lighters are pickup only, because they can't be mailed.

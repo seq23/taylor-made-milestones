@@ -44,8 +44,9 @@ test('through the real order route: a date inside the turnaround pays no rush, a
   assert.ok(b.rush_fee_cents >= 1000, 'rush fee charged'); assert.equal(b.total_cents, b.subtotal_cents + b.rush_fee_cents);
 });
 
-test('shipping is flat by size class; tables and trays have no checkout price; a forged price is ignored', async () => {
-  assert.deepEqual(['small', 'medium', 'large'].map((c) => shipFee(D, c)), [1000, 1500, 2000]);
+test('shipping is ONE flat rate for every size class; tables and trays have no checkout price; a forged price is ignored', async () => {
+  assert.deepEqual(['small', 'medium', 'large'].map((c) => shipFee(D, c)), [1500, 1500, 1500]);
+  assert.deepEqual(['small', 'medium', 'large'].map((c) => shipFee({ ...D, ship_small_cents: '1800', ship_medium_cents: '5', ship_large_cents: '9' }, c)), [1800, 1800, 1800], 'one setting drives all three; the old medium and large keys are ignored');
   assert.equal(shipFee(D, null), null); assert.equal(shipFee(D, 'table'), null); assert.equal(shipFee(D, undefined), null);
   assert.equal(shipFee({ ...D, ship_small_cents: 'abc' }, 'small'), null, 'a broken setting is quote-only, never free');
   const env = await makeEnv();

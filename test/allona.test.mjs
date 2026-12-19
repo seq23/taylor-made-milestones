@@ -62,19 +62,19 @@ test('a suggested setting change does nothing until Apply; Apply logs it; Undo p
   const env = await makeEnv({ ANTHROPIC_API_KEY: 'k', __fetch: f });
   const cookie = await login(env);
   await ask(env, cookie, 'Shipping went up, fix it');
-  assert.equal((await loadSettings(env)).ship_small_cents, '1000', 'nothing changed yet');
+  assert.equal((await loadSettings(env)).ship_small_cents, '1500', 'nothing changed yet');
   const [ch] = await changes(env);
   assert.equal(ch.status, 'pending');
-  assert.match(ch.label, /\$10 \u2192 \$12/);
+  assert.match(ch.label, /\$15 \u2192 \$12/);
   assert.match(await text(await req(env, 'GET', '/admin/ask', { cookie })), /Apply/);
   await req(env, 'POST', `/admin/ask/changes/${ch.id}/apply`, { cookie });
   assert.equal((await loadSettings(env)).ship_small_cents, '1200');
   const log = await env.DB.prepare("SELECT * FROM settings_log WHERE key='ship_small_cents'").first();
-  assert.equal(log.old_value, '1000'); assert.equal(log.new_value, '1200');
+  assert.equal(log.old_value, '1500'); assert.equal(log.new_value, '1200');
   assert.equal((await req(env, 'POST', `/admin/ask/changes/${ch.id}/apply`, { cookie })).status, 200);
   assert.equal((await changes(env))[0].status, 'applied', 'a second Apply is refused');
   await req(env, 'POST', `/admin/ask/changes/${ch.id}/undo`, { cookie });
-  assert.equal((await loadSettings(env)).ship_small_cents, '1000');
+  assert.equal((await loadSettings(env)).ship_small_cents, '1500');
   assert.equal((await changes(env))[0].status, 'undone');
 });
 
