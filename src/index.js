@@ -4,14 +4,16 @@ import { isLocalHost, testCheckoutAllowed } from './lib/payments.js';
 import { htmlResponse, page } from './lib/layout.js';
 import { html } from './lib/util.js';
 import { storeRoutes } from './routes/store.js';
+import { customRoutes } from './routes/custom.js';
 import { orderRoutes } from './routes/order.js';
 import { proofRoutes } from './routes/proof.js';
 import { cardRoutes } from './routes/cards.js';
 import { adminRoutes } from './routes/admin.js';
+import { productRoutes } from './routes/products.js';
 import { legalRoutes } from './routes/legal.js';
 import { runScheduled } from './jobs.js';
 
-const routes = [...storeRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...legalRoutes];
+const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...legalRoutes];
 
 export function securityHeaders(env) {
   const ts = env.TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
@@ -55,7 +57,7 @@ export async function handle(request, env, ctx0 = {}) {
     return finish(htmlResponse(page({ S }, { title: 'Not found', noindex: true, body: html`<h1>We couldn\u2019t find that page</h1><p><a href="/">Back to the home page</a></p>` }), 404));
   } catch (e) {
     console.error('request failed', url.pathname, e && e.stack || e);
-    return finish(htmlResponse(page({ S: { business_name: 'Taylor-Made Milestones', business_tagline: '', card_line_short: 'Cards', card_line_name: 'Cards' } }, { title: 'Something went wrong', noindex: true, body: html`<h1>Something went wrong on our side</h1><p>Nothing was charged by this page. Please try again in a minute, or contact us.</p>` }), 500));
+    return finish(htmlResponse(page({ S: { store_name: 'Taylor-Made Milestones', business_tagline: '', card_line_short: 'Cards', card_line_name: 'Cards' } }, { title: 'Something went wrong', noindex: true, body: html`<h1>Something went wrong on our side</h1><p>Nothing was charged by this page. Please try again in a minute, or contact us.</p>` }), 500));
   }
 }
 

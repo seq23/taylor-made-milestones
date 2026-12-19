@@ -7,7 +7,7 @@ before(async () => { env = await makeEnv(); });
 after(() => env.dispose());
 
 test('pages render and say the shop name', async () => {
-  for (const p of ['/', '/shop', '/shop/memorial-blanket', '/shop/handbags', '/shop/lighters', '/cards', '/terms', '/privacy', '/refunds', '/contact']) {
+  for (const p of ['/', '/shop', '/shop/memorial-blanket', '/shop/photo-magnets', '/shop/photo-lighters', '/cards', '/terms', '/privacy', '/refunds', '/contact']) {
     const r = await req(env, 'GET', p);
     assert.equal(r.status, 200, p);
     assert.match(await text(r), /Taylor-Made Milestones/, p);
@@ -16,7 +16,7 @@ test('pages render and say the shop name', async () => {
 });
 
 test('order flow: build, pay via TEST checkout, admin sends proof, customer approves', async () => {
-  const o = await buildOrder(env, { slug: 'funeral-package' });
+  const o = await buildOrder(env, { slug: 'memorial-bundle' });
   assert.equal(o.res.status, 303, 'order form accepted: ' + o.res.status);
   assert.match(loc(o.res), /^\/checkout\//);
   const ck = await req(env, 'GET', loc(o.res)); assert.equal(ck.status, 200);
@@ -54,9 +54,9 @@ test('order flow: build, pay via TEST checkout, admin sends proof, customer appr
 
 test('quote flow: request, admin quote, pay link', async () => {
   const d = await (await req(env, 'POST', '/api/draft', { headers: { 'content-type': 'application/json' } })).status;
-  const res = await (await import('../src/index.js')).handle(new Request('http://localhost/api/draft', { method: 'POST', headers: { origin: 'http://localhost' }, body: JSON.stringify({ item: 'handbags' }) }), env, {});
+  const res = await (await import('../src/index.js')).handle(new Request('http://localhost/api/draft', { method: 'POST', headers: { origin: 'http://localhost' }, body: JSON.stringify({ item: 'photo-magnets' }) }), env, {});
   const { draft, token } = await res.json();
-  const r = await req(env, 'POST', '/shop/handbags', { form: { draft, token, name: 'Jordan Demo', email: 'jordan@example.com', notes: 'Six tote bags with a family photo', need_by: '' } });
+  const r = await req(env, 'POST', '/shop/photo-magnets', { form: { draft, token, name: 'Jordan Demo', email: 'jordan@example.com', notes: 'Six tote bags with a family photo', need_by: '' } });
   assert.equal(r.status, 303);
   const row = await env.DB.prepare('SELECT * FROM orders WHERE public_id=?').bind(draft).first();
   assert.equal(row.stage, 'quote_requested');

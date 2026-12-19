@@ -7,7 +7,7 @@ const draftNote = html`<div class="notice"><p><b>Draft.</b> This page is a worki
 function terms(ctx) {
   const { S } = ctx;
   return htmlResponse(page(ctx, { title: 'Terms of sale', current: 'terms', desc: 'Terms of sale', body: html`<h1>Terms of sale</h1>${draftNote}
-<p class="small">Version ${TERMS_VERSION}. ${S.business_name}, ${S.business_state}.</p>
+<p class="small">Version ${TERMS_VERSION}. ${S.store_name}, ${S.business_state}.</p>
 <h2>Custom orders</h2>
 <p>Each custom item is made for you. You give us a need-by date, photos and wording. We send a proof. Nothing is printed until you approve the proof by typing your name. Your approval, with its date and time, is kept as our record.</p>
 <p>You pay the full price at checkout, before we start. For a quoted custom order, we email you the quote and you pay it in full before work starts. Prices on this site marked \u201csample price\u201d are not final until the shop owner confirms them.</p>
@@ -39,7 +39,7 @@ function privacy(ctx) {
 <p>Your name, email, phone (if you give one), the photos and words you upload, the delivery or funeral home details, and for cards the memories and the mailing address you type in. We also keep a short record of when you approved a proof (time, a scrambled form of your network address, and your browser type) to answer a payment dispute.</p>
 <h2>Who sees it</h2>
 <ul>
-<li><b>${S.business_name}</b>, who makes your order.</li>
+<li><b>${S.store_name}</b>, who makes your order.</li>
 <li><b>Stripe</b> takes your payment. We never see or store your card number.</li>
 <li><b>Resend</b> sends our emails.</li>
 <li><b>Anthropic</b> (the Claude AI service) receives the memories you type for a ${S.card_line_name} card so it can draft the words. It is used only to write that draft.</li>
@@ -80,7 +80,7 @@ function refunds(ctx) {
 function contact(ctx) {
   const { S } = ctx;
   return htmlResponse(page(ctx, { title: 'Contact', current: 'contact', desc: 'Contact', body: html`<h1>Contact</h1>
-<p>${S.business_name}, ${S.business_state}.</p>
+<p>${S.store_name}, ${S.business_state}.</p>
 <div class="kv">
 ${S.contact_email ? html`<p>Email: <a href="mailto:${S.contact_email}">${S.contact_email}</a></p>` : ''}
 ${S.contact_phone ? html`<p>Text: ${S.contact_phone}</p>` : ''}

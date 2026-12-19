@@ -1,6 +1,8 @@
 import { zipSync } from 'fflate';
 import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp, randomToken, dollarsToCents, esc } from '../lib/util.js';
 import { page, htmlResponse, flash } from '../lib/layout.js';
+import { NUM_SETTINGS, parseNumSetting } from '../lib/config.js';
+import { suggestPrice } from '../lib/quotecalc.js';
 import { diffDays, pretty, prettyYear, isDate, occasionStatus } from '../lib/dates.js';
 import { setSetting, logEvent } from '../lib/db.js';
 import { attemptLogin, clearCookie, isAuthed, changePasscode, loginConfigured, MIN_PASSCODE } from '../lib/auth.js';
@@ -12,12 +14,12 @@ import { createProof } from './proof.js';
 
 const A = { admin: true, noindex: true, wide: true };
 const q = encodeURIComponent;
-const tabs = (cur) => html`<nav class="tabsnav" aria-label="Admin">${[['/admin', 'Queue', 'queue'], ['/admin/cards', 'Cards', 'cards'], ['/admin/settings', 'Settings', 'settings'], ['/admin/outbox', 'Outbox', 'outbox']].map(([h, l, k]) => html`<a href="${h}"${cur === k ? raw(' aria-current="page"') : ''}>${l}</a>`)}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></nav>`;
-const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, body: html`${tabs(cur)}${body}` }), status);
+const tabs = (cur) => html`<nav class="tabsnav" aria-label="Admin">${[['/admin', 'Queue', 'queue'], ['/admin/products', 'Products', 'products'], ['/admin/cards', 'Cards', 'cards'], ['/admin/ask', 'Ask', 'ask'], ['/admin/settings', 'Settings', 'settings'], ['/admin/outbox', 'Outbox', 'outbox']].map(([h, l, k]) => html`<a href="${h}"${cur === k ? raw(' aria-current="page"') : ''}>${l}</a>`)}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></nav>`;
+export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, body: html`${tabs(cur)}${body}` }), status);
 const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the queue</a></p>`, 404);
 
 // Every admin route except login goes through this. No cookie, bad cookie, or auth not configured: sent to the login page.
-const guard = (fn) => async (ctx, ...a) => {
+export const guard = (fn) => async (ctx, ...a) => {
   if (!(await isAuthed(ctx.request, ctx.env))) return redirect('/admin/login');
   return fn(ctx, ...a);
 };
@@ -56,6 +58,26 @@ ${waiting[0].n ? html`<p><a href="/admin/cards">${waiting[0].n} card${waiting[0]
 }
 
 // ---- order detail
+// "Suggested price" helper: cost of goods, minutes and how many in; a charm price out. A suggestion only; the price box below stays hers.
+async function quoteHelper(ctx, o) {
+  const sp = ctx.url.searchParams;
+  const dollars = (k) => { const x = Number(String(sp.get(k) || '').replace(/[$,]/g, '')); return sp.get(k) !== null && sp.get(k) !== '' && Number.isFinite(x) ? Math.round(x * 100) : NaN; };
+  const asked = sp.has('cogs');
+  const fee = { none: 0, custom: Number(ctx.S.design_fee_custom_cents) || 0, program: Number(ctx.S.design_fee_program_cents) || 0 }[sp.get('fee') || 'none'] ?? 0;
+  const sug = asked ? suggestPrice(ctx.S, { cogsCents: dollars('cogs'), minutes: Number(sp.get('min')), qty: Number(sp.get('qty') || 1), bundle: sp.get('bundle') === '1', designFeeCents: fee }) : null;
+  ctx.sug = sug;
+  const cat = o.item_id ? await ctx.env.DB.prepare('SELECT c.market_high_cents h FROM items i JOIN categories c ON c.slug=i.category WHERE i.id=?').bind(o.item_id).first() : null;
+  const high = sug?.ok && cat?.h && sug.suggestedCents > cat.h;
+  const opt = (k, l, c) => html`<option value="${k}"${(sp.get('fee') || 'none') === k ? raw(' selected') : ''}>${l}${c ? ` (${money(c)})` : ''}</option>`;
+  return html`<form method="get" action="/admin/orders/${o.id}" class="panel inset"><h3>Suggested price</h3>
+<div class="field"><label for="cg">What the materials cost you, each (dollars)</label><input id="cg" name="cogs" inputmode="decimal" value="${sp.get('cogs') || ''}"></div>
+<div class="field"><label for="mn">Minutes to make one</label><input id="mn" name="min" inputmode="numeric" value="${sp.get('min') || ''}"></div>
+<div class="field"><label for="qy">How many</label><input id="qy" name="qty" inputmode="numeric" value="${sp.get('qty') || '1'}"></div>
+<label class="check"><input type="checkbox" name="bundle" value="1"${sp.get('bundle') === '1' ? raw(' checked') : ''}><span>This is a bundle</span></label>
+<div class="field"><label for="df">Design fee</label><select id="df" name="fee">${opt('none', 'None')}${opt('custom', 'Custom design', fee && ctx.S.design_fee_custom_cents)}${opt('program', 'Funeral program or multi-page', ctx.S.design_fee_program_cents)}</select></div>
+<button class="btn ghost" type="submit">Suggest a price</button>
+${sug ? (sug.ok ? html`<p role="status"><b>Suggested: ${money(sug.suggestedCents)}</b> <span class="small">(materials and your time ${money(sug.baseCents)}; ${sug.bulk ? 'bundle or 10+' : 'single'} margin)</span></p>${high ? html`<p class="small">Above what local shops charge: suggest a cheaper blank or a bundle.</p>` : ''}` : flash('error', sug.error)) : ''}</form>`;
+}
 async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const { env, today } = ctx;
   const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
@@ -97,7 +119,8 @@ ${canProof ? html`<form method="post" action="/admin/orders/${o.id}/proof" encty
 <div class="actions"><button class="btn" type="submit">Send proof to the customer</button></div></form>` : html`<p class="small">A proof can be sent once the payment is received.</p>`}
 ${proofFiles.length ? html`<p class="small">${proofFiles.length} proof file${proofFiles.length === 1 ? '' : 's'} stored.</p>` : ''}</section>
 ${o.kind === 'quote' || o.stage === 'quote_requested' || o.stage === 'quote_sent' ? html`<section class="panel"><h2>Quote</h2>
-<form method="post" action="/admin/orders/${o.id}/quote"><div class="field"><label for="qt">Total price in dollars</label><input id="qt" name="total" inputmode="decimal" value="${o.total_cents ? (o.total_cents / 100).toFixed(2) : ''}" required></div>
+${await quoteHelper(ctx, o)}
+<form method="post" action="/admin/orders/${o.id}/quote"><div class="field"><label for="qt">Total price in dollars (you can always change it)</label><input id="qt" name="total" inputmode="decimal" value="${o.total_cents ? (o.total_cents / 100).toFixed(2) : ctx.sug?.ok ? (ctx.sug.suggestedCents / 100).toFixed(2) : ''}" required></div>
 <div class="field"><label for="qn">Note to the customer</label><textarea id="qn" name="note" maxlength="600"></textarea></div>
 <div class="actions"><button class="btn" type="submit">Email the quote and payment link</button></div></form></section>` : ''}
 <section class="panel"><h2>Notes (only you see these)</h2><form method="post" action="/admin/orders/${o.id}/notes"><div class="field"><label for="an" class="sr">Notes</label><textarea id="an" name="notes" maxlength="2000">${o.admin_notes || ''}</textarea></div><div class="actions"><button class="btn" type="submit">Save notes</button></div></form></section>
@@ -147,7 +170,7 @@ async function payLink(env, order, kind, amount, label, origin, S, extra = '') {
   await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,link_token_hash,created_at) VALUES(?,?,?,'link',?,?)").bind(order.id, kind, amount, await linkTokenHash(token), nowIso()).run();
   const url = `${origin}/pay/${token}`;
   await sendEmail(env, { to: order.email, kind: 'paylink', orderId: order.id, subject: `${label} (${order.public_id})`,
-    body: `Hello ${order.customer_name || ''},\n\n${extra}${extra ? '\n\n' : ''}You can pay ${money(amount)} here:\n\n${url}\n\n${S.business_name}` });
+    body: `Hello ${order.customer_name || ''},\n\n${extra}${extra ? '\n\n' : ''}You can pay ${money(amount)} here:\n\n${url}\n\n${S.store_name}` });
   return url;
 }
 async function quotePost(ctx, id) {
@@ -212,15 +235,16 @@ async function cardMailed(ctx, id) {
   const c = await ctx.env.DB.prepare("SELECT c.*, o.email, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=? AND c.status IN ('paid','printed')").bind(toInt(id)).first();
   if (!c) return redirect('/admin/cards');
   const up = await ctx.env.DB.prepare("UPDATE cards SET status='mailed', mailed_at=? WHERE id=? AND status IN ('paid','printed')").bind(nowIso(), c.id).run();
-  if (up.meta.changes && c.email) await sendEmail(ctx.env, { to: c.email, kind: 'mailed', orderId: c.order_id, subject: `Your card is in the mail (${c.public_id})`, body: `Your ${c.occasion_name} card for ${c.recipient} is on its way.\n\nIt usually takes a few days in the mail. If it doesn't arrive, write back and we will send another.\n\n${ctx.S.business_name}` });
+  if (up.meta.changes && c.email) await sendEmail(ctx.env, { to: c.email, kind: 'mailed', orderId: c.order_id, subject: `Your card is in the mail (${c.public_id})`, body: `Your ${c.occasion_name} card for ${c.recipient} is on its way.\n\nIt usually takes a few days in the mail. If it doesn't arrive, write back and we will send another.\n\n${ctx.S.store_name}` });
   return redirect('/admin/cards');
 }
 
 // ---- settings
 const money2 = (c) => (Number(c) / 100).toFixed(2);
+const numVal = (spec, S) => (spec.kind === 'dollars' ? money2(S[spec.key]) : S[spec.key] ?? '');
+const numPanels = (S) => [...new Set(NUM_SETTINGS.map((n) => n.group))].map((g) => html`<section class="panel"><h2>${g}</h2>${NUM_SETTINGS.filter((n) => n.group === g).map((n) => html`<div class="field"><label for="n_${n.key}">${n.label}</label><input id="n_${n.key}" name="n_${n.key}" inputmode="decimal" value="${numVal(n, S)}"></div>`)}</section>`);
 async function settingsGet(ctx, msg = null, kind = 'ok') {
   const { env, S } = ctx;
-  const { results: items } = await env.DB.prepare('SELECT * FROM items ORDER BY sort, id').all();
   const t = (k, label, help = '', type = 'text') => html`<div class="field"><label for="${k}">${label}</label><input id="${k}" name="${k}" type="${type}" value="${S[k] || ''}">${help ? html`<p class="help">${help}</p>` : ''}</div>`;
   const chk = (k, label) => html`<label class="check"><input type="checkbox" name="${k}" value="1" ${S[k] === '1' ? raw('checked') : ''}><span>${label}</span></label>`;
   const occ = ctx.occasions.map((o) => { const st = occasionStatus(o, ctx.today); return html`<fieldset><legend>${o.name}${st.holiday ? ` (next ${pretty(st.date)})` : ''}</legend>
@@ -228,48 +252,36 @@ async function settingsGet(ctx, msg = null, kind = 'ok') {
 ${st.holiday ? html`<div class="field"><label for="occ_${o.id}_cut">Order-by cutoff: days before</label><input id="occ_${o.id}_cut" name="occ_${o.id}_cut" inputmode="numeric" value="${o.cutoff_days}"></div>
 <div class="field"><label for="occ_${o.id}_dt">One-time date for this holiday (YYYY-MM-DD, optional)</label><input id="occ_${o.id}_dt" name="occ_${o.id}_dt" value="${o.date_override || ''}"></div>
 <div class="field"><label for="occ_${o.id}_ob">Order-by date for that one-time date (YYYY-MM-DD, optional)</label><input id="occ_${o.id}_ob" name="occ_${o.id}_ob" value="${o.order_by_override || ''}"></div>` : ''}</fieldset>`; });
-  const itemsHtml = items.map((it) => { const cfg = JSON.parse(it.config_json || '{}'); return html`<fieldset><legend>${it.name}${it.kind !== 'checkout' ? ' (quote)' : ''}</legend>
-<label class="check"><input type="checkbox" name="item_${it.id}_active" value="1" ${it.active ? raw('checked') : ''}><span>On sale</span></label>
-<div class="field"><label for="item_${it.id}_lead">Days needed to make it</label><input id="item_${it.id}_lead" name="item_${it.id}_lead" inputmode="numeric" value="${it.lead_days}"></div>
-${(cfg.lines || []).map((l) => html`<div class="field"><label for="item_${it.id}_${l.key}">${l.label} (dollars each)</label><input id="item_${it.id}_${l.key}" name="item_${it.id}_${l.key}" inputmode="decimal" value="${money2(l.unit_cents)}"></div>`)}</fieldset>`; });
   const body = html`<h1>Settings</h1>${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <form method="post" action="/admin/settings">
-<section class="panel"><h2>Your shop</h2>${t('business_name', 'Shop name')}${t('business_tagline', 'Tagline')}${t('business_state', 'State shown in the footer')}${t('pickup_address', 'Pickup address')}${t('contact_email', 'Public contact email', '', 'email')}${t('contact_phone', 'Public text or phone number', '', 'tel')}${t('owner_email', 'Your email for order alerts and the 7 AM summary', 'Not shown to customers.', 'email')}</section>
+<section class="panel"><h2>Your shop</h2>${t('store_name', 'Shop name')}${t('business_tagline', 'Tagline')}${t('business_state', 'State shown in the footer')}${t('pickup_address', 'Pickup address')}${t('contact_email', 'Public contact email', '', 'email')}${t('contact_phone', 'Public text or phone number', '', 'tel')}${t('owner_email', 'Your email for order alerts and the 7 AM summary', 'Not shown to customers.', 'email')}</section>
 <section class="panel"><h2>Card line name</h2>${t('card_line_name', 'Name', 'Shown on every card page, email, the card back and in Terms.')}${t('card_line_short', 'Short name')}${t('card_line_domain', 'Web address printed on the card back')}</section>
 <section class="panel"><h2>Prices and rush</h2>${chk('prices_confirmed', 'My prices are final (removes \u201csample price\u201d labels)')}${chk('rush_open', 'Rush is open')}
-<div class="field"><label for="rush_fee">Rush fee (dollars)</label><input id="rush_fee" name="rush_fee" inputmode="decimal" value="${money2(S.rush_fee_cents)}"></div>
-${t('rush_min_days', 'Earliest need-by when rush is open (days from today)')}${t('rush_note', 'Note shown beside rush')}
+${t('rush_note', 'Note shown beside rush')}
 <div class="field"><label for="cp1">Card price, 1 card (dollars)</label><input id="cp1" name="cp1" inputmode="decimal" value="${money2(S.card_price_1)}"></div>
 <div class="field"><label for="cp2">2 cards</label><input id="cp2" name="cp2" inputmode="decimal" value="${money2(S.card_price_2)}"></div>
 <div class="field"><label for="cp3">3 cards</label><input id="cp3" name="cp3" inputmode="decimal" value="${money2(S.card_price_3)}"></div>
-${itemsHtml}</section>
+</section>
+${numPanels(S)}
 <section class="panel"><h2>Banner</h2>${chk('banner_enabled', 'Show the seasonal banner')}<div class="field"><label for="banner_override">Your own banner text (replaces the automatic one)</label><input id="banner_override" name="banner_override" value="${S.banner_override || ''}"></div></section>
 <section class="panel"><h2>Occasions and order-by dates</h2>${occ}</section>
 <div class="actions"><button class="btn" type="submit">Save settings</button></div></form>
 <section class="panel"><h2>Change passcode</h2><form method="post" action="/admin/settings/passcode"><div class="field"><label for="np">New passcode</label><input id="np" name="np" type="password" autocomplete="new-password"><p class="help">At least ${MIN_PASSCODE} characters. Changing it signs every device out.</p></div><div class="actions"><button class="btn" type="submit">Change passcode</button></div></form></section>`;
   return view(ctx, 'settings', 'Settings', body, msg && kind !== 'ok' ? 400 : 200);
 }
-const TEXT_KEYS = ['business_name', 'business_tagline', 'business_state', 'pickup_address', 'contact_phone', 'card_line_name', 'card_line_short', 'card_line_domain', 'rush_note', 'banner_override'];
+const TEXT_KEYS = ['store_name', 'business_tagline', 'business_state', 'pickup_address', 'contact_phone', 'card_line_name', 'card_line_short', 'card_line_domain', 'rush_note', 'banner_override'];
 async function settingsPost(ctx) {
   const { env } = ctx;
   const fd = await formData(ctx.request);
   const set = [];
   for (const k of TEXT_KEYS) set.push([k, field(fd, k, 300)]);
   for (const k of ['contact_email', 'owner_email']) { const v = field(fd, k, 200); if (v && !isEmail(v)) return settingsGet(ctx, 'That email address does not look right.', 'err'); set.push([k, v]); }
-  if (!set.find(([k]) => k === 'business_name')[1] || !field(fd, 'card_line_name', 100)) return settingsGet(ctx, 'The shop name and card line name can\u2019t be empty.', 'err');
+  if (!set.find(([k]) => k === 'store_name')[1] || !field(fd, 'card_line_name', 100)) return settingsGet(ctx, 'The shop name and card line name can\u2019t be empty.', 'err');
   for (const k of ['prices_confirmed', 'rush_open', 'banner_enabled']) set.push([k, fd.get(k) === '1' ? '1' : '0']);
-  const rush = dollarsToCents(fd.get('rush_fee')); if (rush === null) return settingsGet(ctx, 'The rush fee must be a dollar amount.', 'err'); set.push(['rush_fee_cents', rush]);
-  const rmd = toInt(fd.get('rush_min_days'), -1); if (rmd < 0 || rmd > 60) return settingsGet(ctx, 'Rush days must be a number from 0 to 60.', 'err'); set.push(['rush_min_days', rmd]);
+  for (const spec of NUM_SETTINGS) { const r = parseNumSetting(spec, fd.get('n_' + spec.key)); if (r.error) return settingsGet(ctx, r.error, 'err'); set.push([spec.key, r.value]); }
   for (const [f, k] of [['cp1', 'card_price_1'], ['cp2', 'card_price_2'], ['cp3', 'card_price_3']]) { const c = dollarsToCents(fd.get(f)); if (c === null || c < 100) return settingsGet(ctx, 'Card prices must be dollar amounts of at least $1.', 'err'); set.push([k, c]); }
   const stmts = [];
-  // validate every item and occasion field BEFORE writing anything: all or nothing
-  const { results: items } = await env.DB.prepare('SELECT * FROM items').all();
-  for (const it of items) {
-    const cfg = JSON.parse(it.config_json || '{}'); const lead = toInt(fd.get(`item_${it.id}_lead`), -1);
-    if (lead < 0 || lead > 120) return settingsGet(ctx, `${it.name}: days needed must be 0 to 120.`, 'err');
-    for (const l of cfg.lines || []) { const c = dollarsToCents(fd.get(`item_${it.id}_${l.key}`)); if (c === null) return settingsGet(ctx, `${it.name}, ${l.label}: enter a dollar amount.`, 'err'); l.unit_cents = c; }
-    stmts.push(env.DB.prepare('UPDATE items SET active=?, lead_days=?, config_json=? WHERE id=?').bind(fd.get(`item_${it.id}_active`) === '1' ? 1 : 0, lead, JSON.stringify(cfg), it.id));
-  }
+  // validate every occasion field BEFORE writing anything: all or nothing (products are edited in /admin/products)
   for (const o of ctx.occasions) {
     const hol = o.kind === 'holiday'; const cut = hol ? toInt(fd.get(`occ_${o.id}_cut`), -1) : o.cutoff_days; const ob = hol ? field(fd, `occ_${o.id}_ob`, 10) : ''; const dt = hol ? field(fd, `occ_${o.id}_dt`, 10) : '';
     if (cut < 0 || cut > 60) return settingsGet(ctx, `${o.name}: cutoff days must be 0 to 60.`, 'err');
@@ -277,6 +289,8 @@ async function settingsPost(ctx) {
     if (dt && !isDate(dt)) return settingsGet(ctx, `${o.name}: the date must look like 2027-02-14.`, 'err');
     stmts.push(env.DB.prepare('UPDATE occasions SET active=?, cutoff_days=?, date_override=?, order_by_override=? WHERE id=?').bind(fd.get(`occ_${o.id}_active`) === '1' ? 1 : 0, cut, dt || null, ob || null, o.id));
   }
+  // every changed value is logged with its date (old and new; settings never hold passwords or keys)
+  for (const [k, v] of set) if (String(ctx.S[k] ?? '') !== String(v)) stmts.push(env.DB.prepare('INSERT INTO settings_log(key,old_value,new_value,changed_at) VALUES(?,?,?,?)').bind(k, String(ctx.S[k] ?? ''), String(v), nowIso()));
   for (const [k, v] of set) stmts.push(env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k, String(v)));
   await env.DB.batch(stmts);
   return redirect('/admin/settings?saved=1');

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Taylor-Made Milestones storefront, passcode admin and card builder (Still Talking) (Cloudflare Worker + D1 + R2).",
+  "description": "Taylor-Made Milestones storefront, passcode admin and card builder (Cloudflare Worker + D1 + R2).",
   "scripts": {
     "setup": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file=seed/seed.sql && wrangler d1 execute DB --local --file=seed/demo.sql",
     "dev": "wrangler dev --test-scheduled",

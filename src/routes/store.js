@@ -1,13 +1,18 @@
 import { html, raw, money, clean, isEmail, toInt, json, redirect, formData, field, nowIso, esc } from '../lib/util.js';
 import { page, htmlResponse, bannerHtml, flash } from '../lib/layout.js';
-import { needByCheck, priceLines, totals } from '../lib/pricing.js';
+import { needByCheck, priceLines, totals, rushFee, addonLines } from '../lib/pricing.js';
 import { prettyYear, addDays } from '../lib/dates.js';
 import { storeUpload } from '../lib/uploads.js';
+import { UPLOAD, CUSTOM_INVITE } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
 import { priceTag, itemBySlug, draftAuth, newDraft, notifyOwner } from './common.js';
 
-const firstPrice = (cfg) => (cfg.lines || []).filter((l) => (l.qty_min ?? 1) > 0 || l.qty_default > 0).reduce((s, l) => s + l.unit_cents * (l.qty_default ?? 1), 0);
+const lineFrom = (l) => (l.tiers?.length ? Math.min(...l.tiers.map((t) => t.cents)) : l.unit_cents * (l.qty_default ?? 1));
+const firstPrice = (cfg) => (cfg.lines || []).filter((l) => l.tiers?.length || (l.qty_min ?? 1) > 0 || l.qty_default > 0).reduce((s, l) => s + lineFrom(l), 0);
+const isFrom = (cfg) => (cfg.lines || []).some((l) => l.tiers?.length > 1 || l.options?.some((o) => o.delta_cents)) || (cfg.lines || []).length > 1;
+// A product photo she uploaded, or a plain tile with the first letter until she adds one.
+export const thumb = (it) => it.photo_key ? html`<img class="thumb" src="/img/product/${it.slug}?v=${it.photo_key.slice(-6)}" alt="${it.name}" loading="lazy">` : html`<div class="thumb ph" role="img" aria-label="Photo coming soon">${String(it.name).charAt(0)}</div>`;
 
 async function home(ctx) {
   const { S } = ctx;
@@ -16,7 +21,8 @@ async function home(ctx) {
   <p class="gold-line small on-band">Handmade, one order at a time</p>
   <h1>Keepsakes made by hand, for the moments you want to keep.</h1>
   <p>Memorial blankets, framed photos and photo magnets, plus custom gifts for graduations, weddings and milestones. Tell us the date you need it, send your photos, and approve a proof before anything is made.</p>
-  <a class="btn" href="/shop">See what we make</a>
+  <a class="btn" href="/shop">See what we make</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a>
+  <p class="small on-band">${CUSTOM_INVITE}</p>
 </div></section>`;
   const body = html`
 <div class="grid two">
@@ -34,35 +40,58 @@ async function home(ctx) {
   return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, lead, body }));
 }
 
+export const SEASONS = { christmas: 'Christmas', valentines: 'Valentine\u2019s Day', 'mothers-day': 'Mother\u2019s Day', graduation: 'Graduation', memorial: 'Memorial', thanksgiving: 'Thanksgiving', football: 'Football season' };
 async function shop(ctx) {
   const { S, env } = ctx;
-  const { results } = await env.DB.prepare('SELECT * FROM items WHERE active=1 ORDER BY sort, id').all();
-  const groups = { memorial: 'Memorial keepsakes', gifts: 'Gifts and milestones', graduation: 'Graduation', custom: 'Custom' };
-  const sec = Object.entries(groups).map(([k, label]) => {
-    const rows = results.filter((i) => i.category === k);
+  const season = ctx.url.searchParams.get('season');
+  const { results: all } = await env.DB.prepare('SELECT * FROM items WHERE active=1 ORDER BY sort, id').all();
+  const { results: cats } = await env.DB.prepare('SELECT * FROM categories WHERE active=1 ORDER BY sort, id').all();
+  const results = season && SEASONS[season] ? all.filter((i) => i.seasons.split(',').includes(season)) : all;
+  const chips = html`<p class="chips" aria-label="Show by season"><a class="chip${season ? '' : ' on'}" href="/shop">Everything</a>${Object.entries(SEASONS).filter(([k]) => all.some((i) => i.seasons.split(',').includes(k))).map(([k, label]) => html`<a class="chip${season === k ? ' on' : ''}" href="/shop?season=${k}">${label}</a>`)}</p>`;
+  const sec = cats.map((c) => {
+    const rows = results.filter((i) => i.category === c.slug);
     if (!rows.length) return '';
-    return html`<h2 id="${k}">${label}</h2>${rows.map((i) => {
+    return html`<h2 id="${c.slug}">${c.name}</h2><div class="grid">${rows.map((i) => {
       const cfg = JSON.parse(i.config_json || '{}');
-      const right = i.kind === 'checkout' ? priceTag(S, firstPrice(cfg), { from: (cfg.lines || []).length > 1 }) : html`<span class="small">${i.kind === 'pickup_quote' ? 'Ask for a quote \u00b7 pickup only' : 'Ask for a quote'}</span>`;
-      return html`<a class="card" href="/shop/${i.slug}"><h3>${i.name}</h3><p>${i.blurb}</p><p>${right}</p></a>`;
-    })}`;
+      const right = i.kind === 'checkout' ? priceTag(S, firstPrice(cfg), { from: isFrom(cfg) }) : html`<span class="small">${i.kind === 'pickup_quote' ? 'Ask for a quote \u00b7 pickup only' : 'Ask for a quote'}</span>`;
+      return html`<a class="card product" href="/shop/${i.slug}">${thumb(i)}<h3>${i.name}</h3><p>${i.blurb}</p><p>${right}</p></a>`;
+    })}</div>`;
   });
-  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', body: html`<h1>What we make</h1><p>Every order starts with the date you need it by.</p>${sec}` }));
+  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
 }
 
+export { loadFiles };
+// Holiday order-by line for Christmas items (dates are settings). After the date it says so plainly and sends her to rush rules.
+export function christmasLine(S, item, today) {
+  const y = Number(today.slice(0, 4));
+  const key = item.heavy ? 'orderby_christmas_heavy' : 'orderby_christmas_ship';
+  const d = `${y}-${S[key] || '12-10'}`;
+  const pretty = new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+  return today <= d ? html`<p class="help">For Christmas, order by <b>${pretty}</b>${item.heavy ? '' : S.orderby_christmas_pickup ? ' to ship (pickup is open a few days longer)' : ''}.</p>` : html`<p class="help">The Christmas order-by date (${pretty}) has passed. Rush rules apply; ask us if it can still be made.</p>`;
+}
+export async function loadAddons(env) {
+  const { results } = await env.DB.prepare("SELECT * FROM items WHERE active=1 ORDER BY sort,id").all();
+  return results.map((r) => ({ ...r, config: JSON.parse(r.config_json || '{}') })).filter((r) => r.config.addon);
+}
 export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const { S } = ctx; const cfg = item.config;
   const isQuote = item.kind !== 'checkout';
   const rushLine = S.rush_open === '1'
-    ? html`Rush is <b>open</b>: orders needed in under ${item.lead_days} days can be made for an added ${money(Number(S.rush_fee_cents))}${S.prices_confirmed === '1' ? '' : html` <span class="sample">sample fee \u2014 Brittany confirms</span>`}.`
+    ? html`Rush is <b>open</b>: if you need it in fewer than ${item.lead_days} days, rush adds ${S.rush_pct}% (at least ${money(Number(S.rush_min_cents))}). A date that fits our normal ${item.lead_days} days costs nothing extra.${S.prices_confirmed === '1' ? '' : html` <span class="sample">sample rule \u2014 Brittany confirms</span>`}`
     : html`Rush is <b>closed</b> right now. Dates that are at least ${item.lead_days} days out are fine.`;
+  const shipHint = isQuote ? '' : item.ship_class === 'pickup' ? html`<p class="small">Pickup only (Memphis area).</p>` : item.ship_class === 'quote' ? html`<p class="small">Pickup is free. For shipping, ask us and we send a price.</p>` : html`<p class="small">Pickup is free. Shipping is a flat ${money(Number(S['ship_' + item.ship_class + '_cents']))}.</p>`;
+  const christmas = !isQuote && (item.seasons || '').split(',').includes('christmas') ? christmasLine(S, item, ctx.today) : '';
   const lines = (cfg.lines || []).map((l) => {
     const q = v['qty_' + l.key] ?? l.qty_default ?? 1;
+    if (l.tiers?.length) return html`<div class="field"><label for="qty_${l.key}">${l.label}: ${l.tier_noun || 'Amount'}</label>
+      <select id="qty_${l.key}" name="qty_${l.key}">${l.tiers.map((t) => html`<option value="${t.qty}"${String(q) === String(t.qty) ? raw(' selected') : ''}>${t.qty} for ${money(t.cents)}</option>`)}</select>
+      ${l.options?.length ? html`<label for="opt_${l.key}">${l.option_label || 'Option'}</label><select id="opt_${l.key}" name="opt_${l.key}">${l.options.map((o) => html`<option value="${o.id}"${v['opt_' + l.key] === o.id ? raw(' selected') : ''}>${o.label}</option>`)}</select>` : ''}</div>`;
     return html`<div class="field"><label for="qty_${l.key}">${l.label} <span class="small">${priceTag(S, l.unit_cents)} each</span></label>
       <input id="qty_${l.key}" name="qty_${l.key}" type="number" inputmode="numeric" min="${l.qty_min ?? 1}" max="${l.qty_max ?? 50}" value="${q}">
       ${l.options?.length ? html`<label for="opt_${l.key}">${l.option_label || 'Option'}</label><select id="opt_${l.key}" name="opt_${l.key}">${l.options.map((o) => html`<option value="${o.id}"${v['opt_' + l.key] === o.id ? raw(' selected') : ''}>${o.label}${o.delta_cents ? ` (+${money(o.delta_cents)})` : ''}</option>`)}</select>` : ''}</div>`;
   });
-  return html`<h1>${item.name}</h1><p>${item.blurb}</p>
+  const bnpl = !isQuote && firstPrice(cfg) >= toInt(S.bnpl_note_min_cents, 5000) ? html`<p class="small bnpl">Pay in 4 with Klarna, Afterpay or Affirm at checkout, where your bank or card offers it.</p>` : '';
+  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${bnpl}${shipHint}${item.customizable ? html`<div class="invite"><p>${CUSTOM_INVITE}</p><p><a class="btn ghost" href="/custom?item=${item.slug}">Customize this</a></p></div>` : ''}</div></div>
 ${error ? flash('error', error) : ''}
 <form method="post" action="/shop/${item.slug}" data-form novalidate>
   <input type="hidden" name="draft" value="${v.draft || ''}"><input type="hidden" name="token" value="${v.token || ''}">
@@ -71,7 +100,7 @@ ${error ? flash('error', error) : ''}
     <label for="need_by">${isQuote ? 'Date you would like it by (optional)' : 'The date you need it by'}</label>
     <input id="need_by" name="need_by" type="date" min="${ctx.today}" value="${v.need_by || ''}" data-needby data-item="${item.slug}" ${isQuote ? '' : raw('required')}>
     <p class="help" data-needby-msg></p>
-    ${isQuote ? '' : html`<p class="help">${rushLine}</p>`}
+    ${isQuote ? '' : html`<p class="help">${rushLine}</p>${christmas}`}
   </div>
   <div class="field" data-upload data-item="${item.slug}" data-kind="photo">
     <span class="label" id="ph-label">${cfg.photo_label || 'Your photos'}${cfg.photos_required ? '' : ' (optional)'}</span>
@@ -84,6 +113,7 @@ ${error ? flash('error', error) : ''}
     <textarea id="words" name="${isQuote ? 'notes' : 'words'}" maxlength="${isQuote ? 1500 : 800}">${(isQuote ? v.notes : v.words) || ''}</textarea>
     ${isQuote ? '' : html`<p class="help">We print what you type. Please check spelling and dates twice.</p>`}</div>
   ${isQuote ? '' : lines}
+  ${isQuote || !(ctx.addons || []).length ? '' : html`<fieldset class="addons"><legend>Add to this order (optional)</legend>${ctx.addons.map((a) => html`<div class="field"><label for="addon_${a.slug}">${a.name} <span class="small">${money(a.config.lines[0].unit_cents)} each</span></label><input id="addon_${a.slug}" name="addon_${a.slug}" type="number" inputmode="numeric" min="0" max="10" value="${v['addon_' + a.slug] || 0}"></div>`)}</fieldset>`}
   <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" value="${v.name || ''}" required></div>
   <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" value="${v.email || ''}" required><p class="help">Your proof and receipts go here.</p></div>
   <div class="field"><label for="phone">Phone or text number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" value="${v.phone || ''}"></div>
@@ -100,6 +130,8 @@ async function loadFiles(env, orderId, kind = 'photo') {
 async function itemGet(ctx, slug) {
   const item = await itemBySlug(ctx.env, slug);
   if (!item) return htmlResponse(page(ctx, { title: 'Not found', body: html`<h1>We couldn\u2019t find that item</h1><p><a href="/shop">Back to the shop</a></p>` }), 404);
+  if (item.config.addon) return htmlResponse(page(ctx, { title: item.name, current: 'shop', body: html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p><p>${priceTag(ctx.S, item.config.lines[0].unit_cents)} each</p><p>This one is an add-on. Choose it when you order something else, and we add it to the same order.</p><p><a class="btn" href="/shop">Back to the shop</a></p></div></div>` }));
+  ctx.addons = await loadAddons(ctx.env);
   const draft = ctx.url.searchParams.get('draft'), t = ctx.url.searchParams.get('t');
   let v = {}, files = [];
   const o = draft && t ? await draftAuth(ctx.env, draft, t) : null;
@@ -111,6 +143,8 @@ async function itemPost(ctx, slug) {
   const { env, S } = ctx;
   const item = await itemBySlug(env, slug);
   if (!item) return htmlResponse(page(ctx, { title: 'Not found', body: html`<h1>We couldn\u2019t find that item</h1>` }), 404);
+  if (item.config.addon) return redirect(`/shop/${slug}`);
+  ctx.addons = await loadAddons(env);
   const fd = await formData(ctx.request);
   const v = Object.fromEntries([...fd.entries()].filter(([, x]) => typeof x === 'string').map(([k, x]) => [k, clean(x, 1500)]));
   const fail = async (msg, order) => htmlResponse(page(ctx, { title: item.name, current: 'shop', scripts: ['/js/upload.js', '/js/needby.js'], body: itemForm(ctx, item, v, msg, order ? await loadFiles(env, order.id) : []) }), 400);
@@ -145,20 +179,25 @@ async function itemPost(ctx, slug) {
   if (item.config.photos_required && !files.length) return fail('Please add at least one photo so we can make your proof.', order);
   const words = clean(v.words, 800);
   if (item.config.words_required && words.length < 2) return fail('Please type the names and dates you want printed.', order);
-  const rushFee = chk.rush ? toInt(S.rush_fee_cents, 0) : 0;
-  const t = totals(pl.subtotal, rushFee);
+  const wanted = ctx.addons.map((a) => ({ item: a, qty: Number(v['addon_' + a.slug] || 0) })).filter((a) => v['addon_' + a.item.slug] !== undefined && v['addon_' + a.item.slug] !== '');
+  const al = addonLines(wanted);
+  if (!al.ok) return fail(al.error, order);
+  pl.lines.push(...al.lines); pl.subtotal += al.lines.reduce((n, l) => n + l.line_cents, 0);
+  const rushCents = chk.rush ? rushFee(S, pl.subtotal, v.need_by, ctx.today) : 0;
+  const t = totals(pl.subtotal, rushCents);
   await env.DB.prepare("UPDATE orders SET customer_name=?, email=?, phone=?, need_by=?, rush=?, rush_fee_cents=?, lines_json=?, words=?, subtotal_cents=?, total_cents=?, updated_at=? WHERE id=?")
-    .bind(name, email, phone, v.need_by, chk.rush ? 1 : 0, rushFee, JSON.stringify(pl.lines), words, pl.subtotal, t.total, now, order.id).run();
+    .bind(name, email, phone, v.need_by, chk.rush ? 1 : 0, rushCents, JSON.stringify(pl.lines), words, pl.subtotal, t.total, now, order.id).run();
   return redirect(`/checkout/${order.public_id}?t=${encodeURIComponent(v.token)}`);
 }
 
 async function apiDraft(ctx) {
   const body = await ctx.request.json().catch(() => ({}));
-  const item = await itemBySlug(ctx.env, String(body.item || ''));
-  if (!item) return json({ error: 'unknown item' }, 404);
+  const isCustom = body.item === 'custom';
+  const item = isCustom ? null : await itemBySlug(ctx.env, String(body.item || ''));
+  if (!item && !isCustom) return json({ error: 'unknown item' }, 404);
   const rl = await hit(ctx.env, 'draft:' + clientIp(ctx.request), 30, 3600);
   if (!rl.allowed) return json({ error: 'slow down' }, 429);
-  const d = await newDraft(ctx.env, { kind: item.kind === 'checkout' ? 'custom' : 'quote', itemId: item.id, itemName: item.name });
+  const d = await newDraft(ctx.env, { kind: !item || item.kind !== 'checkout' ? 'quote' : 'custom', itemId: item?.id ?? null, itemName: item?.name ?? null });
   return json({ draft: d.pub, token: d.token });
 }
 
@@ -175,11 +214,14 @@ async function apiUpload(ctx) {
     const c = await ctx.env.DB.prepare('SELECT id FROM cards WHERE id=? AND order_id=?').bind(cardId, order.id).first();
     if (!c) return json({ ok: false, error: 'Unknown card.' }, 403);
     minPx = 900;
+  } else if (!order.item_id) {
+    minPx = 800; // a /custom request has no item to read a minimum from
   } else if (order.item_id) {
     const it = await ctx.env.DB.prepare('SELECT config_json FROM items WHERE id=?').bind(order.item_id).first();
     minPx = JSON.parse(it?.config_json || '{}').min_px || 0;
   }
-  const res = await storeUpload(ctx.env, { orderId: order.id, cardId, kind, file: fd.get('file'), minPx });
+  const caps = !order.item_id && order.kind === 'quote' ? { ...UPLOAD, maxFilesPerOrder: 10 } : UPLOAD; // /custom takes 1 to 10 photos
+  const res = await storeUpload(ctx.env, { orderId: order.id, cardId, kind, file: fd.get('file'), minPx, caps });
   return json(res, res.ok ? 200 : 400);
 }
 
@@ -195,6 +237,14 @@ async function apiRemove(ctx) {
 }
 
 // A customer sees their own photo only with their order's token; anything else is a plain 404.
+// A product photo she uploaded in /admin/products. Public by design: it is the shop window.
+async function productImage(ctx, slug) {
+  const it = await ctx.env.DB.prepare('SELECT photo_key FROM items WHERE slug=? AND active=1 AND photo_key IS NOT NULL').bind(slug).first();
+  const obj = it ? await ctx.env.R2.get(it.photo_key) : null;
+  if (!obj) return new Response('Not found', { status: 404 });
+  return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType || 'image/jpeg', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' } });
+}
+
 async function apiPhoto(ctx, pub, fid) {
   const order = await draftAuth(ctx.env, pub, ctx.url.searchParams.get('t'));
   if (!order) return new Response('Not found', { status: 404 });
@@ -224,5 +274,6 @@ export const storeRoutes = [
   ['POST', /^\/api\/upload$/, apiUpload],
   ['POST', /^\/api\/upload\/remove$/, apiRemove],
   ['GET', /^\/api\/photo\/([A-Z0-9-]+)\/(\d+)$/, apiPhoto],
-  ['GET', /^\/api\/needby$/, apiNeedBy]
+  ['GET', /^\/api\/needby$/, apiNeedBy],
+  ['GET', /^\/img\/product\/([a-z0-9-]+)$/, productImage]
 ];

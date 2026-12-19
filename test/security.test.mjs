@@ -107,7 +107,7 @@ test('the server decides price and rush: forged totals, rush flag and stage in t
   assert.equal(ra.rush, 0); assert.equal(ra.rush_fee_cents, 0); assert.equal(ra.paid_at, null); assert.notEqual(ra.stage, 'approved');
   // a short lead time with rush OPEN costs the settings fee, whatever the form says
   const b = await buildOrder(env, { needInDays: 3, extra: forged }); assert.equal(b.res.status, 303);
-  const rb = await orderRow(env, b.pub); assert.equal(rb.rush, 1); assert.equal(rb.rush_fee_cents, 2500);
+  const rb = await orderRow(env, b.pub); assert.equal(rb.rush, 1); assert.equal(rb.rush_fee_cents, 2375);
   // rush CLOSED: the same short date is refused on the server
   await env.DB.prepare("INSERT INTO settings(key,value) VALUES('rush_open','0') ON CONFLICT(key) DO UPDATE SET value='0'").run();
   const c = await buildOrder(env, { needInDays: 3, extra: forged }); assert.equal(c.res.status, 400);

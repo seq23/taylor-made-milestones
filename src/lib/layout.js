@@ -3,23 +3,24 @@ import { bannerOccasion, pretty } from './dates.js';
 
 // Everything a page needs that comes from settings. The card line's name lives in settings only (card_line_*).
 export function names(S) {
-  return { cardName: S.card_line_name, cardShort: S.card_line_short, cardDomain: S.card_line_domain, biz: S.business_name };
+  return { cardName: S.card_line_name, cardShort: S.card_line_short, cardDomain: S.card_line_domain, biz: S.store_name };
 }
 
-const monogram = (S) => (S.business_name || 'T').trim().charAt(0).toUpperCase();
+const monogram = (S) => (S.store_name || 'T').trim().charAt(0).toUpperCase();
 
 export function page(ctx, { title, body, heaven = false, wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '' }) {
   const S = ctx.S;
   const nav = admin ? '' : html`<nav class="nav" aria-label="Main">
       <a href="/shop"${current === 'shop' ? raw(' aria-current="page"') : ''}>Shop</a>
       <a href="/cards"${current === 'cards' ? raw(' aria-current="page"') : ''}>${S.card_line_short}</a>
-      <a href="/contact"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a></nav>`;
+      <a href="/contact"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
+      <a class="btn nav-cta" href="/custom"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a></nav>`;
   const preview = ctx.preview
     ? html`<div class="preview-flag">Local preview. Prices are samples and every order here is a TEST: nothing is charged.</div>` : '';
   const out = html`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} · ${S.business_name}</title>
+<title>${title} · ${S.store_name}</title>
 ${desc ? html`<meta name="description" content="${desc}">` : ''}
 <meta name="color-scheme" content="light dark">
 ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''}
@@ -28,15 +29,15 @@ ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''
 <a class="skip" href="#main">Skip to the page</a>
 ${preview}
 <header class="top"><div class="top-in">
-  <a class="brand" href="${admin ? '/admin' : '/'}" aria-label="${S.business_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${monogram(S)}</span>
+  <a class="brand" href="${admin ? '/admin' : '/'}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${monogram(S)}</span>
   <span class="mark"><b>Taylor-Made</b><span>Milestones</span></span></a>${nav}
 </div></header>
 ${lead}
 <main id="main"${wide ? raw(' class="wide"') : ''}>${body}</main>
 <footer class="band"><div class="in">
-  <p><b>${S.business_name}</b>. ${S.business_tagline}</p>
+  <p><b>${S.store_name}</b>. ${S.business_tagline}</p>
   <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a></p>
-  <p class="small on-band">${S.card_line_name} is a line of cards by ${S.business_name}.</p>
+  <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
 </div></footer>
 ${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}
 </body></html>`;

@@ -4,6 +4,7 @@ import { prettyYear } from '../lib/dates.js';
 import { startCheckout, markPaid, verifyStripeSignature, handleStripeEvent, testCheckoutAllowed, linkTokenHash } from '../lib/payments.js';
 import { sendEmail } from '../lib/email.js';
 import { TERMS_VERSION } from '../lib/config.js';
+import { shipFee } from '../lib/pricing.js';
 import { draftAuth, notifyOwner, stageLabel, deliveryLabel } from './common.js';
 
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, body: html`<h1>We couldn\u2019t find that order</h1><p>Please use the link from your email.</p>` }), 404);
@@ -12,7 +13,7 @@ export async function afterPaid(env, S, order, kind, token = null) {
   const link = token ? `\n\nSee your order: /order/${order.public_id}?t=${token}` : '';
   const amt = order.total_cents;
   if (order.email) await sendEmail(env, { to: order.email, subject: `We received your payment (${order.public_id})`, kind: 'receipt', orderId: order.id,
-    body: `Thank you${order.customer_name ? ', ' + order.customer_name : ''}.\n\nWe received your payment of ${money(amt)} for order ${order.public_id}.${kind === 'card' ? '' : '\n\nNext we make your proof. Nothing is made until you approve it.'}${link}\n\n${S.business_name}` });
+    body: `Thank you${order.customer_name ? ', ' + order.customer_name : ''}.\n\nWe received your payment of ${money(amt)} for order ${order.public_id}.${kind === 'card' ? '' : '\n\nNext we make your proof. Nothing is made until you approve it.'}${link}\n\n${S.store_name}` });
   await notifyOwner(env, S, { subject: `Payment received: ${order.public_id}`, body: `${order.customer_name || 'A customer'} paid ${money(amt)} on ${order.item_name || 'a card order'}.\nNeed by: ${order.need_by || 'n/a'}\nOpen: /admin/orders/${order.id}`, kind: 'owner-alert', orderId: order.id });
 }
 
@@ -27,6 +28,9 @@ async function checkoutGet(ctx, pub, errMsg = null, values = {}) {
   const cfg = JSON.parse(item?.config_json || '{}');
   const lines = JSON.parse(o.lines_json || '[]');
   const v = { delivery: o.delivery || 'pickup', ...values };
+  const shipCents = shipFee(S, item?.ship_class);
+  const base = o.subtotal_cents + o.rush_fee_cents;
+  const shipLabel = item?.ship_class === 'pickup' ? 'Pickup only for this item' : shipCents === null ? 'Shipping is a quote for this item: ask us, then we send you a link to pay' : `Ship to me (adds ${money(shipCents)} flat)`;
   const body = html`<h1>Checkout</h1>
 ${errMsg ? flash('error', errMsg) : ''}
 <h2>Your order</h2>
@@ -34,15 +38,16 @@ ${errMsg ? flash('error', errMsg) : ''}
   <div class="row"><span>Needed by</span><b>${prettyYear(o.need_by)}${o.rush ? ' (rush)' : ''}</b></div>
   ${lines.map((l) => html`<div class="row"><span>${l.label}${l.option ? ' \u00b7 ' + l.option : ''} \u00d7 ${l.qty}</span><span>${money(l.line_cents)}</span></div>`)}
   ${o.rush ? html`<div class="row"><span>Rush fee</span><span>${money(o.rush_fee_cents)}</span></div>` : ''}
-  <div class="row total"><span>Total</span><span>${money(o.total_cents)}</span></div>
-  <div class="row"><span>You pay today</span><b>${money(o.total_cents)}</b></div>
+  <div class="row total"><span>${shipCents ? 'Total with pickup' : 'Total'}</span><span>${money(base)}</span></div>
+  ${shipCents ? html`<div class="row"><span>Total if shipped</span><span>${money(base + shipCents)}</span></div>` : ''}
+  <div class="row"><span>You pay today</span><b>${money(base)}${shipCents ? ' (pickup)' : ''}</b></div>
 </div>
 ${S.prices_confirmed === '1' ? '' : html`<p class="small">Prices on this preview are samples that Brittany confirms.</p>`}
 <form method="post" action="/checkout/${pub}">
   <input type="hidden" name="t" value="${t}">
   <fieldset><legend>How would you like to get it?</legend>
     <label class="check"><input type="radio" name="delivery" value="pickup" ${v.delivery === 'pickup' ? raw('checked') : ''}><span>Pickup. ${S.pickup_address}</span></label>
-    <label class="check"><input type="radio" name="delivery" value="ship" ${v.delivery === 'ship' ? raw('checked') : ''}><span>Ship to me</span></label>
+    <label class="check"><input type="radio" name="delivery" value="ship" ${v.delivery === 'ship' ? raw('checked') : ''}${shipCents === null ? raw(' disabled') : ''}><span>${shipLabel}</span></label>
     ${cfg.funeral ? html`<label class="check"><input type="radio" name="delivery" value="funeral_home" ${v.delivery === 'funeral_home' ? raw('checked') : ''}><span>Deliver to the funeral home</span></label>` : ''}
   </fieldset>
   <div class="field"><label for="funeral_home_name">Funeral home (only if it is going there)</label><input id="funeral_home_name" name="funeral_home_name" type="text" value="${v.funeral_home_name || ''}">
@@ -53,7 +58,7 @@ ${S.prices_confirmed === '1' ? '' : html`<p class="small">Prices on this preview
     <label class="check"><input type="checkbox" name="refund" value="1" required><span>I have read the <a href="/refunds" target="_blank">refund policy</a>. I understand this is a made-to-order item and my payment starts production.</span></label>
     <label class="check"><input type="checkbox" name="photos" value="1" required><span>I took these photos or have permission to use them.</span></label>
   </fieldset>
-  <div class="actions"><button class="btn" type="submit">Pay ${money(o.total_cents)}</button>
+  <div class="actions"><button class="btn" type="submit">Continue to pay</button>
   <p class="small">Pay in full now. Nothing is made until you approve your proof, and you can still change the words after the proof.</p></div>
 </form>`;
   return htmlResponse(page(ctx, { title: 'Checkout', noindex: true, body }));
@@ -74,11 +79,16 @@ async function checkoutPost(ctx, pub) {
   if (!['pickup', 'ship', 'funeral_home'].includes(values.delivery)) return again('Please choose how you would like to get it.');
   if (values.delivery === 'funeral_home' && !cfg.funeral) return again('That item can\u2019t go to a funeral home.');
   if (values.delivery === 'funeral_home' && values.funeral_home_name.length < 2) return again('Please tell us the funeral home\u2019s name.');
+  const shipCents = values.delivery === 'ship' ? shipFee(S, item?.ship_class) : 0;
+  if (values.delivery === 'ship' && shipCents === null) return again('This item can\u2019t be shipped at checkout. Pick pickup, or ask us for a shipping price.');
   if (values.delivery === 'ship' && values.ship_to.length < 10) return again('Please enter the address to ship to.');
   if (fd.get('terms') !== '1' || fd.get('refund') !== '1' || fd.get('photos') !== '1') return again('Please tick all three boxes so we know you have read them.');
   const now = nowIso();
-  await env.DB.prepare("UPDATE orders SET delivery=?, funeral_home_name=?, funeral_home_email=?, ship_json=?, stage='awaiting_payment', terms_accepted_at=?, terms_version=?, photo_warrant_at=?, updated_at=? WHERE id=?")
-    .bind(values.delivery, values.delivery === 'funeral_home' ? values.funeral_home_name : null, values.delivery === 'funeral_home' ? values.funeral_home_email : null, values.delivery === 'ship' ? JSON.stringify({ address: values.ship_to }) : null, now, TERMS_VERSION, now, now, o.id).run();
+  // The total is rebuilt on the server from the saved subtotal, rush and the item's own ship class; nothing here comes from the browser.
+  const total = o.subtotal_cents + o.rush_fee_cents + shipCents;
+  o.total_cents = total;
+  await env.DB.prepare("UPDATE orders SET ship_cents=?, total_cents=?, delivery=?, funeral_home_name=?, funeral_home_email=?, ship_json=?, stage='awaiting_payment', terms_accepted_at=?, terms_version=?, photo_warrant_at=?, updated_at=? WHERE id=?")
+    .bind(shipCents, total, values.delivery, values.delivery === 'funeral_home' ? values.funeral_home_name : null, values.delivery === 'funeral_home' ? values.funeral_home_email : null, values.delivery === 'ship' ? JSON.stringify({ address: values.ship_to }) : null, now, TERMS_VERSION, now, now, o.id).run();
   const r = await startCheckout(env, ctx.url, { order: o, kind: 'order', amountCents: o.total_cents, label: `${o.item_name} (${o.public_id})`, successPath: `/order/${pub}?t=${encodeURIComponent(t)}`, cancelPath: `/checkout/${pub}?t=${encodeURIComponent(t)}` });
   if (r.error) return again(r.error);
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${encodeURIComponent(t)}` : r.redirectUrl);

@@ -1,17 +1,34 @@
 -- Additive only. Money is integer cents. Times are ISO-8601 UTC strings.
 CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- every change Brittany makes in Settings, dated (never holds a password or secret)
+CREATE TABLE settings_log (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, old_value TEXT, new_value TEXT, changed_at TEXT NOT NULL);
+
+-- Categories are rows she can add, rename, hide and reorder in /admin/products (never a fixed list in code).
+CREATE TABLE categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 100,
+  active INTEGER NOT NULL DEFAULT 1,
+  market_high_cents INTEGER                 -- typical top local price for this kind of item; the quote helper warns above it (null = no check)
+);
 
 CREATE TABLE items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
-  category TEXT NOT NULL,            -- memorial | gifts | graduation | custom
+  category TEXT NOT NULL,            -- a categories.slug
   kind TEXT NOT NULL,                -- checkout | quote | pickup_quote
   blurb TEXT NOT NULL DEFAULT '',
-  config_json TEXT NOT NULL DEFAULT '{}', -- {lines:[{key,label,unit_cents,qty_default,qty_min,qty_max,options:[{id,label,delta_cents}]}], min_px, text_label}
+  config_json TEXT NOT NULL DEFAULT '{}', -- {lines:[{key,label,unit_cents,qty_default,qty_min,qty_max,options:[{id,label,delta_cents}],tiers:[{qty,cents}]}], min_px, text_label}
   lead_days INTEGER NOT NULL DEFAULT 5,
   active INTEGER NOT NULL DEFAULT 1,
-  sort INTEGER NOT NULL DEFAULT 100
+  sort INTEGER NOT NULL DEFAULT 100,
+  customizable INTEGER NOT NULL DEFAULT 1,   -- shows "Customize this" on the product page
+  seasons TEXT NOT NULL DEFAULT '',          -- comma list: christmas,valentines,mothers-day,graduation,memorial,football,thanksgiving
+  ship_class TEXT NOT NULL DEFAULT 'small',  -- small | medium | large (flat shipping) | quote (tables and trays: shipping by quote)
+  heavy INTEGER NOT NULL DEFAULT 0,          -- tables, trays, blankets, bundles: earlier holiday order-by date
+  photo_key TEXT                             -- R2 key of the product photo she uploaded (null = placeholder)
 );
 
 CREATE TABLE occasions (
@@ -41,10 +58,12 @@ CREATE TABLE orders (
   need_by TEXT,                      -- YYYY-MM-DD
   rush INTEGER NOT NULL DEFAULT 0,
   rush_fee_cents INTEGER NOT NULL DEFAULT 0,
+  ship_cents INTEGER NOT NULL DEFAULT 0,       -- flat shipping, set at checkout from the item's size class (0 for pickup)
   delivery TEXT,                     -- pickup | ship | funeral_home
   funeral_home_name TEXT, funeral_home_email TEXT,
   ship_json TEXT,
   words TEXT, notes TEXT,
+  custom_json TEXT,                  -- /custom request: what the item is, who supplies it, colors, quantity, occasion, budget
   subtotal_cents INTEGER NOT NULL DEFAULT 0,
   total_cents INTEGER NOT NULL DEFAULT 0,
   paid_at TEXT,                      -- full payment received (always the whole total)

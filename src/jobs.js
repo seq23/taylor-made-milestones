@@ -89,7 +89,7 @@ export async function dailyBrief(env, S, now = new Date(), { force = false } = {
     return `- ${when}: ${o.public_id} ${o.item_name || ''}${o.customer_name ? ' for ' + o.customer_name : ''}, ${stageLabel[o.stage] || o.stage}${o.rush ? ', RUSH' : ''}`;
   });
   const body = `Good morning. Here is ${pretty(today)}.\n\nPayments received in the last day: ${newPaid[0].n}\nCards waiting to print or mail: ${toMail[0].n}\n${waiting.length ? `Proofs waiting on a customer for 2+ days: ${waiting.map((w) => w.public_id).join(', ')}\n` : ''}\nOpen orders, soonest need-by first:\n${lines.join('\n') || '(none)'}\n\nOpen the shop: /admin`;
-  await notifyOwner(env, S, { subject: `${S.business_name}: ${open.length} open order${open.length === 1 ? '' : 's'}, ${pretty(today)}`, body, kind: 'brief', orderId: null });
+  await notifyOwner(env, S, { subject: `${S.store_name}: ${open.length} open order${open.length === 1 ? '' : 's'}, ${pretty(today)}`, body, kind: 'brief', orderId: null });
   await setSetting(env, 'last_brief_date', today);
   await env.DB.prepare('INSERT INTO job_runs(job,ran_at,summary) VALUES(?,?,?)').bind('brief', nowIso(), `sent: ${open.length} open`).run();
   return { sent: true, open: open.length };

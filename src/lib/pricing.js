@@ -23,6 +23,16 @@ export function priceLines(config, chosen) {
     const c = chosen?.[def.key] || {};
     let qty = parseInt(c.qty, 10);
     if (!Number.isFinite(qty)) qty = def.qty_default ?? 0;
+    if (def.tiers?.length) {
+      // Posted tiers ("1 for $65, 2 for $120"): the amount must be one of the tiers saved on the item. The price is the tier's, never the browser's.
+      const tier = def.tiers.find((t) => t.qty === qty);
+      if (!tier) return { ok: false, error: `${def.label}: please choose one of the amounts listed.` };
+      // An option (a size) adds its extra per piece on top of the posted tier price.
+      const opt = def.options?.length ? (def.options.find((o) => o.id === c.option) || def.options[0]) : null;
+      const line = tier.cents + (opt?.delta_cents || 0) * qty;
+      lines.push({ key: def.key, label: def.label, option: opt?.label || null, qty, unit_cents: Math.round(line / qty), line_cents: line, tier: true });
+      continue;
+    }
     if (qty === 0 && (def.qty_min ?? 1) === 0) continue;
     const min = def.qty_min ?? 1, max = def.qty_max ?? 500;
     if (qty < min || qty > max) return { ok: false, error: `${def.label}: please choose between ${min} and ${max}.` };
@@ -37,8 +47,37 @@ export function priceLines(config, chosen) {
   return { ok: true, lines, subtotal: lines.reduce((s, l) => s + l.line_cents, 0) };
 }
 
-export function totals(subtotal, rushFee = 0) {
-  const total = subtotal + rushFee;
+// Rush fee: a percent of the subtotal, with a floor. Charged only when the need-by date is faster than the item's own standard turnaround
+// (needByCheck says so); a date that fits the normal turnaround never pays it. Under rush_hot_days from today the higher tier applies.
+export function rushFee(S, subtotal, needBy, today) {
+  const n = (k, d) => { const v = Number(S[k]); return Number.isFinite(v) && v >= 0 ? v : d; };
+  const hot = diffDays(needBy, today) < n('rush_hot_days', 2);
+  const pct = hot ? n('rush_hot_pct', 50) : n('rush_pct', 25);
+  const floor = hot ? n('rush_hot_min_cents', 2500) : n('rush_min_cents', 1000);
+  return Math.max(Math.round(subtotal * pct / 100), Math.round(floor));
+}
+// Flat shipping by the item's size class. null = quote only (tables and trays): shipping is not offered at checkout.
+export function shipFee(S, shipClass) {
+  const k = { small: 'ship_small_cents', medium: 'ship_medium_cents', large: 'ship_large_cents' }[shipClass];
+  if (!k) return null;
+  const v = Number(S[k]);
+  return Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
+}
+// Add-ons ("a single button, $5 each, with any order"): priced from the add-on items saved in the shop, never from the browser.
+// addons = [{ item, qty }]. A qty outside 0..10 is refused. Returns lines to append to the order's lines.
+export function addonLines(addons) {
+  const lines = [];
+  for (const { item, qty } of addons) {
+    if (!Number.isInteger(qty) || qty < 0 || qty > 10) return { ok: false, error: `${item.name}: please choose 0 to 10.` };
+    if (qty === 0) continue;
+    const def = (item.config?.lines || [])[0];
+    if (!item.config?.addon || !item.active || !def?.unit_cents) return { ok: false, error: `${item.name} is not available as an add-on.` };
+    lines.push({ key: 'addon:' + item.slug, label: item.name + ' (add-on)', option: null, qty, unit_cents: def.unit_cents, line_cents: def.unit_cents * qty });
+  }
+  return { ok: true, lines };
+}
+export function totals(subtotal, rushFee = 0, shipping = 0) {
+  const total = subtotal + rushFee + shipping;
   return { total }; // full payment at checkout; there is no deposit or balance
 }
 export function cardPrice(n, s) {
