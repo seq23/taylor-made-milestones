@@ -115,7 +115,9 @@ test('a forged pending row is re-checked on Apply: a bad HH line, an unknown lin
   const b = await ins('text', 'settings_admin', 'value', '', 'x');
   const item = await env.DB.prepare("SELECT id, photo_key FROM items WHERE slug='senior-banner'").first();
   const c = await ins('photo', String(item.id), 'photo', JSON.stringify({ photo_key: null, real_photo_key: null }), JSON.stringify({ photo_key: '../secret/key', real_photo_key: '../secret/key' }));
-  for (const id of [a, b, c]) { const t = await text(await act(env, cookie, id, 'apply')); assert.match(t, /Not allowed|can.t be changed|damaged/i, 'forged ' + id); }
+  await env.R2.put('product/seed-hand-made.png', png());
+  const d = await ins('photo', String(item.id), 'photo', JSON.stringify({ photo_key: item.photo_key, real_photo_key: null }), JSON.stringify({ photo_key: 'product/seed-hand-made.png', real_photo_key: 'product/seed-hand-made.png' }));
+  for (const id of [a, b, c, d]) { const t = await text(await act(env, cookie, id, 'apply')); assert.match(t, /Not allowed|can.t be changed|damaged|not a photo this site stored/i, 'forged ' + id); }
   assert.equal(await rowOf(env, 'hh_lede'), null);
   assert.equal((await env.DB.prepare("SELECT photo_key FROM items WHERE id=?").bind(item.id).first()).photo_key, item.photo_key);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM ask_changes WHERE status='applied'").first()).n, 0);
