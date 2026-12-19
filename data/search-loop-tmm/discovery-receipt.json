@@ -1,0 +1,83 @@
+{
+  "schema": "search-loop-discovery-v1",
+  "site": "taylormademilestones.com",
+  "week": "2026-W51",
+  "generated_at": "2026-12-19T07:06:58.803Z",
+  "paid_calls": 0,
+  "cost_usd": 0,
+  "hosts": {
+    "searchconsole.googleapis.com": {
+      "calls": 1,
+      "ok": 0,
+      "failed": 1,
+      "cost_usd": 0
+    },
+    "suggestqueries.google.com": {
+      "calls": 77,
+      "ok": 77,
+      "failed": 0,
+      "cost_usd": 0
+    },
+    "api.bing.com": {
+      "calls": 3,
+      "ok": 0,
+      "failed": 3,
+      "cost_usd": 0
+    },
+    "api.search.brave.com": {
+      "calls": 15,
+      "ok": 15,
+      "failed": 0,
+      "cost_usd": 0
+    }
+  },
+  "sources": {
+    "search_console": "not read: no Search Console property configured (gsc.site_url / its env var)",
+    "comparison_pull": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
+    "easy_wins": "not read: no Search Console property configured (gsc.site_url / its env var)",
+    "suggestqueries.google.com": "ok",
+    "api.bing.com": "not read: unavailable after 3 failures (last http 204)",
+    "relevance_screen": "not read: every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried (lexical floor only)",
+    "top10": "ok: 15 top-10 read(s) via brave"
+  },
+  "seeds": {
+    "planned": 744,
+    "asked": 77,
+    "topics": 15,
+    "topics_asked": 15,
+    "priority_topics": 4,
+    "priority_targets": 0
+  },
+  "notes": [
+    "autocomplete stopped at its budget of 80 calls (77 of 744 planned questions asked)",
+    "NAMED NOTE [FIND_PRIORITY_EMPTY] the site's 4 priority topic(s) produced no new search this week (0 candidate(s) before the site-coverage check and the relevance screen); the other topics still build"
+  ],
+  "competition": "ok: 15 top-10 read(s) via brave",
+  "comparison": {
+    "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "candidates": 0,
+    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
+    "queued": []
+  },
+  "lanes": {
+    "ratio": {
+      "can_be_one": 2,
+      "striking": 1
+    },
+    "can_be_one": 2,
+    "striking": 50,
+    "weights": {
+      "neighbour": 35,
+      "unanswered": 30,
+      "weak_top10": 40,
+      "demand": 10
+    }
+  },
+  "counts": {
+    "candidates": 52,
+    "targets": 52,
+    "strengthen_candidates": 0,
+    "dropped_shared_audience": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "search-loop-pages-v1",
+  "pages": [],
+  "dropped": [
+    {
+      "query": "how to make a funeral program in google docs",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "the answer was not the JSON object asked for, with every key filled"
+      ]
+    }
+  ],
+  "redirected": []
+}
