@@ -16,11 +16,12 @@ export const POLICY_PAGES = [
   { slug: 'photo-rights', path: '/photo-rights', label: 'Photo and Content Rights' },
   { slug: 'ai', path: '/ai', label: 'AI Disclosure' }
 ];
-export const POLICY_SLUGS = [...POLICY_PAGES.map((p) => p.slug), 'checkout'];
+export const POLICY_SLUGS = [...POLICY_PAGES.map((p) => p.slug), 'checkout', 'checkout-cards'];
 
 const D = (cents) => '$' + (Number(cents) / 100).toFixed(Number(cents) % 100 ? 2 : 0);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const mmdd = (v) => { const m = /^(\d{2})-(\d{2})$/.exec(String(v || '')); return m ? `${MONTHS[Number(m[1]) - 1]} ${Number(m[2])}` : String(v || ''); };
+export const publicEmail = (S) => S.contact_email || S.owner_email || '';
 const pct = (v) => `${Number(v)}%`;
 
 // Each token is either DERIVED from a store setting that is edited elsewhere in Settings (one source of truth),
@@ -28,7 +29,12 @@ const pct = (v) => `${Number(v)}%`;
 export const TOKENS = [
   { key: 'business_name', from: (S) => S.store_name },
   { key: 'card_line_name', from: (S) => S.card_line_name },
-  { key: 'owner_email', from: (S) => S.owner_email },
+  { key: 'owner_email', from: (S) => publicEmail(S) },
+  // Sentences built in code so a fact she has not entered yet leaves a clean sentence, never a blank or "(to be added)".
+  { key: 'operator_line', from: (S) => (S.tok_owner_legal_name ? `run by ${S.tok_owner_legal_name} in ${S.pickup_city || 'Tennessee'}` : `based in ${S.pickup_city || 'Tennessee'}`) },
+  { key: 'contact_how', from: (S) => (publicEmail(S) ? `at ${publicEmail(S)}` : 'through our [Contact page](/contact)') },
+  { key: 'contact_block', from: (S) => [S.store_name, S.tok_mailing_address, publicEmail(S), S.contact_phone].filter(Boolean).join(', ') },
+  { key: 'tax_percent', from: (S) => `${Number(S.tn_tax_pct)}%` },
   { key: 'pickup_city', label: 'Pickup area', setting: 'pickup_city', default: 'Memphis, Tennessee' },
   { key: 'rush_percent', from: (S) => pct(S.rush_pct) },
   { key: 'rush_minimum', from: (S) => D(S.rush_min_cents) },
@@ -50,9 +56,9 @@ export const TOKENS = [
   { key: 'retention_memorial_days', from: (S) => String(S.keep_memorial_days) },
   { key: 'retention_approval_years', from: (S) => String(S.keep_approval_years) },
   // Wording only (no pricing rule behind them). Edited in Settings > Policy wording.
-  { key: 'owner_legal_name', label: 'Seller legal name (your name, or the LLC once formed)', default: '(owner name to be added)' },
+  { key: 'owner_legal_name', label: 'Seller legal name (your name, or the LLC once formed)', default: '' },
   { key: 'site_url', label: 'Website address', default: 'https://taylormademilestones.com' },
-  { key: 'mailing_address', label: 'Mailing address (a PO box or mailbox, never your home)', default: '(mailing address to be added)' },
+  { key: 'mailing_address', label: 'Mailing address (a PO box or mailbox, never your home)', default: '' },
   { key: 'reply_hours', label: 'Hours to answer a message', default: '24' },
   { key: 'turnaround_large', label: 'Turnaround, tables, trays, blankets and bundles', default: '7-10 business days' },
   { key: 'turnaround_small', label: 'Turnaround, buttons, shirts, flags and small items', default: '3-5 business days' },
@@ -63,12 +69,12 @@ export const TOKENS = [
   { key: 'report_days', label: 'Days after delivery or pickup to report a problem', default: '7' },
   { key: 'refund_business_days', label: 'Business days to send a refund', default: '7' },
   { key: 'pickup_hold_days', label: 'Days a finished order is held for pickup', default: '30' },
-  { key: 'local_delivery_fee', label: 'Local delivery fee', default: '$15' },
+  { key: 'local_delivery_fee', from: (S) => D(S.local_delivery_cents) },
   { key: 'local_delivery_area', label: 'Local delivery area', default: 'inside I-240' },
   { key: 'ship_countries', label: 'Where you ship', default: 'the United States' },
   { key: 'card_cancel_minutes', label: 'Minutes a card can still be cancelled after approval', default: '60' },
-  { key: 'card_post_days', label: 'Time for the printer to mail a card', default: '1 business day' },
-  { key: 'card_mail_days', label: 'Mail time for a card', default: '2-4 business days' },
+  { key: 'card_mail_days', from: (S) => String(S.card_mail_days) },
+  { key: 'photo_delete_days', label: 'Days to delete photos when asked', default: '7' },
   { key: 'card_orderby_business_days', label: 'Order a card this many business days before the date', default: '6' },
   { key: 'card_lost_report_days', label: 'Days to report a card that never arrived', default: '21' },
   { key: 'retention_order_years', label: 'Years order and payment records are kept (ask your accountant)', default: '7' },
@@ -110,7 +116,7 @@ export async function ensurePolicies(env) {
   for (const slug of POLICY_SLUGS) {
     if (have.has(slug)) continue;
     const seed = POLICY_SEED[slug]; if (!seed) continue;
-    const day = nowIso().slice(0, 10);
+    const day = todayIn(); // store time (America/Chicago), not UTC: an evening seed would otherwise carry tomorrow's date
     await env.DB.batch([
       env.DB.prepare('INSERT OR IGNORE INTO policies(slug,title,body_md,version,updated_at,effective_date) VALUES(?,?,?,1,?,?)').bind(slug, seed.title, seed.body, nowIso(), day),
       env.DB.prepare('INSERT OR IGNORE INTO policy_versions(slug,version,title,body_md,saved_at,effective_date,note) VALUES(?,1,?,?,?,?,?)').bind(slug, seed.title, seed.body, nowIso(), day, 'Starting text')
@@ -153,12 +159,12 @@ const prettyDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `
 // "terms:3,privacy:2,..." logged on an order at checkout so we can show which wording the customer agreed to.
 export async function policyVersionString(env) {
   const rows = await listPolicies(env);
-  return POLICY_SLUGS.filter((s) => s !== 'checkout').map((s) => `${s}:${rows.find((r) => r.slug === s)?.version ?? 0}`).join(',');
+  return POLICY_SLUGS.filter((s) => !s.startsWith('checkout')).map((s) => `${s}:${rows.find((r) => r.slug === s)?.version ?? 0}`).join(',');
 }
 
 // The box shown above the single "I agree" checkbox at checkout: the short summary plus a link to each page.
-export async function checkoutBox(env, S) {
-  const row = await getPolicy(env, 'checkout');
+export async function checkoutBox(env, S, slug = 'checkout') {
+  const row = await getPolicy(env, slug === 'checkout-cards' ? 'checkout-cards' : 'checkout');
   const { htmlText } = row ? renderPolicy(S, row) : { htmlText: '' };
   const links = POLICY_PAGES.map((p) => `<a href="${p.path}" target="_blank">${esc(p.label)}</a>`).join(', ');
   return raw(`<div class="policybox"><div class="prose">${htmlText}</div><p class="small">Read the full pages: ${links}.</p></div>

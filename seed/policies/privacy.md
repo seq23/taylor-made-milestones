@@ -26,12 +26,12 @@ We do not sell your information or share it for advertising. We may share it if 
 
 ### How long we keep it
 - Card photos and memories: deleted {{retention_card_days}} days after the card is mailed.
-- Memorial and gift photos and print files: kept {{retention_memorial_days}} days after your order is done, so we can reprint for anniversaries. Your delivery email has a "delete my photos now" link.
+- Memorial and gift photos and print files: kept {{retention_memorial_days}} days after your order is done, so we can reprint for anniversaries. Email us and we delete your photos within {{photo_delete_days}} days.
 - Proof approvals and checkout records: {{retention_approval_years}} years.
 - Order and payment records: {{retention_order_years}} years, for taxes.
 
 ### Your choices
-- Email {{owner_email}} to see, correct or delete your information. We finish within {{deletion_response_days}} days. We may keep what the law requires (like tax records).
+- Contact us {{contact_how}} to see, correct or delete your information. We finish within {{deletion_response_days}} days. We may keep what the law requires (like tax records).
 - Unsubscribe from marketing emails with the link in any of them. We stop within {{optout_business_days}} business days. Order emails (proofs, receipts, shipping) still come while you have an order.
 
 ### Cookies
@@ -47,4 +47,4 @@ Your files are kept in private storage and opened only through short-lived links
 The Tennessee Information Protection Act covers businesses with more than $25 million in yearly revenue. We are a small shop and well under that, but we give every customer the choices above anyway.
 
 ### Contact
-{{business_name}}, {{mailing_address}}, {{owner_email}}.
+{{contact_block}}.

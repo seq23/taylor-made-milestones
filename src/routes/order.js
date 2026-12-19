@@ -42,7 +42,6 @@ ${errMsg ? flash('error', errMsg) : ''}
   ${shipCents ? html`<div class="row"><span>Total if shipped</span><span>${money(base + shipCents)}</span></div>` : ''}
   <div class="row"><span>You pay today</span><b>${money(base)}${shipCents ? ' (pickup)' : ''}</b></div>
 </div>
-${S.prices_confirmed === '1' ? '' : html`<p class="small">Prices on this preview are samples that Brittany confirms.</p>`}
 <form method="post" action="/checkout/${pub}">
   <input type="hidden" name="t" value="${t}">
   <fieldset><legend>How would you like to get it?</legend>

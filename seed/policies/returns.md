@@ -17,7 +17,7 @@ We know many of you order in a hard week. Here is the short version, then the de
 - **After you approve the proof:** production has started, so the order can't be cancelled for a refund.
 
 ### Our mistakes and defects
-If the item doesn't match the proof you approved, arrives damaged, or has a defect in how it was made, email {{owner_email}} within {{report_days}} days of delivery or pickup. Include your order number and a photo. We will remake it free (rushed if needed) or refund you, your choice. You don't need to send back a custom item unless we ask.
+If the item doesn't match the proof you approved, arrives damaged, or has a defect in how it was made, contact us {{contact_how}} within {{report_days}} days of delivery or pickup. Include your order number and a photo. We will remake it free (rushed if needed) or refund you, your choice. You don't need to send back a custom item unless we ask.
 
 ### Errors on an approved proof
 If a name, date or spelling was wrong on the proof you approved, we can remake it at our cost for materials, with no labor or design charge.
@@ -26,12 +26,12 @@ If a name, date or spelling was wrong on the proof you approved, we can remake i
 Small color differences from your screen, a soft print from a low-resolution photo you chose to use after our warning, or handmade variation (see Terms, section 5).
 
 ### If we are late
-- If we can't ship or have your order ready by the date we confirmed, we will tell you as soon as we know, with a new date. You can then cancel for a full refund, or keep the order.
-- If we miss the confirmed date and don't warn you, you choose: a full refund, or keep the item and get the rush fee and shipping back.
+- The date at checkout is our commitment. If we can't make it, we tell you within one business day and refund you in full. If you would rather keep the order with a new date we offer, that is your choice.
+- If we miss the confirmed date and did not tell you first, you choose: a full refund, or keep the item and get the rush fee and shipping back.
 - Delays caused by the mail carrier after we ship on time are covered in the Shipping and Pickup policy.
 
 ### Cards ({{card_line_name}})
-- You can cancel a card for a full refund within {{card_cancel_minutes}} minutes of approving it, before it goes to our printer.
+- You can cancel a card for a full refund within {{card_cancel_minutes}} minutes of paying, before it is printed. Contact us {{contact_how}} and say which card.
 - After it is printed: if there is a printing error or a mistake on our side, we reprint and mail it again free.
 - If a card never arrives, tell us within {{card_lost_report_days}} days of mailing and we will send it again free, once.
 

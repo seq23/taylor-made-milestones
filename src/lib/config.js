@@ -15,8 +15,8 @@ export const CARD_LINE_PLACEHOLDER = 'Heaven Cards'; // the guard value: the lau
 export const DEFAULT_SETTINGS = {
   store_name: 'Taylor-Made Milestones',
   business_tagline: 'Made by hand for the moments you\u2019ll keep.',
-  business_state: 'Tennessee (sample; Brittany confirms)',
-  pickup_address: 'Pickup address shown here once Brittany adds it in Settings.',
+  business_state: 'Tennessee',
+  pickup_address: '',              // she adds it in Settings; pages say "we send the pickup spot when your order is ready" until then
   contact_phone: '',               // her text number; never in the repo
   contact_email: '',
   owner_email: '',                 // where order alerts and the 7 AM summary go
@@ -27,13 +27,15 @@ export const DEFAULT_SETTINGS = {
   card_line_domain: 'heavenlyhello.co',
   bnpl_note_min_cents: '5000',     // pay-later is shown only on orders of $50 or more (Stripe applies each method's own limits)
   timezone: 'America/Chicago',
-  prices_confirmed: '1',           // prices are final (Sequoia 18 Dec 2026: "dont mark prices sample make them real"); 0 brings back the sample label
   rush_open: '1',
   rush_pct: '25',                  // rush = this % of the subtotal when the need-by date is faster than the item's standard turnaround
   rush_min_cents: '1000',          // ...but never less than this
   rush_hot_pct: '50',              // when the date is within rush_hot_days of today (only reachable if rush_min_days is lowered to 1 or 0)
   rush_hot_min_cents: '2500',
   rush_hot_days: '2',
+  local_delivery_cents: '1500',    // local delivery inside I-240, including to a funeral home
+  tn_tax_pct: '9.75',              // Tennessee sales tax (Memphis/Shelby County combined rate), added to pickup, local delivery and Tennessee addresses
+  card_mail_days: '3',             // cards are mailed within this many business days of payment
   ship_small_cents: '1000', ship_medium_cents: '1500', ship_large_cents: '2000',   // flat shipping by size class; pickup is free; tables and trays are quote-only
   labor_rate_cents: '2000', margin_single_pct: '50', margin_bulk_pct: '40', fee_pct: '2.9', fee_fixed_cents: '30', bulk_min_qty: '10',   // quote helper
   design_fee_custom_cents: '3500', design_fee_program_cents: '7500',
@@ -64,7 +66,10 @@ export function launchProblems(S) {
   if (!S.card_line_name || S.card_line_name === CARD_LINE_PLACEHOLDER) p.push('The card line still has the placeholder name. Set its real name in Settings.');
   if (!S.card_line_short || S.card_line_short === CARD_LINE_PLACEHOLDER) p.push('The card line short name is still the placeholder.');
   if (!S.owner_email) p.push('Your email for order alerts is not set.');
-  if (S.prices_confirmed !== '1') p.push('Prices are not confirmed yet.');
+  if (!S.contact_email) p.push('The public contact email is not set (Settings). Policy pages fall back to the Contact page until it is.');
+  if (!S.tok_owner_legal_name) p.push('The seller legal name is not set (Settings, Policy wording).');
+  if (!S.tok_mailing_address) p.push('The mailing address is not set (Settings, Policy wording).');
+  if (!S.pickup_address) p.push('The pickup address is not set (Settings).');
   return p;
 }
 
@@ -78,6 +83,9 @@ export const NUM_SETTINGS = [
   { group: 'Shipping', key: 'ship_small_cents', label: 'Shipping, small items (dollars)', kind: 'dollars', min: 0, max: 200 },
   { group: 'Shipping', key: 'ship_medium_cents', label: 'Shipping, medium items (dollars)', kind: 'dollars', min: 0, max: 200 },
   { group: 'Shipping', key: 'ship_large_cents', label: 'Shipping, large items (dollars)', kind: 'dollars', min: 0, max: 200 },
+  { group: 'Shipping', key: 'local_delivery_cents', label: 'Local delivery inside I-240 (dollars)', kind: 'dollars', min: 0, max: 200 },
+  { group: 'Shipping', key: 'card_mail_days', label: 'Cards are mailed within this many business days', kind: 'int', min: 1, max: 14 },
+  { group: 'Shipping', key: 'tn_tax_pct', label: 'Tennessee sales tax (percent)', kind: 'pct', min: 0, max: 15 },
   { group: 'Shipping', key: 'bnpl_note_min_cents', label: 'Show pay-later on orders of at least (dollars)', kind: 'dollars', min: 0, max: 5000 },
   { group: 'Holiday order-by (Christmas)', key: 'orderby_christmas_heavy', label: 'Tables, trays, blankets, bundles: order by (month-day, like 12-01)', kind: 'mmdd' },
   { group: 'Holiday order-by (Christmas)', key: 'orderby_christmas_ship', label: 'Everything else, to ship: order by', kind: 'mmdd' },

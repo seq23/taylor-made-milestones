@@ -310,7 +310,7 @@ ${st.holiday ? html`<div class="field"><label for="occ_${o.id}_cut">Order-by cut
 <form method="post" action="/admin/settings">
 <section class="panel"><h2>Your shop</h2>${t('store_name', 'Shop name')}${t('business_tagline', 'Tagline')}${t('business_state', 'State shown in the footer')}${t('pickup_address', 'Pickup address')}${t('contact_email', 'Public contact email', '', 'email')}${t('contact_phone', 'Public text or phone number', '', 'tel')}${t('owner_email', 'Your email for order alerts and the 7 AM summary', 'Not shown to customers.', 'email')}</section>
 <section class="panel"><h2>Card line name</h2>${t('card_line_name', 'Name', 'Shown on every card page, email, the card back and in Terms.')}${t('card_line_short', 'Short name')}${t('card_line_domain', 'Web address printed on the card back')}</section>
-<section class="panel"><h2>Prices and rush</h2>${chk('prices_confirmed', 'My prices are final (removes \u201csample price\u201d labels)')}${chk('rush_open', 'Rush is open')}
+<section class="panel"><h2>Prices and rush</h2>${chk('rush_open', 'Rush is open')}
 ${t('rush_note', 'Note shown beside rush')}
 <div class="field"><label for="cp1">Card price, 1 card (dollars)</label><input id="cp1" name="cp1" inputmode="decimal" value="${money2(S.card_price_1)}"></div>
 <div class="field"><label for="cp2">2 cards</label><input id="cp2" name="cp2" inputmode="decimal" value="${money2(S.card_price_2)}"></div>
@@ -335,7 +335,7 @@ async function settingsPost(ctx) {
   for (const k of TEXT_KEYS) set.push([k, field(fd, k, 300)]);
   for (const k of ['contact_email', 'owner_email']) { const v = field(fd, k, 200); if (v && !isEmail(v)) return settingsGet(ctx, 'That email address does not look right.', 'err'); set.push([k, v]); }
   if (!set.find(([k]) => k === 'store_name')[1] || !field(fd, 'card_line_name', 100)) return settingsGet(ctx, 'The shop name and card line name can\u2019t be empty.', 'err');
-  for (const k of ['prices_confirmed', 'rush_open', 'banner_enabled']) set.push([k, fd.get(k) === '1' ? '1' : '0']);
+  for (const k of ['rush_open', 'banner_enabled']) set.push([k, fd.get(k) === '1' ? '1' : '0']);
   for (const spec of NUM_SETTINGS) { const r = parseNumSetting(spec, fd.get('n_' + spec.key)); if (r.error) return settingsGet(ctx, r.error, 'err'); set.push([spec.key, r.value]); }
   for (const [f, k] of [['cp1', 'card_price_1'], ['cp2', 'card_price_2'], ['cp3', 'card_price_3']]) { const c = dollarsToCents(fd.get(f)); if (c === null || c < 100) return settingsGet(ctx, 'Card prices must be dollar amounts of at least $1.', 'err'); set.push([k, c]); }
   const stmts = [];

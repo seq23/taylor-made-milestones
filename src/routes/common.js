@@ -3,8 +3,8 @@ import { sendEmail } from '../lib/email.js';
 
 export const tokenHash = (t) => sha256Hex('draft:' + String(t || ''));
 
-// "$85" plus the sample tag until Brittany confirms her prices in Settings.
-export const priceTag = (S, cents, { from = false } = {}) => html`<span class="price">${from ? 'from ' : ''}${money(cents)}</span>${S.prices_confirmed === '1' ? '' : html` <span class="sample">sample price \u2014 Brittany confirms</span>`}`;
+// "$85", or "from $85". Prices are real: there is no sample label.
+export const priceTag = (S, cents, { from = false } = {}) => html`<span class="price">${from ? 'from ' : ''}${money(cents)}</span>`;
 
 export async function itemBySlug(env, slug) {
   const it = await env.DB.prepare('SELECT * FROM items WHERE slug=? AND active=1').bind(slug).first();

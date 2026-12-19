@@ -33,7 +33,7 @@ async function home(ctx) {
 </div></section>`;
   const body = html`
 ${picks.length ? html`<h2 class="home-h">Popular right now</h2><div class="catalog">${picks.map((i) => tile(S, i))}</div><p class="see-all"><a class="btn ghost" href="/shop">See everything we make</a></p>` : ''}
-<section class="service-band"><h2>Planning a service?</h2><p>We can deliver to the funeral home: memorial blankets, tables, buttons, ribbons and programs, made from the photos your family chooses.</p><a class="btn" href="/shop?season=memorial">See memorial keepsakes</a></section>
+<section class="service-band"><h2>Planning a service?</h2><p>We can deliver locally inside I-240, including to a funeral home, for ${money(Number(S.local_delivery_cents))}: memorial blankets, tables, buttons, ribbons and programs, made from the photos your family chooses.</p><a class="btn" href="/shop?season=memorial">See memorial keepsakes</a></section>
 <div class="grid two">
   <a class="card" href="/shop?season=graduation"><h3>Graduation</h3><p>Senior banners, posters, outfits and party decor in your school colors.</p></a>
   <a class="card" href="/custom"><h3>Something else in mind?</h3><p>Weddings, birthdays, team colors, church events. Tell us what you are picturing and we will design it.</p></a>
@@ -89,9 +89,9 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const { S } = ctx; const cfg = item.config;
   const isQuote = item.kind !== 'checkout';
   const rushLine = S.rush_open === '1'
-    ? html`Rush is <b>open</b>: if you need it in fewer than ${item.lead_days} days, rush adds ${S.rush_pct}% (at least ${money(Number(S.rush_min_cents))}). A date that fits our normal ${item.lead_days} days costs nothing extra.${S.prices_confirmed === '1' ? '' : html` <span class="sample">sample rule \u2014 Brittany confirms</span>`}`
+    ? html`Rush is <b>open</b>: if you need it in fewer than ${item.lead_days} days, rush adds ${S.rush_pct}% (at least ${money(Number(S.rush_min_cents))}). A date that fits our normal ${item.lead_days} days costs nothing extra.`
     : html`Rush is <b>closed</b> right now. Dates that are at least ${item.lead_days} days out are fine.`;
-  const shipHint = isQuote ? '' : item.ship_class === 'pickup' ? html`<p class="small">Pickup only (Memphis area).</p>` : item.ship_class === 'quote' ? html`<p class="small">Pickup is free. For shipping, ask us and we send a price.</p>` : html`<p class="small">Pickup is free. Shipping is a flat ${money(Number(S['ship_' + item.ship_class + '_cents']))}.</p>`;
+  const shipHint = isQuote ? '' : item.ship_class === 'pickup' ? html`<p class="small">Pickup in Memphis, or local delivery inside I-240 for ${money(Number(S.local_delivery_cents))}. We don\u2019t ship this item.</p>` : item.ship_class === 'quote' ? html`<p class="small">Pickup is free, and local delivery inside I-240 is ${money(Number(S.local_delivery_cents))}. For shipping, ask us and we send a price.</p>` : html`<p class="small">Pickup is free. Local delivery inside I-240 is ${money(Number(S.local_delivery_cents))}. Shipping is a flat ${money(Number(S['ship_' + item.ship_class + '_cents']))}. Tennessee sales tax is added where it applies.</p>`;
   const christmas = !isQuote && (item.seasons || '').split(',').includes('christmas') ? christmasLine(S, item, ctx.today) : '';
   const lines = (cfg.lines || []).map((l) => {
     const q = v['qty_' + l.key] ?? l.qty_default ?? 1;

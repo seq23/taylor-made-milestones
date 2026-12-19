@@ -4,7 +4,7 @@ import { flash } from '../lib/layout.js';
 import { view, guard } from './admin.js';
 import { POLICY_PAGES, POLICY_SLUGS, TOKENS, listPolicies, getPolicy, policyVersions, savePolicy, restorePolicy, renderPolicy, tokenValues, unknownTokens } from '../lib/policies.js';
 
-const labelOf = (slug) => POLICY_PAGES.find((p) => p.slug === slug)?.label || 'Checkout summary (the box above the I agree tick)';
+const labelOf = (slug) => POLICY_PAGES.find((p) => p.slug === slug)?.label || (slug === 'checkout-cards' ? 'Checkout summary for cards (the box above the I agree tick)' : 'Checkout summary (the box above the I agree tick)');
 const known = (slug) => POLICY_SLUGS.includes(slug);
 
 async function list(ctx, msg = null) {

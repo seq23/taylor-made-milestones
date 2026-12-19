@@ -291,7 +291,6 @@ async function checkoutGet(ctx, pub, msg = null) {
   const body = html`${steps(4)}<p class="stepname">Step 4 of 4</p><h1>Checkout</h1>${msg ? flash('error', msg) : ''}
 <div class="totalbox">${cards.map((c) => html`<div class="row"><span>Card ${c.position}: ${c.occasion_name} for ${c.recipient}</span>${cardReady(c) ? html`<span class="chip ok">Ready</span>` : html`<a href="/cards/${pub}/${c.id}/${c.turns_json ? 'finish' : 'draft'}?t=${q(t)}">Finish this card</a>`}</div>`)}
   <div class="row total"><span>${cards.length} card${cards.length > 1 ? 's' : ''}</span><span>${money(price)}</span></div></div>
-${ctx.S.prices_confirmed === '1' ? '' : html`<p class="small">Sample price \u2014 Brittany confirms.</p>`}
 ${cards.length < MAX_CARDS_PER_ORDER ? html`<p><a href="/cards/${pub}/add?t=${q(t)}">Add another card</a> (up to ${MAX_CARDS_PER_ORDER} in one order)</p>` : ''}
 <form method="post" action="/cards/${pub}/checkout">
   <input type="hidden" name="t" value="${t}">
