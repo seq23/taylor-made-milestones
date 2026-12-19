@@ -4,10 +4,12 @@ import { prettyYear } from '../lib/dates.js';
 import { startCheckout, markPaid, verifyStripeSignature, handleStripeEvent, testCheckoutAllowed, linkTokenHash } from '../lib/payments.js';
 import { sendEmail } from '../lib/email.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
-import { shipFee } from '../lib/pricing.js';
+import { shipFee, shipMayBeLate } from '../lib/pricing.js';
 import { invoiceView, invoiceText } from '../lib/invoice.js';
 import { pickupLine, taxPct, taxFor, isTnAddress, normState, normZip } from '../lib/delivery.js';
-import { draftAuth, notifyOwner, stageLabel, deliveryLabel } from './common.js';
+import { draftAuth, notifyOwner, stageLabel, deliveryLabel, tokenHash } from './common.js';
+import { hit } from '../lib/db.js';
+import { clientIp, isEmail } from '../lib/util.js';
 
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, body: html`<h1>We couldn\u2019t find that order</h1><p>Please use the link from your email.</p>` }), 404);
 
@@ -33,6 +35,7 @@ async function checkoutGet(ctx, pub, errMsg = null, values = {}) {
   const lines = JSON.parse(o.lines_json || '[]');
   const v = { delivery: o.delivery || 'pickup', addr_state: 'TN', ...values };
   const shipCents = shipFee(S, item?.ship_class);
+  const risk = shipLateRisk(ctx, o, item);
   const base = o.subtotal_cents + o.rush_fee_cents;
   const pickup = totalWithTax(S, base, true);
   const pct = `${taxPct(S)}%`;
@@ -55,6 +58,8 @@ ${errMsg ? flash('error', errMsg) : ''}
   <fieldset><legend>How would you like to get it?</legend>
     <label class="check"><input type="radio" name="delivery" value="pickup" ${v.delivery === 'pickup' ? raw('checked') : ''}><span>${pickupLine(S)} ${money(pickup.total)} with tax</span></label>
     <label class="check"><input type="radio" name="delivery" value="ship" ${v.delivery === 'ship' ? raw('checked') : ''}${shipCents === null ? raw(' disabled') : ''}><span>${shipLabel}</span></label>
+    ${risk.late && shipCents !== null && item?.ship_class !== 'pickup' ? html`<p class="notice" role="note">Mail can take up to ${risk.transitDays} days after we finish, so a shipped order may arrive after ${prettyYear(o.need_by)}. If the date can\u2019t move, choose pickup.</p>
+    <label class="check"><input type="checkbox" name="late_ok" value="1"${v.late_ok === '1' ? raw(' checked') : ''}><span>Ship it anyway: I understand it may arrive after ${prettyYear(o.need_by)}.</span></label>` : ''}
   </fieldset>
   <fieldset><legend>Shipping address (only if you choose shipping)</legend>
     <div class="field"><label for="addr_line1">Street address</label><input id="addr_line1" name="addr_line1" type="text" maxlength="120" autocomplete="address-line1" value="${v.addr_line1 || ''}"></div>
@@ -71,13 +76,20 @@ ${errMsg ? flash('error', errMsg) : ''}
   return htmlResponse(page(ctx, { title: 'Checkout', noindex: true, body }));
 }
 
+// Making time (rush or standard) plus the mail, from her Settings: may a shipped order arrive after the need-by date?
+function shipLateRisk(ctx, o, item) {
+  const S = ctx.S;
+  const transitDays = toInt(S.ship_transit_days, 5);
+  const makeDays = o.rush ? toInt(S.rush_min_days, 2) : toInt(item?.lead_days, 5);
+  return { late: shipMayBeLate({ needBy: o.need_by, today: ctx.today, makeDays, transitDays }), transitDays };
+}
 async function checkoutPost(ctx, pub) {
   const { env, S } = ctx;
   const fd = await formData(ctx.request);
   const t = field(fd, 't', 80);
   const o = await draftAuth(env, pub, t);
   if (!o || o.kind !== 'custom') return notFound(ctx);
-  const values = { t, delivery: field(fd, 'delivery', 20), addr_line1: field(fd, 'addr_line1', 120), addr_city: field(fd, 'addr_city', 80), addr_state: field(fd, 'addr_state', 20), addr_zip: field(fd, 'addr_zip', 10) };
+  const values = { t, delivery: field(fd, 'delivery', 20), addr_line1: field(fd, 'addr_line1', 120), addr_city: field(fd, 'addr_city', 80), addr_state: field(fd, 'addr_state', 20), addr_zip: field(fd, 'addr_zip', 10), late_ok: fd.get('late_ok') === '1' ? '1' : '' };
   const again = (m) => checkoutGet({ ...ctx, url: new URL(`${ctx.url.origin}/checkout/${pub}?t=${encodeURIComponent(t)}`) }, pub, m, values).then((r) => new Response(r.body, { status: 400, headers: r.headers }));
   if (o.paid_at) return redirect(`/order/${pub}?t=${encodeURIComponent(t)}`);
   if (!o.total_cents || !o.need_by) return redirect('/shop');
@@ -90,6 +102,8 @@ async function checkoutPost(ctx, pub) {
     if (shipCents === null) return again('This item can\u2019t be shipped at checkout. Pick pickup, or ask us for a shipping price.');
     if (addr.line1.length < 4 || addr.city.length < 2 || addr.state.length < 2 || !addr.zip) return again('Please enter the full address to ship to: street, city, state and a 5-digit ZIP.');
     taxable = isTnAddress(addr);
+    const risk = shipLateRisk(ctx, o, item);
+    if (risk.late && values.late_ok !== '1') return again(`Mail can take up to ${risk.transitDays} days after we finish, so a shipped order may arrive after ${prettyYear(o.need_by)}. Choose pickup, or tick \u201cShip it anyway\u201d.`);
   }
   if (fd.get('agree') !== '1') return again('Please tick the box to say you have read and agree to the terms and policies.');
   const termsVersion = await policyVersionString(env);
@@ -107,6 +121,38 @@ async function checkoutPost(ctx, pub) {
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${encodeURIComponent(t)}` : r.redirectUrl);
 }
 
+// ---- Find my order: order number + email. The answer is the same whether or not they match, so nobody can test
+// which orders or emails exist; on a match the link goes only to the email saved on the order. 5 tries an hour per IP.
+const FIND_SAID = 'If that order number and email match an order, we just emailed you a link to it. Check your inbox (and spam) in a minute.';
+function findPage(ctx, { msg = null, kind = 'ok', v = {} } = {}, status = 200) {
+  const body = html`<h1>Find my order</h1>
+${msg ? flash(kind, msg) : ''}
+<p>Lost the email with your order link? Type your order number (it starts with the letters on your receipt, like TMM-) and the email you ordered with. We email you a fresh link.</p>
+<form method="post" action="/order/find" novalidate>
+<div class="field"><label for="f_pub">Order number</label><input id="f_pub" name="pub" maxlength="20" autocomplete="off" autocapitalize="characters" value="${v.pub || ''}" required></div>
+<div class="field"><label for="f_email">Email you ordered with</label><input id="f_email" name="email" type="email" maxlength="200" autocomplete="email" value="${v.email || ''}" required></div>
+<div class="actions"><button class="btn" type="submit">Email me my order link</button></div></form>
+<p class="small">Still stuck? <a href="/contact">Contact us</a> and we will find it for you.</p>`;
+  return htmlResponse(page(ctx, { title: 'Find my order', noindex: true, body }), status);
+}
+async function findGet(ctx) { return findPage(ctx); }
+async function findPost(ctx) {
+  const { env, S } = ctx;
+  const fd = await formData(ctx.request);
+  const v = { pub: field(fd, 'pub', 20).toUpperCase().replace(/\s+/g, ''), email: field(fd, 'email', 200).toLowerCase() };
+  if (!v.pub || !isEmail(v.email)) return findPage(ctx, { msg: 'Please type your order number and a full email address.', kind: 'error', v }, 400);
+  const rl = await hit(env, 'find:' + (await clientIp(ctx.request)), 5, 3600);
+  if (!rl.allowed) return findPage(ctx, { msg: 'Too many tries. Please wait an hour, or contact us and we will find it for you.', kind: 'error', v }, 429);
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE public_id=? AND lower(email)=? AND stage<>'draft'").bind(v.pub, v.email).first();
+  if (o) {
+    const token = randomToken(18);
+    await env.DB.prepare('UPDATE orders SET lookup_token_hash=?, updated_at=? WHERE id=?').bind(await tokenHash(token), nowIso(), o.id).run();
+    const link = `${ctx.url.origin}${o.kind === 'card' ? `/cards/${o.public_id}/done` : `/order/${o.public_id}`}?t=${encodeURIComponent(token)}`;
+    await sendEmail(env, { to: o.email, kind: 'order-link', orderId: o.id, subject: `Your order link (${o.public_id})`,
+      body: `Hi${o.customer_name ? ' ' + o.customer_name : ''},\n\nHere is the link to your order ${o.public_id}:\n${link}\n\nThe link from your first email still works too. If you did not ask for this, you can ignore it; nobody else can see your order.\n\n${S.store_name}` }).catch(() => {});
+  }
+  return findPage(ctx, { msg: FIND_SAID });
+}
 async function statusGet(ctx, pub) {
   const { env, S } = ctx;
   const t = ctx.url.searchParams.get('t');
@@ -214,6 +260,8 @@ async function linkPost(ctx, token) {
 export const orderRoutes = [
   ['GET', /^\/checkout\/([A-Z0-9-]+)$/, (ctx, pub) => checkoutGet(ctx, pub)],
   ['POST', /^\/checkout\/([A-Z0-9-]+)$/, checkoutPost],
+  ['GET', /^\/order\/find$/, findGet],
+  ['POST', /^\/order\/find$/, findPost],
   ['GET', /^\/order\/([A-Z0-9-]+)$/, statusGet],
   ['GET', /^\/test-checkout\/([\w-]+)$/, testGet],
   ['POST', /^\/test-checkout\/([\w-]+)$/, testPost],

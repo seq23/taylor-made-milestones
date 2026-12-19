@@ -323,3 +323,24 @@ test('product page picture is sized by the stylesheet, so a big real photo canno
   assert.match(css, /\.productHead\s*\.thumb\{[^}]*max-width:100%/);
   assert.match(css, /\.productHead\{display:grid[^}]*minmax\(0,1fr\)/);
 });
+
+// Hostile review 19 Dec 2026: health said ok while never touching Stripe, and left out the card line.
+test('checkout-health opens a real Stripe checkout and expires it; Stripe down or a priceless card line is not ok; probe is cached', async () => {
+  const env = await makeEnv({ STRIPE_SECRET_KEY: 'sk_test_x' });
+  const real = globalThis.fetch; const calls = [];
+  try {
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: 'Invalid API Key' } }), { status: 401 });
+    let j = JSON.parse(await text(await req(env, 'GET', '/checkout-health')));
+    assert.equal(j.ok, false); assert.equal(j.stripe.ok, false); assert.match(j.stripe.detail, /Invalid API Key/);
+    await env.DB.prepare("DELETE FROM settings WHERE key='health_stripe'").run();
+    globalThis.fetch = async (url) => { calls.push(String(url)); return String(url).endsWith('/expire') ? new Response('{}', { status: 200 }) : new Response(JSON.stringify({ id: 'cs_h1', url: 'https://checkout.stripe.com/c/cs_h1', livemode: false }), { status: 200 }); };
+    j = JSON.parse(await text(await req(env, 'GET', '/checkout-health')));
+    assert.equal(j.ok, true); assert.equal(j.cards.ok, true);
+    assert.deepEqual(calls, ['https://api.stripe.com/v1/checkout/sessions', 'https://api.stripe.com/v1/checkout/sessions/cs_h1/expire']);
+    await req(env, 'GET', '/checkout-health');
+    assert.equal(calls.length, 2, 'second read within 10 minutes uses the saved result');
+    await env.DB.prepare("INSERT INTO settings(key,value) VALUES('card_price_2','0') ON CONFLICT(key) DO UPDATE SET value='0'").run();
+    j = JSON.parse(await text(await req(env, 'GET', '/checkout-health')));
+    assert.equal(j.cards.ok, false); assert.equal(j.ok, false);
+  } finally { globalThis.fetch = real; }
+});

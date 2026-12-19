@@ -71,7 +71,7 @@ ${lead}
 <main id="main"${wide ? raw(' class="wide"') : ''}${!admin && clarityMaskPath(ctx.url?.pathname) ? raw(' data-clarity-mask="true"') : ''}>${body}</main>
 ${heavenly ? heavenFooter(S, L) : html`<footer class="band"><div class="in">
   <p><b>${S.store_name}</b>. ${S.business_tagline}</p>
-  <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/contact')}">Contact</a></p>
+  <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/contact')}">Contact</a> · <a href="/order/find">Find my order</a></p>
   <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
 </div></footer>`}
 ${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}${!admin && clarityId ? raw(`<script src="/js/clarity.js" data-clarity-id="${esc(clarityId)}" defer></script>`) : ''}
@@ -100,7 +100,7 @@ function heavenHeader(S, L) {
 function heavenFooter(S, L) {
   return html`<footer class="hh-foot"><div class="in">
   <p class="hh-foot-word">${S.card_line_name}</p>
-  <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/shop')}">Shop</a> · <a href="${L.shop('/contact')}">Contact</a></p>
+  <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/shop')}">Shop</a> · <a href="${L.shop('/contact')}">Contact</a> · <a href="/order/find">Find my order</a></p>
   <p class="small">${S.card_line_name} is a line of cards by <a href="${L.shop('/')}">${S.store_name}</a>.</p>
 </div></footer>`;
 }
