@@ -4,12 +4,12 @@
    --pink* here means SKY BLUE (the accent), --band means a pale sky wash. No black, no hot pink on these pages. */
 :root{
   color-scheme:light;
-  --ground:#fcfbf7; --surface:#fdf5f8; --ink:#1f2a44; --ink-soft:#4a5670; --rule:#f1dde5;
-  --band:#fdeaf1; --on-band:#1f2a44;
-  --pink:#f8c8d8; --on-pink:#1f2a44; --pink-ink:#b04a72; --pink-tint:#fdeaf1;
+  --ground:#ffffff; --surface:#fdf5f8; --ink:#5c2a40; --ink-soft:#8a4a66; --rule:#f1dde5;
+  --band:#fdeaf1; --on-band:#5c2a40;
+  --pink:#f8c8d8; --on-pink:#5c2a40; --pink-ink:#b04a72; --pink-tint:#fdeaf1;
   --ok:#2e7650; --alert:#b4283c;
-  --btn-bg:#f8c8d8; --btn-fg:#1f2a44;
-  --lav:#ece8f6; --gold:#c9a24b; --gold-ink:#7a5a10; --sky-soft:#f5c6d6;
+  --btn-bg:#f8c8d8; --btn-fg:#5c2a40;
+  --lav:#fdf0f5; --gold:#c9a24b; --gold-ink:#7a5a10; --sky-soft:#f5c6d6;
   --font-display:"Heavenly Serif",Georgia,"Times New Roman",serif;
   --radius-sm:10px; --radius-md:14px;
 }
@@ -19,7 +19,7 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 .heavenly main{max-width:760px;padding-top:var(--space-4);padding-bottom:var(--space-12)}
 .heavenly main section:first-child h2{margin-top:var(--space-6)}
 .heavenly a{text-decoration-thickness:1px}
-.heavenly .btn,.heavenly button.btn{border-radius:var(--radius-pill);font-weight:600;letter-spacing:.01em;box-shadow:0 1px 0 rgba(31,42,68,.08)}
+.heavenly .btn,.heavenly button.btn{border-radius:var(--radius-pill);font-weight:600;letter-spacing:.01em;box-shadow:0 1px 0 rgba(92,42,64,.08)}
 .heavenly .btn:hover{background:#f3b3c8}
 .heavenly .btn:focus-visible,.heavenly a:focus-visible,.heavenly input:focus-visible,.heavenly select:focus-visible,.heavenly textarea:focus-visible,.heavenly summary:focus-visible{outline:3px solid #b04a72;outline-offset:3px}
 .heavenly input[type=text],.heavenly input[type=email],.heavenly input[type=tel],.heavenly input[type=date],.heavenly input[type=number],.heavenly select,.heavenly textarea{border-radius:var(--radius-sm);border-color:#b49aa6;background:#fff}
@@ -44,7 +44,7 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 @media (max-width:560px){.hh-top-in{padding-bottom:6px}.hh-nav{width:100%;justify-content:space-between;margin:0 -4px}.hh-nav a{padding:0 8px;font-size:15px}.hh-nav a.hh-start{margin-left:0}}
 
 /* landing hero */
-.hh-hero{background:linear-gradient(180deg,#fde4ee 0%,#eeeaf7 55%,var(--ground) 100%);padding:56px var(--space-4) 40px;text-align:center}
+.hh-hero{background:linear-gradient(180deg,#fde4ee 0%,#fff7fa 55%,var(--ground) 100%);padding:56px var(--space-4) 40px;text-align:center}
 .hh-hero-in{max-width:620px;margin:0 auto}
 .hh-kicker{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink)}
 .hh-hero h1{font-size:60px;line-height:1;margin-bottom:16px}
@@ -61,7 +61,7 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 
 /* occasion tiles */
 .heavenly .tiles{gap:12px}
-.heavenly .tile{background:#fff;border:1.5px solid var(--rule);border-radius:var(--radius-md);box-shadow:0 1px 2px rgba(52,86,143,.06);font-weight:600;transition:border-color .15s,background .15s}
+.heavenly .tile{background:#fff;border:1.5px solid var(--rule);border-radius:var(--radius-md);box-shadow:0 1px 2px rgba(176,74,114,.06);font-weight:600;transition:border-color .15s,background .15s}
 .heavenly .tile:hover,.heavenly .tile:focus-visible{border-color:var(--pink);background:#fff7fa}
 @media (min-width:640px){.heavenly .tiles{grid-template-columns:repeat(3,1fr)}}
 
