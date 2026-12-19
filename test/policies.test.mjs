@@ -108,7 +108,7 @@ test('checkout shows the summary and ONE agree box; the policy versions are logg
 test('lighters are pickup-only: shipping is refused at checkout, even with a forged delivery', async () => {
   const env = await makeEnv();
   const o = await buildOrder(env, { slug: 'photo-lighters' });
-  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'ship', ship_to: '1 Sample Street, Memphis TN 38103', agree: '1' } });
+  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'ship', addr_line1: '1 Example Street', addr_city: 'Memphis', addr_state: 'TN', addr_zip: '38103', agree: '1' } });
   assert.equal(r.status, 400);
   assert.equal((await orderRow(env, o.pub)).ship_cents ?? 0, 0);
   assert.ok((await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`))).includes('Pickup only'));

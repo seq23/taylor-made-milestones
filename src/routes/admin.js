@@ -10,7 +10,7 @@ import { attemptLogin, clearCookie, isAuthed, issueCookie, hasPassword, setupPas
 import { storeUpload } from '../lib/uploads.js';
 import { sendEmail, trySend } from '../lib/email.js';
 import { linkTokenHash, isLocalHost } from '../lib/payments.js';
-import { stageLabel, deliveryLabel, notifyOwner } from './common.js';
+import { stageLabel, deliveryLabel, notifyOwner, backSignoff } from './common.js';
 import { createProof } from './proof.js';
 import { EDITABLE_TOKENS, tokenSettingKey } from '../lib/policies.js';
 
@@ -102,7 +102,7 @@ async function queue(ctx) {
     const left = o.need_by ? diffDays(o.need_by, today) : null;
     const cls = left === null ? '' : left < 0 ? 'late' : left <= 3 ? 'soon' : '';
     return html`<a class="qrow ${cls}" href="/admin/orders/${o.id}"><span class="when">${o.need_by ? html`<b>${pretty(o.need_by)}</b><small>${left < 0 ? 'past' : left === 0 ? 'today' : left + ' day' + (left === 1 ? '' : 's')}</small>` : html`<b>No date</b>`}</span>
-<span class="what"><b>${o.item_name || 'Order'}</b> <small>${o.public_id}${o.customer_name ? ' \u00b7 ' + o.customer_name : ''}${o.rush ? ' \u00b7 RUSH' : ''}${o.delivery === 'funeral_home' ? ' \u00b7 funeral home' : ''}</small></span>
+<span class="what"><b>${o.item_name || 'Order'}</b> <small>${o.public_id}${o.customer_name ? ' \u00b7 ' + o.customer_name : ''}${o.rush ? ' \u00b7 RUSH' : ''}${o.delivery === 'funeral_home' || o.delivery === 'local' ? ' \u00b7 local delivery' : ''}</small></span>
 <span class="chip">${stageLabel[o.stage] || o.stage}</span></a>`;
   };
   const todo = launchProblems(ctx.S);
@@ -143,6 +143,7 @@ async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const photos = files.filter((f) => f.kind === 'photo'), proofFiles = files.filter((f) => f.kind === 'proof');
   const left = o.need_by ? diffDays(o.need_by, today) : null;
   const ship = o.ship_json ? JSON.parse(o.ship_json) : null;
+  const local = o.local_json ? JSON.parse(o.local_json) : null;
   const canProof = Boolean(o.paid_at) && o.stage !== 'cancelled';
   const body = html`<p><a href="/admin">\u2190 Queue</a></p><h1>${o.item_name || 'Order'} <small>${o.public_id}</small></h1>
 ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
@@ -153,9 +154,11 @@ ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <p><b>Customer</b> ${o.customer_name || ''} \u00b7 <a href="mailto:${o.email}">${o.email}</a>${o.phone ? ' \u00b7 ' + o.phone : ''}</p>
 <p><b>Getting it</b> ${deliveryLabel[o.delivery] || 'Not chosen yet'}</p>
 ${o.funeral_home_name ? html`<p><b>Funeral home</b> ${o.funeral_home_name}${o.funeral_home_email ? ' \u00b7 ' + o.funeral_home_email : ''}</p>` : ''}
-${ship ? html`<p><b>Ship to</b> ${Object.values(ship).filter(Boolean).join(', ')}</p>` : ''}
+${ship ? html`<p><b>Ship to</b> ${ship.address || Object.values(ship).filter(Boolean).join(', ')}</p>` : ''}
+${local ? html`<p><b>Deliver to</b> ${local.line1}, ${local.city}, ${local.state} ${local.zip}<br><b>By</b> ${local.service_time} on ${prettyYear(local.service_date)}</p>` : ''}
 ${o.words ? html`<p><b>Words, exactly as typed</b></p><pre class="words">${o.words}</pre>` : ''}${o.notes ? html`<p><b>Request</b></p><pre class="words">${o.notes}</pre>` : ''}
 ${lines.map((l) => html`<p>${l.label}${l.option ? ' (' + l.option + ')' : ''} \u00d7 ${l.qty} \u00b7 ${money(l.line_cents)}</p>`)}
+${o.tax_cents ? html`<p><b>Tennessee sales tax</b> ${money(o.tax_cents)} (included in the total)</p>` : ''}
 ${o.total_cents ? html`<p><b>Total</b> ${money(o.total_cents)} \u00b7 ${o.paid_at ? 'paid in full' : 'not paid yet'}</p>` : ''}
 </div></section>
 <section class="panel"><h2>Photos (${photos.length})</h2>
@@ -276,7 +279,7 @@ async function cardPrint(ctx, id) {
 <p class="noprint">Print each of the 3 pages. Page size ${w} \u00d7 ${h} in. Check the words once more below. <button class="btn" id="print" type="button">Print</button></p>
 <section class="sheet front">${ph ? html`<img alt="" src="/admin/file/${ph.id}">` : ''}<h1>${c.occasion_name}</h1></section>
 <section class="sheet inside">${turns.map((t) => html`<p class="turn ${t.voice}">${t.text}</p>`)}</section>
-<section class="sheet back">${backLine(c, S)}<p class="signoff">Written with love by ${c.sender_name}, imagining a conversation with ${c.loved_one}.</p><p class="brandline">${S.card_line_name} \u00b7 ${S.card_line_domain}</p></section>
+<section class="sheet back">${backLine(c, S)}<p class="signoff">${backSignoff(c.sender_name, c.loved_one)}</p><p class="brandline">${S.card_line_name} \u00b7 ${S.card_line_domain}</p></section>
 <section class="sheet envelope"><p class="addr">${addr.a_name}<br>${addr.a_line1}${addr.a_line2 ? html`<br>${addr.a_line2}` : ''}<br>${addr.a_city}, ${addr.a_state} ${addr.a_zip}</p></section>
 <script src="/js/print.js" defer></script></body></html>`;
   return htmlResponse(doc.toString());
@@ -289,7 +292,7 @@ async function cardMailed(ctx, id) {
   const c = await ctx.env.DB.prepare("SELECT c.*, o.email, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=? AND c.status IN ('paid','printed')").bind(toInt(id)).first();
   if (!c) return redirect('/admin/cards');
   const up = await ctx.env.DB.prepare("UPDATE cards SET status='mailed', mailed_at=? WHERE id=? AND status IN ('paid','printed')").bind(nowIso(), c.id).run();
-  if (up.meta.changes && c.email) await sendEmail(ctx.env, { to: c.email, kind: 'mailed', orderId: c.order_id, subject: `Your card is in the mail (${c.public_id})`, body: `Your ${c.occasion_name} card for ${c.recipient} is on its way.\n\nIt usually takes a few days in the mail. If it doesn't arrive, write back and we will send another.\n\n${ctx.S.store_name}` });
+  if (up.meta.changes && c.email) await sendEmail(ctx.env, { to: c.email, kind: 'mailed', orderId: c.order_id, subject: `Your card is in the mail (${c.public_id})`, body: `Your ${c.occasion_name} card for ${c.recipient} is on its way.\n\nIt goes by USPS First-Class with no tracking, so it usually takes a few days. If it has not arrived in ${ctx.S.tok_card_lost_report_days || '21'} days, write back and we will reprint it and mail it again at no charge.\n\n${ctx.S.store_name}` });
   return redirect('/admin/cards');
 }
 

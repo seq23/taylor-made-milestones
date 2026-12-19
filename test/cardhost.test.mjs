@@ -12,7 +12,7 @@ const navCards = (h) => h.match(/<a class="nav-cards" href="([^"]*)"/)?.[1];
 const homeCard = (h) => h.match(/<a class="card card-line" href="([^"]*)"/)?.[1];
 
 test('production host: the menu and the home page link off to the card line address', async () => {
-  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co' });
+  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: '' });
   const h = await text(await req(env, 'GET', '/', { origin: SHOP }));
   assert.equal(navCards(h), 'https://heavenlyhello.co/');
   assert.equal(homeCard(h), 'https://heavenlyhello.co/');
@@ -21,14 +21,14 @@ test('production host: the menu and the home page link off to the card line addr
 });
 
 test('localhost: the same links stay on /cards so the preview works', async () => {
-  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co' });
+  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: '' });
   const h = await text(await req(env, 'GET', '/'));
   assert.equal(navCards(h), '/cards'); assert.equal(homeCard(h), '/cards');
   assert.doesNotMatch(h, /heavenlyhello\.co/);
 });
 
 test('an empty or malformed domain setting never makes a broken off-site link', async () => {
-  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co' });
+  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: '' });
   for (const v of ['', 'not a domain', 'evil.example/"><script>']) {
     await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('card_line_domain',?)").bind(v).run();
     const h = await text(await req(env, 'GET', '/', { origin: SHOP }));
@@ -52,7 +52,7 @@ test('the card line host serves the card app at its root, and links back to the 
 });
 
 test('with no MAIN_HOST set, links on the card host stay relative (nothing points at an empty host)', async () => {
-  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co' });
+  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: '' });
   const h = await text(await req(env, 'GET', '/', { origin: 'https://heavenlyhello.co' }));
   assert.match(h, /<a href="\/shop">Shop<\/a>/); assert.doesNotMatch(h, /https:\/\/\//);
 });
@@ -93,7 +93,7 @@ test('the heavenly stylesheet has no black or hot pink and ignores dark mode', (
 });
 
 test('the card landing carries the product copy: hero button, three steps, prices from settings, the honest line, the AI line', async () => {
-  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co' });
+  const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: '' });
   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('card_price_2','3100')").run();
   const h = await text(await req(env, 'GET', '/cards'));
   assert.match(h, /<a class="btn" href="#occasions">Start a card<\/a>/);

@@ -7,7 +7,8 @@ import { startCheckout, isLocalHost, testCheckoutAllowed } from '../lib/payments
 import { hit } from '../lib/db.js';
 import { MAX_DRAFTS_PER_CARD, MAX_CARDS_PER_ORDER } from '../lib/config.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
-import { draftAuth, newDraft, priceTag } from './common.js';
+import { isTnAddress, taxFor, taxPct } from '../lib/delivery.js';
+import { draftAuth, newDraft, priceTag, backSignoff } from './common.js';
 
 const HEAVEN = { theme: 'heavenly', current: 'cards' };
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, ...HEAVEN, body: html`<h1>We couldn\u2019t find that card</h1><p><a href="/cards">Start a card</a></p>` }), 404);
@@ -54,14 +55,14 @@ async function picker(ctx) {
   const body = html`<section id="how" class="hh-how"><h2>How it works</h2>
 <ol class="hh-steps">
 <li><b>Share your memories.</b> Tell us a few things you remember: a story, a saying, a quiet Sunday.</li>
-<li><b>Edit every line.</b> We draft the words with AI, using only what you gave us. You change anything until it sounds like you.</li>
+<li><b>Edit every line.</b> We draft the words with AI, using only what you gave us, or you write them yourself. You change anything until it sounds like you.</li>
 <li><b>We print and mail it.</b> Thick card stock, mailed in the United States to the person you choose.</li>
 </ol></section>
 <section id="occasions"><h2>Choose the occasion</h2>
 <div class="tiles">${list.map(tile)}</div></section>
 <section id="price"><h2>Price</h2>
 <ul class="hh-prices">${price(1, 'One card', S.card_price_1)}${price(2, 'Two cards', S.card_price_2)}${price(3, 'Three cards', S.card_price_3)}</ul>
-<p class="small">Printed on thick card stock and mailed in the United States. The words are drafted with AI from the memories you share, and you can edit them. The AI is told to use only what you give it.</p></section>`;
+<p class="small">Printed on thick card stock and mailed in the United States by USPS First-Class within ${S.card_mail_days} business days, with no tracking. If it hasn\u2019t arrived in ${S.tok_card_lost_report_days || '21'} days, we reprint it free. Sales tax is added for Tennessee addresses. The words are drafted with AI from the memories you share, or you can write them yourself. You can edit every line. The AI is told to use only what you give it.</p></section>`;
   return htmlResponse(page(ctx, { title: S.card_line_name, lead, body, ...HEAVEN, desc: 'Keepsake cards written from your memories.' }));
 }
 
@@ -140,7 +141,7 @@ async function newPost(ctx) {
 
 async function addGet(ctx, pub) {
   const { o, t } = await ownedCard(ctx, pub, null);
-  if (!o || o.stage === 'completed') return notFound(ctx);
+  if (!o || settled(o)) return notFound(ctx);
   const occ = ctx.occasions.find((x) => x.slug === ctx.url.searchParams.get('o') && x.active) || ctx.occasions.find((x) => x.active);
   const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(o.id).first();
   if (n.n >= MAX_CARDS_PER_ORDER) return htmlResponse(page(ctx, { title: 'Card limit', ...HEAVEN, body: html`<h1>Three cards is the most in one order</h1><p><a href="/cards/${pub}/checkout?t=${q(t)}">Back to checkout</a>. You can start a second order for more.</p>` }), 400);
@@ -150,7 +151,7 @@ async function addGet(ctx, pub) {
 async function addPost(ctx, pub) {
   const { env } = ctx;
   const { o, t } = await ownedCard(ctx, pub, null);
-  if (!o || o.stage === 'completed') return notFound(ctx);
+  if (!o || settled(o)) return notFound(ctx);
   const fd = await formData(ctx.request);
   const { v, memories } = await readMemoryForm(fd);
   const occ = ctx.occasions.find((x) => x.slug === v.o && x.active);
@@ -170,15 +171,23 @@ const bubbles = (turns, editable) => html`<div class="bubbles">${turns.map((t, i
 
 async function draftGet(ctx, pub, cid, msg = null) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
+  if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
   const left = MAX_DRAFTS_PER_CARD - c.draft_count;
-  const turns = c.turns_json ? JSON.parse(c.turns_json) : null;
-  const body = !turns
+  const aiDrafted = JSON.parse(c.drafts_json || '[]').length > 0;
+  const mine = !c.turns_json && ctx.url.searchParams.get('write') === '1';
+  const turns = c.turns_json ? JSON.parse(c.turns_json) : mine ? [0, 1, 2, 3].map((i) => ({ voice: i % 2 ? 'living' : 'loved_one', text: '' })) : null;
+  const body = mine ? html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Write it yourself</h1>${msg ? flash('error', msg) : ''}
+<p>Write a short back-and-forth between ${c.loved_one} and ${c.recipient}, in your own words. No AI is used. Fill in at least two lines.</p>
+<form method="post" action="/cards/${pub}/${c.id}/save?t=${q(t)}">${bubbles(turns, true)}
+<div class="actions"><button class="btn" type="submit">Save and continue</button></div></form>
+<p class="small"><a href="/cards/${pub}/${c.id}/draft?t=${q(t)}">Or have us draft it from your memories</a></p>`
+  : !turns
     ? html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Your first draft</h1>${msg ? flash('error', msg) : ''}
 <p>We write a short back-and-forth between ${c.loved_one} and ${c.recipient}, using only your memories. You can edit every line next.</p>
-<form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="btn" type="submit">Write the draft</button><p class="small">You can make up to ${MAX_DRAFTS_PER_CARD} drafts for each card.</p></div></form>`
+<form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="btn" type="submit">Write the draft</button><p class="small">You can make up to ${MAX_DRAFTS_PER_CARD} drafts for each card.</p></div></form>
+<p class="small">Prefer your own words, or drafting isn\u2019t working? <a href="/cards/${pub}/${c.id}/draft?t=${q(t)}&write=1">Write it yourself</a>. It needs no AI.</p>`
     : html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Make it yours</h1>${msg ? flash('error', msg) : ''}
-<p>These words were drafted with AI from your memories. Change anything that doesn\u2019t sound right. You are the author of the card.</p>
+<p>${aiDrafted ? 'These words were drafted with AI from your memories. ' : ''}Change anything that doesn\u2019t sound right. You are the author of the card.</p>
 <form method="post" action="/cards/${pub}/${c.id}/save?t=${q(t)}">${bubbles(turns, true)}
 <div class="actions"><button class="btn" type="submit">Save and continue</button></div></form>
 ${left > 0 ? html`<form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="linkbtn" type="submit">Try another version (${left} of ${MAX_DRAFTS_PER_CARD} left)</button></div></form>` : html`<p class="small">You have used all ${MAX_DRAFTS_PER_CARD} drafts for this card. You can still edit every line above.</p>`}`;
@@ -188,7 +197,7 @@ ${left > 0 ? html`<form method="post" action="/cards/${pub}/${c.id}/generate?t=$
 async function generate(ctx, pub, cid) {
   const { env } = ctx;
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
+  if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
   const fd = await formData(ctx.request);
   const back = (m) => draftGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/draft?t=${q(t)}`) }, pub, cid, m);
   const rl = await hit(env, 'ai:' + clientIp(ctx.request), 20, 3600);
@@ -212,7 +221,7 @@ async function generate(ctx, pub, cid) {
 
 async function save(ctx, pub, cid) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
+  if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
   const fd = await formData(ctx.request);
   const turns = [];
   for (let i = 0; i < 6; i++) {
@@ -221,14 +230,14 @@ async function save(ctx, pub, cid) {
     if (!['living', 'loved_one'].includes(voice)) continue;
     if (text) turns.push({ voice, text });
   }
-  if (turns.length < 2) return draftGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/draft?t=${q(t)}`) }, pub, cid, 'A card needs at least two lines. Please fill in the empty ones.');
+  if (turns.length < 2) return draftGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/draft?t=${q(t)}${c.turns_json ? '' : '&write=1'}`) }, pub, cid, 'A card needs at least two lines. Please fill in the empty ones.');
   await ctx.env.DB.prepare('UPDATE cards SET turns_json=? WHERE id=?').bind(JSON.stringify(turns), c.id).run();
   return redirect(`/cards/${pub}/${c.id}/finish?t=${q(t)}`);
 }
 
 async function finishGet(ctx, pub, cid, msg = null, v = null) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || !c.turns_json || o.stage === 'completed') return c && !c.turns_json ? redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}`) : notFound(ctx);
+  if (!c || c.status !== 'draft' || !c.turns_json || settled(o)) return c && !c.turns_json ? redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}`) : notFound(ctx);
   const turns = JSON.parse(c.turns_json);
   const a = v || { ...JSON.parse(c.address_json || '{}'), sender_name: c.sender_name || '', back_line: c.back_line || '', attest_family: c.attest_family, attest_welcome: c.attest_welcome, attest_read: c.attest_read };
   const photo = await ctx.env.DB.prepare("SELECT id,filename FROM files WHERE card_id=? AND kind='card_photo' AND deleted_at IS NULL").bind(c.id).first();
@@ -236,7 +245,7 @@ async function finishGet(ctx, pub, cid, msg = null, v = null) {
 <div class="mock">
   <div class="panel"><p class="cap">Front</p>${photo ? html`<img alt="Your photo" src="/api/photo/${pub}/${photo.id}?t=${q(t)}">` : ''}<p class="front-title">${c.occasion_name}</p></div>
   <div class="panel"><p class="cap">Inside</p>${bubbles(turns, false)}</div>
-  <div class="panel"><p class="cap">Back</p><p class="backline">${a.back_line || '\u00a0'}</p><p class="small">From ${a.sender_name || '\u2026'}</p><p class="small">${ctx.S.card_line_name} \u00b7 ${ctx.S.card_line_domain}</p></div>
+  <div class="panel"><p class="cap">Back, as it will be printed</p>${a.back_line ? html`<p class="backline">${a.back_line}</p>` : ''}<p class="signoff">${backSignoff(a.sender_name, c.loved_one)}</p><p class="small">${ctx.S.card_line_name} \u00b7 ${ctx.S.card_line_domain}</p></div>
 </div>
 <form method="post" action="/cards/${pub}/${c.id}/finish?t=${q(t)}" novalidate>
   <input type="hidden" name="draft" value="${pub}"><input type="hidden" name="token" value="${t}">
@@ -244,7 +253,7 @@ async function finishGet(ctx, pub, cid, msg = null, v = null) {
     <label class="drop" for="photos">Choose a photo<input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
     <p class="help">One photo, up to 10 MB. Use the clearest copy you have.</p>
     <div class="photos">${photo ? html`<div class="ph" data-id="${photo.id}"><img alt="Your photo" src="/api/photo/${pub}/${photo.id}?t=${q(t)}"><button type="button" aria-label="Remove photo">\u00d7</button></div>` : ''}</div><p data-status class="help" role="status"></p></div>
-  <div class="field"><label for="sender_name">Signed</label><input id="sender_name" name="sender_name" type="text" maxlength="60" value="${a.sender_name || ''}" required><p class="help">How you want to sign it, for example \u201cWith love, Katie\u201d.</p></div>
+  <div class="field"><label for="sender_name">Your name</label><input id="sender_name" name="sender_name" type="text" maxlength="60" value="${a.sender_name || ''}" required><p class="help">The back of the card will read \u201cWritten with love by Your name, imagining a conversation with ${c.loved_one}.\u201d</p></div>
   <div class="field"><label for="back_line">A line for the back of the card</label><input id="back_line" name="back_line" type="text" maxlength="120" value="${a.back_line || ''}"></div>
   <fieldset><legend>Where should we mail it?</legend>
     <div class="field"><label for="a_name">Name</label><input id="a_name" name="a_name" type="text" autocomplete="name" value="${a.a_name || c.recipient || ''}" required></div>
@@ -266,7 +275,7 @@ async function finishGet(ctx, pub, cid, msg = null, v = null) {
 
 async function finishPost(ctx, pub, cid) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
+  if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
   const fd = await formData(ctx.request);
   const v = { sender_name: field(fd, 'sender_name', 60), back_line: field(fd, 'back_line', 120), a_name: field(fd, 'a_name', 80), a_line1: field(fd, 'a_line1', 100), a_line2: field(fd, 'a_line2', 100), a_city: field(fd, 'a_city', 60), a_state: field(fd, 'a_state', 2).toUpperCase(), a_zip: field(fd, 'a_zip', 10),
     attest_family: fd.get('attest_family') === '1' ? 1 : 0, attest_welcome: fd.get('attest_welcome') === '1' ? 1 : 0, attest_read: fd.get('attest_read') === '1' ? 1 : 0 };
@@ -279,26 +288,38 @@ async function finishPost(ctx, pub, cid) {
   return redirect(`/cards/${pub}/checkout?t=${q(t)}`);
 }
 
+// Tennessee sales tax on cards: by each card's mailing address (a Tennessee state OR ZIP counts). With several cards, only the
+// Tennessee ones are taxed, so a mixed order is taxed on its Tennessee share of the price.
+export function cardTax(S, cards, price) {
+  const tn = cards.filter((c) => { const a = JSON.parse(c.address_json || '{}'); return isTnAddress({ state: a.a_state, zip: a.a_zip }); }).length;
+  return cards.length ? taxFor(S, Math.round(price * tn / cards.length), true) : 0;
+}
+// A card order is paid when paid_at is set (its stage is then 'paid', never 'completed'); once paid nothing about it is editable or payable again.
+const settled = (o) => Boolean(o.paid_at) || o.stage === 'completed';
 const cardReady = (c) => c.turns_json && c.sender_name && c.address_json && c.attest_family && c.attest_welcome && c.attest_read;
 
 async function checkoutGet(ctx, pub, msg = null) {
   const { o, t } = await ownedCard(ctx, pub, null);
-  if (!o || o.stage === 'completed') return o ? redirect(`/cards/${pub}/done?t=${q(t)}`) : notFound(ctx);
+  if (!o || settled(o)) return o ? redirect(`/cards/${pub}/done?t=${q(t)}`) : notFound(ctx);
   const { results: cards } = await ctx.env.DB.prepare("SELECT * FROM cards WHERE order_id=? AND status='draft' ORDER BY position").bind(o.id).all();
   if (!cards.length) return redirect('/cards');
   const price = cardPrice(cards.length, ctx.S);
   const allReady = cards.every(cardReady);
+  const tax = allReady ? cardTax(ctx.S, cards, price) : 0;
+  const anyAi = cards.some((c) => JSON.parse(c.drafts_json || '[]').length > 0);
   const body = html`${steps(4)}<p class="stepname">Step 4 of 4</p><h1>Checkout</h1>${msg ? flash('error', msg) : ''}
 <div class="totalbox">${cards.map((c) => html`<div class="row"><span>Card ${c.position}: ${c.occasion_name} for ${c.recipient}</span>${cardReady(c) ? html`<span class="chip ok">Ready</span>` : html`<a href="/cards/${pub}/${c.id}/${c.turns_json ? 'finish' : 'draft'}?t=${q(t)}">Finish this card</a>`}</div>`)}
-  <div class="row total"><span>${cards.length} card${cards.length > 1 ? 's' : ''}</span><span>${money(price)}</span></div></div>
+  <div class="row"><span>${cards.length} card${cards.length > 1 ? 's' : ''}, mailed by USPS First-Class</span><span>${money(price)}</span></div>
+  <div class="row"><span>Tennessee sales tax (${taxPct(ctx.S)}%, on cards mailed to Tennessee)</span><span>${allReady ? money(tax) : 'added once every card has its address'}</span></div>
+  <div class="row total"><span>Total</span><span>${allReady ? money(price + tax) : money(price)}</span></div></div>
 ${cards.length < MAX_CARDS_PER_ORDER ? html`<p><a href="/cards/${pub}/add?t=${q(t)}">Add another card</a> (up to ${MAX_CARDS_PER_ORDER} in one order)</p>` : ''}
 <form method="post" action="/cards/${pub}/checkout">
   <input type="hidden" name="t" value="${t}">
   <fieldset><legend>Before you pay</legend>
-    <label class="check"><input type="checkbox" name="ai" value="1" required><span>I understand the words on my card were drafted with AI from the memories I shared, and that I edited and approved them. The card itself does not say this, and it is not ${cards[0].loved_one}\u2019s real words.</span></label>
-    ${await checkoutBox(ctx.env, ctx.S)}
+    <label class="check"><input type="checkbox" name="ai" value="1" required><span>I understand the back of my card says it was written by me, imagining a conversation with ${cards[0].loved_one}, and that the words are mine and not ${cards[0].loved_one}\u2019s real words.${anyAi ? ' I know the words were drafted with AI from the memories I shared, and that I edited and approved them.' : ''}</span></label>
+    ${await checkoutBox(ctx.env, ctx.S, 'checkout-cards')}
   </fieldset>
-  <div class="actions"><button class="btn" type="submit" ${allReady ? '' : raw('disabled')}>Pay ${money(price)}</button>${allReady ? '' : html`<p class="err">Finish every card above first.</p>`}</div>
+  <div class="actions"><button class="btn" type="submit" ${allReady ? '' : raw('disabled')}>Pay ${money(price + tax)}</button>${allReady ? '' : html`<p class="err">Finish every card above first.</p>`}</div>
 </form>`;
   return htmlResponse(page(ctx, { title: 'Checkout', ...HEAVEN, noindex: true, body }), msg ? 400 : 200);
 }
@@ -308,7 +329,7 @@ async function checkoutPost(ctx, pub) {
   const fd = await formData(ctx.request);
   const t = field(fd, 't', 80);
   const o = await draftAuth(env, pub, t);
-  if (!o || o.kind !== 'card' || o.stage === 'completed') return notFound(ctx);
+  if (!o || o.kind !== 'card' || settled(o)) return notFound(ctx);
   const again = (m) => checkoutGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/checkout?t=${q(t)}`) }, pub, m);
   const { results: cards } = await env.DB.prepare("SELECT * FROM cards WHERE order_id=? AND status='draft' ORDER BY position").bind(o.id).all();
   if (!cards.length || !cards.every(cardReady)) return again('Please finish every card first.');
@@ -317,8 +338,10 @@ async function checkoutPost(ctx, pub) {
   const price = cardPrice(cards.length, S);
   if (!price || price < 50) return again('This price is not set up yet. Please contact us.');
   const now = nowIso();
-  await env.DB.prepare("UPDATE orders SET stage='awaiting_payment', total_cents=?, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, now, termsVersion, now, now, o.id).run();
-  const r = await startCheckout(env, ctx.url, { order: { ...o, email: o.email }, kind: 'card', amountCents: price, label: `${S.card_line_name}: ${cards.length} card${cards.length > 1 ? 's' : ''}`, successPath: `/cards/${pub}/done?t=${q(t)}`, cancelPath: `/cards/${pub}/checkout?t=${q(t)}` });
+  // Rebuilt here from the saved mailing addresses; nothing about money comes from the browser.
+  const tax = cardTax(S, cards, price);
+  await env.DB.prepare("UPDATE orders SET stage='awaiting_payment', total_cents=?, subtotal_cents=?, tax_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price + tax, price, tax, now, termsVersion, now, now, o.id).run();
+  const r = await startCheckout(env, ctx.url, { order: { ...o, email: o.email }, kind: 'card', amountCents: price + tax, taxCents: tax, label: `${S.card_line_name}: ${cards.length} card${cards.length > 1 ? 's' : ''}`, successPath: `/cards/${pub}/done?t=${q(t)}`, cancelPath: `/cards/${pub}/checkout?t=${q(t)}` });
   if (r.error) return again(r.error);
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${q(t)}` : r.redirectUrl);
 }
@@ -326,9 +349,9 @@ async function checkoutPost(ctx, pub) {
 async function done(ctx, pub) {
   const { o } = await ownedCard(ctx, pub, null);
   if (!o) return notFound(ctx);
-  const paid = o.stage === 'completed';
+  const paid = settled(o);
   const body = paid
-    ? html`<h1>Thank you</h1><div class="notice ok"><p>We received your payment. We print your card and mail it, and we email you when it goes out.</p></div><p class="small">Order ${o.public_id}. Questions? <a href="/contact">Contact us</a>.</p>`
+    ? html`<h1>Thank you</h1><div class="notice ok"><p>We received your payment. We print your card and mail it by USPS First-Class within ${ctx.S.card_mail_days} business days, with no tracking, and we email you when it goes out.</p><p>Need to change or cancel? Email us within ${ctx.S.tok_card_cancel_minutes || '60'} minutes of paying, naming the card, and we cancel it for a full refund. After that the card is printed and cannot be cancelled.</p></div><p class="small">Order ${o.public_id}. Questions? <a href="/contact">Contact us</a>.</p>`
     : html`<h1>We are confirming your payment</h1><div class="notice"><p>Nothing is final until the payment is confirmed. Refresh this page in a minute. If you were not charged, <a href="/cards/${pub}/checkout?t=${q(ctx.url.searchParams.get('t') || '')}">go back to checkout</a>.</p></div>`;
   return htmlResponse(page(ctx, { title: 'Your card order', ...HEAVEN, noindex: true, body }));
 }

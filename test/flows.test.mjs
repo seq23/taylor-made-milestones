@@ -20,9 +20,9 @@ test('order flow: build, pay via TEST checkout, admin sends proof, customer appr
   assert.equal(o.res.status, 303, 'order form accepted: ' + o.res.status);
   assert.match(loc(o.res), /^\/checkout\//);
   const ck = await req(env, 'GET', loc(o.res)); assert.equal(ck.status, 200);
-  const paid = await payNow(env, o, 'funeral_home');
-  assert.equal(paid.paid, false, 'funeral home needs the name');
-  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'funeral_home', funeral_home_name: 'Example Funeral Home', agree: '1' } });
+  const paid = await payNow(env, o, 'local');
+  assert.equal(paid.paid, false, 'local delivery needs the address and the service date');
+  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'local', funeral_home_name: 'Example Funeral Home', addr_line1: '1 Example Street', addr_city: 'Memphis', addr_state: 'TN', addr_zip: '38103', service_date: o.need, service_time: '10:00', agree: '1' } });
   assert.match(loc(r), /^\/test-checkout\//);
   const row = await env.DB.prepare('SELECT * FROM orders WHERE public_id=?').bind(o.pub).first();
   assert.equal(row.paid_at, null, 'not paid until the payment itself');

@@ -51,10 +51,11 @@ test('shipping is flat by size class; tables and trays have no checkout price; a
   const env = await makeEnv();
   const o = await buildOrder(env, { needInDays: 40 });
   const before = await env.DB.prepare('SELECT o.subtotal_cents s, i.ship_class c FROM orders o JOIN items i ON i.id=o.item_id WHERE o.public_id=?').bind(o.pub).first();
-  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'ship', ship_to: '1 Sample Street, Exampleville TN 38103', ship_cents: '1', total_cents: '1', agree: '1' } });
+  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'ship', addr_line1: '1 Example Street', addr_city: 'Exampleville', addr_state: 'TN', addr_zip: '38103', ship_cents: '1', total_cents: '1', agree: '1' } });
   const pay = await env.DB.prepare('SELECT p.amount_cents a FROM payments p JOIN orders o ON o.id=p.order_id WHERE o.public_id=?').bind(o.pub).first();
   assert.equal(r.status, 303, await text(r));
-  assert.equal(pay.a, before.s + shipFee(D, before.c), 'charged the server-side subtotal plus the class fee');
+  const base = before.s + shipFee(D, before.c);
+  assert.equal(pay.a, base + Math.round(base * 9.75 / 100), 'charged the server-side subtotal plus the class fee plus Tennessee tax');
 });
 
 test('suggested price: 3 sample inputs match the formula, and the charm ladder rounds up', () => {

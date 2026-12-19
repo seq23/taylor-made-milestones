@@ -69,7 +69,6 @@ ${err ? flash('error', err) : ''}
   ${ck('active', it.id ? !!it.active : true, 'On sale (untick to hide it from the shop)')}
   ${ck('photos_required', cfg.photos_required, 'Customer must add a photo')}
   ${ck('words_required', cfg.words_required, 'Customer must type words to print')}
-  ${ck('funeral', cfg.funeral, 'Can be delivered to a funeral home')}
   <div class="actions"><button class="btn" type="submit">Save</button></div>
 </form>`;
 }
@@ -129,7 +128,7 @@ async function save(ctx, id) {
   for (const l of pr.lines) l.label = v.name;
   const SHIP = ['small', 'medium', 'large', 'quote', 'pickup'];
   const shipClass = SHIP.includes(fd.get('ship_class')) ? fd.get('ship_class') : 'small', heavy = fd.get('heavy') === '1' ? 1 : 0;
-  const cfg = { ...(old?.config || {}), addon: fd.get('addon') === '1', lines: pr.lines, photos_required: fd.get('photos_required') === '1', words_required: fd.get('words_required') === '1', funeral: fd.get('funeral') === '1', min_px: old?.config?.min_px || 800 };
+  const cfg = { ...(old?.config || {}), addon: fd.get('addon') === '1', lines: pr.lines, photos_required: fd.get('photos_required') === '1', words_required: fd.get('words_required') === '1', min_px: old?.config?.min_px || 800 };
   const seasons = SEASON_KEYS.filter((k) => fd.get('season_' + k) === '1').join(',');
   let photoKey = old?.photo_key ?? null;
   const file = fd.get('photo');

@@ -46,5 +46,7 @@ export const stageLabel = {
   completed: 'Done', quote_requested: 'Quote requested', quote_sent: 'Quote sent', cancelled: 'Cancelled'
 };
 export const STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'completed'];
-export const deliveryLabel = { pickup: 'Pickup', ship: 'Shipped', funeral_home: 'Delivered to the funeral home' };
+export const deliveryLabel = { pickup: 'Pickup', ship: 'Shipped', local: 'Local delivery inside I-240', funeral_home: 'Delivered to the funeral home' };
 export { json };
+// The one line printed on the back of every card (admin print sheet and the buyer's preview both use it).
+export const backSignoff = (sender, lovedOne) => `Written with love by ${sender || '\u2026'}, imagining a conversation with ${lovedOne}.`;

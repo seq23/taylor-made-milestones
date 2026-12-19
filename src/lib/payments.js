@@ -9,7 +9,7 @@ export function isLocalHost(url) { return ['localhost', '127.0.0.1', '[::1]'].in
 export function testCheckoutAllowed(env, url) { return !stripeConfigured(env) && (isLocalHost(url) || env.ALLOW_TEST_CHECKOUT === '1'); }
 
 // Create a pending payment row and a hosted checkout. Returns { redirectUrl } or { error }.
-export async function startCheckout(env, url, { order, kind, amountCents, label, successPath, cancelPath }) {
+export async function startCheckout(env, url, { order, kind, amountCents, label, successPath, cancelPath, taxCents = 0 }) {
   const created = nowIso();
   const ins = await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,created_at) VALUES(?,?,?,'pending',?)").bind(order.id, kind, amountCents, created).run();
   const paymentId = ins.meta.last_row_id;
@@ -27,8 +27,17 @@ export async function startCheckout(env, url, { order, kind, amountCents, label,
     p.set('mode', 'payment');
     p.set('line_items[0][quantity]', '1');
     p.set('line_items[0][price_data][currency]', 'usd');
-    p.set('line_items[0][price_data][unit_amount]', String(amountCents));
+    // amountCents is the TOTAL (what the payments row holds and what the webhook must match). Tax is its own line, so the
+    // customer sees it on Stripe's page too; the two lines add up to the total, so amount_total still equals the row.
+    const tax = Number.isInteger(taxCents) && taxCents > 0 && taxCents < amountCents ? taxCents : 0;
+    p.set('line_items[0][price_data][unit_amount]', String(amountCents - tax));
     p.set('line_items[0][price_data][product_data][name]', label);
+    if (tax) {
+      p.set('line_items[1][quantity]', '1');
+      p.set('line_items[1][price_data][currency]', 'usd');
+      p.set('line_items[1][price_data][unit_amount]', String(tax));
+      p.set('line_items[1][price_data][product_data][name]', 'Tennessee sales tax');
+    }
     p.set('success_url', url.origin + successPath);
     p.set('cancel_url', url.origin + cancelPath);
     p.set('client_reference_id', String(order.id));

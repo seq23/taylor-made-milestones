@@ -5,6 +5,7 @@ import { startCheckout, markPaid, verifyStripeSignature, handleStripeEvent, test
 import { sendEmail } from '../lib/email.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { shipFee } from '../lib/pricing.js';
+import { localFee, taxPct, taxFor, isTnAddress, isLocalAddress, normState, normZip, serviceDateProblem, isTime } from '../lib/delivery.js';
 import { draftAuth, notifyOwner, stageLabel, deliveryLabel } from './common.js';
 
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, body: html`<h1>We couldn\u2019t find that order</h1><p>Please use the link from your email.</p>` }), 404);
@@ -13,9 +14,12 @@ export async function afterPaid(env, S, order, kind, token = null) {
   const link = token ? `\n\nSee your order: /order/${order.public_id}?t=${token}` : '';
   const amt = order.total_cents;
   if (order.email) await sendEmail(env, { to: order.email, subject: `We received your payment (${order.public_id})`, kind: 'receipt', orderId: order.id,
-    body: `Thank you${order.customer_name ? ', ' + order.customer_name : ''}.\n\nWe received your payment of ${money(amt)} for order ${order.public_id}.${kind === 'card' ? '' : '\n\nNext we make your proof. Nothing is made until you approve it.'}${link}\n\n${S.store_name}` });
+    body: `Thank you${order.customer_name ? ', ' + order.customer_name : ''}.\n\nWe received your payment of ${money(amt)}${order.tax_cents ? ` (includes ${money(order.tax_cents)} Tennessee sales tax)` : ''} for order ${order.public_id}.${kind === 'card' ? '' : '\n\nNext we make your proof. Nothing is made until you approve it.'}${link}\n\n${S.store_name}` });
   await notifyOwner(env, S, { subject: `Payment received: ${order.public_id}`, body: `${order.customer_name || 'A customer'} paid ${money(amt)} on ${order.item_name || 'a card order'}.\nNeed by: ${order.need_by || 'n/a'}\nOpen: /admin/orders/${order.id}`, kind: 'owner-alert', orderId: order.id });
 }
+
+const addrLine = (a) => `${a.line1}, ${a.city}, ${a.state} ${a.zip}`;
+const totalWithTax = (S, base, taxable) => { const tax = taxFor(S, base, taxable); return { tax, total: base + tax }; };
 
 async function checkoutGet(ctx, pub, errMsg = null, values = {}) {
   const { env, S } = ctx;
@@ -25,12 +29,14 @@ async function checkoutGet(ctx, pub, errMsg = null, values = {}) {
   if (o.paid_at) return redirect(`/order/${pub}?t=${encodeURIComponent(t)}`);
   if (!o.total_cents) return redirect(`/shop`);
   const item = await env.DB.prepare('SELECT * FROM items WHERE id=?').bind(o.item_id).first();
-  const cfg = JSON.parse(item?.config_json || '{}');
   const lines = JSON.parse(o.lines_json || '[]');
-  const v = { delivery: o.delivery || 'pickup', ...values };
+  const v = { delivery: o.delivery || 'pickup', addr_state: 'TN', ...values };
   const shipCents = shipFee(S, item?.ship_class);
   const base = o.subtotal_cents + o.rush_fee_cents;
-  const shipLabel = item?.ship_class === 'pickup' ? 'Pickup only for this item' : shipCents === null ? 'Shipping is a quote for this item: ask us, then we send you a link to pay' : `Ship to me (adds ${money(shipCents)} flat)`;
+  const pickup = totalWithTax(S, base, true);
+  const local = totalWithTax(S, base + localFee(S), true);
+  const pct = `${taxPct(S)}%`;
+  const shipLabel = item?.ship_class === 'pickup' ? 'Pickup only for this item' : shipCents === null ? 'Shipping is a quote for this item: ask us, then we send you a link to pay' : `Ship to me (adds ${money(shipCents)} flat; Tennessee sales tax is added to Tennessee addresses)`;
   const body = html`<h1>Checkout</h1>
 ${errMsg ? flash('error', errMsg) : ''}
 <h2>Your order</h2>
@@ -38,20 +44,32 @@ ${errMsg ? flash('error', errMsg) : ''}
   <div class="row"><span>Needed by</span><b>${prettyYear(o.need_by)}${o.rush ? ' (rush)' : ''}</b></div>
   ${lines.map((l) => html`<div class="row"><span>${l.label}${l.option ? ' \u00b7 ' + l.option : ''} \u00d7 ${l.qty}</span><span>${money(l.line_cents)}</span></div>`)}
   ${o.rush ? html`<div class="row"><span>Rush fee</span><span>${money(o.rush_fee_cents)}</span></div>` : ''}
-  <div class="row total"><span>${shipCents ? 'Total with pickup' : 'Total'}</span><span>${money(base)}</span></div>
-  ${shipCents ? html`<div class="row"><span>Total if shipped</span><span>${money(base + shipCents)}</span></div>` : ''}
-  <div class="row"><span>You pay today</span><b>${money(base)}${shipCents ? ' (pickup)' : ''}</b></div>
+  <div class="row"><span>Items</span><span>${money(base)}</span></div>
+  <div class="row"><span>Pickup: Tennessee sales tax (${pct})</span><span>${money(pickup.tax)}</span></div>
+  <div class="row total"><span>Total with pickup</span><span>${money(pickup.total)}</span></div>
+  <div class="row"><span>Total with local delivery (${money(localFee(S))} delivery and ${money(local.tax)} tax)</span><span>${money(local.total)}</span></div>
+  ${shipCents ? html`<div class="row"><span>Total if shipped (${money(shipCents)} shipping, plus ${pct} tax on Tennessee addresses)</span><span>${money(base + shipCents)} to ${money(totalWithTax(S, base + shipCents, true).total)}</span></div>` : ''}
 </div>
+<p class="small">The total you pay is shown again, with the tax on its own line, on the payment page.</p>
 <form method="post" action="/checkout/${pub}">
   <input type="hidden" name="t" value="${t}">
   <fieldset><legend>How would you like to get it?</legend>
-    <label class="check"><input type="radio" name="delivery" value="pickup" ${v.delivery === 'pickup' ? raw('checked') : ''}><span>Pickup. ${S.pickup_address}</span></label>
+    <label class="check"><input type="radio" name="delivery" value="pickup" ${v.delivery === 'pickup' ? raw('checked') : ''}><span>Pickup${S.pickup_address ? '. ' + S.pickup_address : ' in ' + S.pickup_city}. ${money(pickup.total)} with tax</span></label>
+    <label class="check"><input type="radio" name="delivery" value="local" ${v.delivery === 'local' ? raw('checked') : ''}><span>Local delivery inside I-240, including to a funeral home: ${money(localFee(S))}. ${money(local.total)} with tax</span></label>
     <label class="check"><input type="radio" name="delivery" value="ship" ${v.delivery === 'ship' ? raw('checked') : ''}${shipCents === null ? raw(' disabled') : ''}><span>${shipLabel}</span></label>
-    ${cfg.funeral ? html`<label class="check"><input type="radio" name="delivery" value="funeral_home" ${v.delivery === 'funeral_home' ? raw('checked') : ''}><span>Deliver to the funeral home</span></label>` : ''}
   </fieldset>
-  <div class="field"><label for="funeral_home_name">Funeral home (only if it is going there)</label><input id="funeral_home_name" name="funeral_home_name" type="text" value="${v.funeral_home_name || ''}">
-    <label for="funeral_home_email">Funeral home email (optional)</label><input id="funeral_home_email" name="funeral_home_email" type="email" value="${v.funeral_home_email || ''}"></div>
-  <div class="field"><label for="ship_to">Shipping address (only if shipping)</label><textarea id="ship_to" name="ship_to" maxlength="400">${v.ship_to || ''}</textarea></div>
+  <fieldset><legend>Address (for local delivery or shipping)</legend>
+    <div class="field"><label for="addr_line1">Street address</label><input id="addr_line1" name="addr_line1" type="text" maxlength="120" autocomplete="address-line1" value="${v.addr_line1 || ''}"></div>
+    <div class="field"><label for="addr_city">City</label><input id="addr_city" name="addr_city" type="text" maxlength="80" autocomplete="address-level2" value="${v.addr_city || ''}"></div>
+    <div class="field"><label for="addr_state">State</label><input id="addr_state" name="addr_state" type="text" maxlength="20" autocomplete="address-level1" value="${v.addr_state || ''}"></div>
+    <div class="field"><label for="addr_zip">ZIP</label><input id="addr_zip" name="addr_zip" type="text" inputmode="numeric" maxlength="10" autocomplete="postal-code" value="${v.addr_zip || ''}"></div>
+  </fieldset>
+  <fieldset><legend>Local delivery only</legend>
+    <div class="field"><label for="funeral_home_name">Funeral home or venue name (optional)</label><input id="funeral_home_name" name="funeral_home_name" type="text" maxlength="120" value="${v.funeral_home_name || ''}">
+      <label for="funeral_home_email">Funeral home email (optional)</label><input id="funeral_home_email" name="funeral_home_email" type="email" maxlength="200" value="${v.funeral_home_email || ''}"></div>
+    <div class="field"><label for="service_date">Service or delivery date</label><input id="service_date" name="service_date" type="date" value="${v.service_date || ''}"></div>
+    <div class="field"><label for="service_time">Time it needs to be there by</label><input id="service_time" name="service_time" type="time" value="${v.service_time || ''}"></div>
+  </fieldset>
   <fieldset><legend>Before you pay</legend>
     ${await checkoutBox(env, S)}
   </fieldset>
@@ -67,27 +85,42 @@ async function checkoutPost(ctx, pub) {
   const t = field(fd, 't', 80);
   const o = await draftAuth(env, pub, t);
   if (!o || o.kind !== 'custom') return notFound(ctx);
-  const values = { t, delivery: field(fd, 'delivery', 20), funeral_home_name: field(fd, 'funeral_home_name', 120), funeral_home_email: field(fd, 'funeral_home_email', 200), ship_to: field(fd, 'ship_to', 400) };
+  const values = { t, delivery: field(fd, 'delivery', 20), funeral_home_name: field(fd, 'funeral_home_name', 120), funeral_home_email: field(fd, 'funeral_home_email', 200),
+    addr_line1: field(fd, 'addr_line1', 120), addr_city: field(fd, 'addr_city', 80), addr_state: field(fd, 'addr_state', 20), addr_zip: field(fd, 'addr_zip', 10), service_date: field(fd, 'service_date', 10), service_time: field(fd, 'service_time', 5) };
   const again = (m) => checkoutGet({ ...ctx, url: new URL(`${ctx.url.origin}/checkout/${pub}?t=${encodeURIComponent(t)}`) }, pub, m, values).then((r) => new Response(r.body, { status: 400, headers: r.headers }));
   if (o.paid_at) return redirect(`/order/${pub}?t=${encodeURIComponent(t)}`);
   if (!o.total_cents || !o.need_by) return redirect('/shop');
   const item = await env.DB.prepare('SELECT * FROM items WHERE id=?').bind(o.item_id).first();
-  const cfg = JSON.parse(item?.config_json || '{}');
-  if (!['pickup', 'ship', 'funeral_home'].includes(values.delivery)) return again('Please choose how you would like to get it.');
-  if (values.delivery === 'funeral_home' && !cfg.funeral) return again('That item can\u2019t go to a funeral home.');
-  if (values.delivery === 'funeral_home' && values.funeral_home_name.length < 2) return again('Please tell us the funeral home\u2019s name.');
-  const shipCents = values.delivery === 'ship' ? shipFee(S, item?.ship_class) : 0;
-  if (values.delivery === 'ship' && shipCents === null) return again('This item can\u2019t be shipped at checkout. Pick pickup, or ask us for a shipping price.');
-  if (values.delivery === 'ship' && values.ship_to.length < 10) return again('Please enter the address to ship to.');
+  if (!['pickup', 'ship', 'local'].includes(values.delivery)) return again('Please choose how you would like to get it.');
+  const addr = { line1: values.addr_line1, city: values.addr_city, state: normState(values.addr_state), zip: normZip(values.addr_zip) };
+  let shipCents = 0, taxable = true, localJson = null;
+  if (values.delivery === 'ship') {
+    shipCents = shipFee(S, item?.ship_class);
+    if (shipCents === null) return again('This item can\u2019t be shipped at checkout. Pick pickup or local delivery, or ask us for a shipping price.');
+    if (addr.line1.length < 4 || addr.city.length < 2 || addr.state.length < 2 || !addr.zip) return again('Please enter the full address to ship to: street, city, state and a 5-digit ZIP.');
+    taxable = isTnAddress(addr);
+  } else if (values.delivery === 'local') {
+    if (addr.line1.length < 4 || addr.city.length < 2 || !addr.zip) return again('Please enter the street address, city and 5-digit ZIP for the delivery.');
+    if (!isLocalAddress(addr)) return again('Local delivery is only inside I-240 in Memphis, TN. For an address outside Memphis, please choose shipping or pickup.');
+    const dp = serviceDateProblem(values.service_date, o.need_by, ctx.today);
+    if (dp) return again(dp);
+    if (!isTime(values.service_time)) return again('Please tell us the time it needs to be there by.');
+    shipCents = localFee(S);
+    localJson = JSON.stringify({ ...addr, service_date: values.service_date, service_time: values.service_time });
+  }
   if (fd.get('agree') !== '1') return again('Please tick the box to say you have read and agree to the terms and policies.');
   const termsVersion = await policyVersionString(env);
   const now = nowIso();
-  // The total is rebuilt on the server from the saved subtotal, rush and the item's own ship class; nothing here comes from the browser.
-  const total = o.subtotal_cents + o.rush_fee_cents + shipCents;
+  // The total is rebuilt on the server from the saved subtotal, rush, the item's own ship class (or the local fee) and the tax rule;
+  // nothing here comes from the browser except the address that decides which rule applies.
+  const base = o.subtotal_cents + o.rush_fee_cents + shipCents;
+  const tax = taxFor(S, base, taxable);
+  const total = base + tax;
   o.total_cents = total;
-  await env.DB.prepare("UPDATE orders SET ship_cents=?, total_cents=?, delivery=?, funeral_home_name=?, funeral_home_email=?, ship_json=?, stage='awaiting_payment', terms_accepted_at=?, terms_version=?, photo_warrant_at=?, updated_at=? WHERE id=?")
-    .bind(shipCents, total, values.delivery, values.delivery === 'funeral_home' ? values.funeral_home_name : null, values.delivery === 'funeral_home' ? values.funeral_home_email : null, values.delivery === 'ship' ? JSON.stringify({ address: values.ship_to }) : null, now, termsVersion, now, now, o.id).run();
-  const r = await startCheckout(env, ctx.url, { order: o, kind: 'order', amountCents: o.total_cents, label: `${o.item_name} (${o.public_id})`, successPath: `/order/${pub}?t=${encodeURIComponent(t)}`, cancelPath: `/checkout/${pub}?t=${encodeURIComponent(t)}` });
+  const venue = values.delivery === 'local' ? values.funeral_home_name || null : null;
+  await env.DB.prepare("UPDATE orders SET ship_cents=?, tax_cents=?, total_cents=?, delivery=?, funeral_home_name=?, funeral_home_email=?, ship_json=?, local_json=?, stage='awaiting_payment', terms_accepted_at=?, terms_version=?, photo_warrant_at=?, updated_at=? WHERE id=?")
+    .bind(shipCents, tax, total, values.delivery, venue, values.delivery === 'local' ? values.funeral_home_email || null : null, values.delivery === 'ship' ? JSON.stringify({ ...addr, address: addrLine(addr) }) : null, localJson, now, termsVersion, now, now, o.id).run();
+  const r = await startCheckout(env, ctx.url, { order: o, kind: 'order', amountCents: o.total_cents, taxCents: tax, label: `${o.item_name} (${o.public_id})`, successPath: `/order/${pub}?t=${encodeURIComponent(t)}`, cancelPath: `/checkout/${pub}?t=${encodeURIComponent(t)}` });
   if (r.error) return again(r.error);
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${encodeURIComponent(t)}` : r.redirectUrl);
 }
@@ -98,6 +131,7 @@ async function statusGet(ctx, pub) {
   const o = await draftAuth(env, pub, t);
   if (!o) return notFound(ctx);
   const lines = JSON.parse(o.lines_json || '[]');
+  const local = o.local_json ? JSON.parse(o.local_json) : null;
   const proof = await env.DB.prepare("SELECT status FROM proofs WHERE order_id=? ORDER BY version DESC LIMIT 1").bind(o.id).first();
   let msg;
   if (o.kind === 'quote') msg = o.stage === 'quote_requested' ? 'We got your request and will reply by email with a price and a date.' : 'We sent you a quote. Check your email.';
@@ -107,7 +141,7 @@ async function statusGet(ctx, pub) {
   else if (o.stage === 'proof_sent') msg = proof?.status === 'changes_requested' ? 'We got your changes and are making a new proof.' : 'Your proof is waiting for you. Please use the link in your email.';
   else if (o.stage === 'approved') msg = 'You approved your proof. We are getting it ready to make.';
   else if (o.stage === 'in_production') msg = 'Your order is being made.';
-  else if (o.stage === 'ready') msg = o.delivery === 'pickup' ? `It is ready for pickup. ${S.pickup_address}` : 'It is ready. We will be in touch about delivery.';
+  else if (o.stage === 'ready') msg = o.delivery === 'pickup' ? `It is ready for pickup. ${S.pickup_address}` : o.delivery === 'local' ? 'It is ready. We will deliver it to the address and by the date and time you gave us.' : 'It is ready. We will be in touch about delivery.';
   else if (o.stage === 'completed') msg = 'All done. Thank you.';
   else msg = stageLabel[o.stage] || o.stage;
   const body = html`<h1>Order ${o.public_id}</h1>
@@ -116,7 +150,9 @@ async function statusGet(ctx, pub) {
   ${o.item_name ? html`<div class="row"><span>Item</span><b>${o.item_name}</b></div>` : ''}
   ${o.need_by ? html`<div class="row"><span>Needed by</span><b>${prettyYear(o.need_by)}</b></div>` : ''}
   ${o.delivery ? html`<div class="row"><span>Getting it</span><b>${deliveryLabel[o.delivery]}</b></div>` : ''}
+  ${local ? html`<div class="row"><span>Deliver to</span><b>${local.line1}, ${local.city}, ${local.state} ${local.zip}, by ${local.service_time} on ${prettyYear(local.service_date)}</b></div>` : ''}
   ${lines.map((l) => html`<div class="row"><span>${l.label} \u00d7 ${l.qty}</span><span>${money(l.line_cents)}</span></div>`)}
+  ${o.tax_cents ? html`<div class="row"><span>Tennessee sales tax (included in the total)</span><span>${money(o.tax_cents)}</span></div>` : ''}
   ${o.total_cents ? html`<div class="row total"><span>Total</span><span>${money(o.total_cents)}</span></div>
   <div class="row"><span>Payment</span><span>${o.paid_at ? 'Paid' : 'Not paid yet'}</span></div>` : ''}
 </div>
