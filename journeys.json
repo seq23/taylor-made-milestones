@@ -1,7 +1,8 @@
 {
-  "_read_me": "Taylor-Made Milestones and Heavenly Hello: what a customer comes to do, walked in a real browser on every PR (seq-bin journeys.yml). Locally both sites are one server; /cards and /card-designs are the Heavenly Hello pages. A journey never presses pay: it ends at stop_before. Find-my-order journeys came from the wave D branch; on the local server both sites answer at one address.",
+  "_read_me": "Taylor-Made Milestones (shop) and Heavenly Hello (hh): what a customer comes to do, walked in a real browser on every PR (seq-bin journeys.yml) against THIS PR's code on a local server. Two local servers run the same code: localhost:8787 is the shop, 127.0.0.1:8788 the card site (wrangler's --local-upstream sets each one's address; CARDS_HOST=127.0.0.1 for the run). A journey never presses pay: it ends at stop_before.",
   "sites": {
-    "shop": "http://localhost:8787"
+    "shop": "http://localhost:8787",
+    "hh": "http://127.0.0.1:8788"
   },
   "buy_paths": [
     "/shop",
@@ -11,7 +12,7 @@
   "journeys": [
     {
       "id": "hh-card-from-design",
-      "site": "shop",
+      "site": "hh",
       "who": "A granddaughter on her phone the week before Valentine's Day, picking a Heavenly Hello card from her late grandmother",
       "must": true,
       "steps": [
@@ -93,7 +94,7 @@
     },
     {
       "id": "hh-find-order-to-cancel",
-      "site": "shop",
+      "site": "hh",
       "who": "A buyer who ordered a sympathy card an hour ago and wants to cancel it: the Cancel button is on her order page, which she reaches through Find my order",
       "must": true,
       "steps": [
