@@ -28,7 +28,7 @@ test('sitemap lists shop pages on the shop host and only the card line\u2019s ow
   const locs = [...c.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   // The search engine adds its own question pages under /questions/ as it publishes them; they must stay on the cards host.
   const isQ = (u) => u.startsWith('https://heavenlyhello.co/questions/');
-  assert.deepEqual(locs.filter((u) => !isQ(u)), ['https://heavenlyhello.co/', ...HH_PAGES.map((p) => `https://heavenlyhello.co/${p.slug}`)]);
+  assert.deepEqual(locs.filter((u) => !isQ(u)), ['https://heavenlyhello.co/', 'https://heavenlyhello.co/card-designs', ...HH_PAGES.map((p) => `https://heavenlyhello.co/${p.slug}`)]);
   assert.ok(locs.every((u) => u.startsWith('https://heavenlyhello.co/')), 'only cards-host URLs in the cards sitemap');
 });
 
