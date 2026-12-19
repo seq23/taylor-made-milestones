@@ -6,11 +6,14 @@ import { occasionStatus, pretty } from '../lib/dates.js';
 import { cardPrice } from '../lib/pricing.js';
 import { generateDraft, AiUnavailable, TONES, TONE_LABELS } from '../lib/ai.js';
 import { startCheckout, isLocalHost, testCheckoutAllowed } from '../lib/payments.js';
-import { hit } from '../lib/db.js';
+import { hit, logEvent } from '../lib/db.js';
 import { MAX_DRAFTS_PER_CARD, MAX_CARDS_PER_ORDER } from '../lib/config.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { isTnAddress, taxFor, taxPct } from '../lib/delivery.js';
-import { draftAuth, newDraft, priceTag, backSignoff } from './common.js';
+import { draftAuth, newDraft, priceTag, backSignoff, notifyOwner } from './common.js';
+import { refundInFull } from '../lib/fulfil.js';
+import { sendEmail } from '../lib/email.js';
+import { windowOpen, cancelMinutes, holdOrder } from '../lib/cardcancel.js';
 
 const HEAVEN = { theme: 'heavenly', current: 'cards' };
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, ...HEAVEN, body: html`<h1>We couldn\u2019t find that card</h1><p><a href="/cards">Start a card</a></p>` }), 404);
@@ -104,6 +107,7 @@ function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {
   ${st.pastCutoff ? html`<label class="check"><input type="checkbox" name="late" value="1" required><span>I understand ${occ.name} is ${pretty(st.date)} and this card may arrive after it.</span></label>` : ''}
   ${tsWidget(ctx)}
   <div class="actions"><button class="btn" type="submit">Write my first draft</button></div>
+  <p class="small">Rather write the words yourself? Fill in the names above, then <button class="linkbtn" type="submit" name="write_myself" value="1" formnovalidate>write it myself</button>. You do not need to share memories, and no AI is used.</p>
 </form>`;
 }
 
@@ -126,10 +130,11 @@ async function createCard(ctx, order, occ, v, memories) {
   return r.meta.last_row_id;
 }
 
-function validateMemories(ctx, occ, v, memories) {
+// own = "Write it myself": the sender writes every line, so the memories check does not apply (names and the late tick still do).
+function validateMemories(ctx, occ, v, memories, own = false) {
   if (v.loved_one.length < 2) return 'Please tell us the name of the person you miss.';
   if (v.recipient.length < 2) return 'Please tell us who will get the card.';
-  if (memories.join(' ').length < 25) return 'Please share a little more. Even two sentences about a memory help the card sound like them.';
+  if (!own && memories.join(' ').length < 25) return 'Please share a little more. Even two sentences about a memory help the card sound like them.';
   if (occasionStatus(occ, ctx.today).pastCutoff && v.late !== '1') return 'Please tick the box to say you understand it may arrive after the date.';
   return null;
 }
@@ -145,11 +150,12 @@ async function newPost(ctx) {
   if (!rl.allowed) return again('That is a lot of cards in a short time. Please wait a few minutes.');
   if (!(await turnstileOk(ctx, fd))) return again('We couldn\u2019t confirm you are a person. Please try again.');
   if (!isEmail(v.email || '')) return again('Please check your email address.');
-  const bad = validateMemories(ctx, occ, v, memories); if (bad) return again(bad);
+  const own = v.write_myself === '1';
+  const bad = validateMemories(ctx, occ, v, own ? [] : memories, own); if (bad) return again(bad);
   const d = await newDraft(env, { kind: 'card', itemName: `${ctx.S.card_line_name} card` });
   await env.DB.prepare('UPDATE orders SET email=? WHERE id=?').bind(v.email, d.id).run();
-  const cid = await createCard(ctx, { id: d.id }, occ, v, memories);
-  return redirect(`/cards/${d.pub}/${cid}/draft?t=${q(d.token)}`);
+  const cid = await createCard(ctx, { id: d.id }, occ, v, own ? [] : memories);
+  return redirect(`/cards/${d.pub}/${cid}/draft?t=${q(d.token)}${own ? '&write=1' : ''}`);
 }
 
 async function addGet(ctx, pub) {
@@ -173,10 +179,11 @@ async function addPost(ctx, pub) {
   const again = (m) => htmlResponse(page(ctx, { title: 'Add a card', ...HEAVEN, body: html`<h1>Another card</h1>${memoryForm(ctx, occ, v, m, `/cards/${pub}/add?t=${q(t)}`, false)}` }), 400);
   if (n.n >= MAX_CARDS_PER_ORDER) return again('Three cards is the most in one order.');
   if (!(await turnstileOk(ctx, fd))) return again('We couldn\u2019t confirm you are a person. Please try again.');
-  const bad = validateMemories(ctx, occ, v, memories); if (bad) return again(bad);
+  const own = v.write_myself === '1';
+  const bad = validateMemories(ctx, occ, v, own ? [] : memories, own); if (bad) return again(bad);
   await env.DB.prepare("UPDATE payments SET status='superseded' WHERE order_id=? AND status='pending'").bind(o.id).run();
-  const cid = await createCard(ctx, o, occ, v, memories);
-  return redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}`);
+  const cid = await createCard(ctx, o, occ, v, own ? [] : memories);
+  return redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}${own ? '&write=1' : ''}`);
 }
 
 const bubbles = (turns, editable) => html`<div class="bubbles">${turns.map((t, i) => html`<div class="bubble ${t.voice}"><span class="who">${t.voice === 'loved_one' ? 'In their voice' : 'In your voice'}</span>${editable
@@ -187,13 +194,14 @@ async function draftGet(ctx, pub, cid, msg = null) {
   if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
   const left = MAX_DRAFTS_PER_CARD - c.draft_count;
   const aiDrafted = JSON.parse(c.drafts_json || '[]').length > 0;
+  const hasMemories = JSON.parse(c.memories_json || '[]').join(' ').length >= 25;
   const mine = !c.turns_json && ctx.url.searchParams.get('write') === '1';
   const turns = c.turns_json ? JSON.parse(c.turns_json) : mine ? [0, 1, 2, 3].map((i) => ({ voice: i % 2 ? 'living' : 'loved_one', text: '' })) : null;
   const body = mine ? html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Write it yourself</h1>${msg ? flash('error', msg) : ''}
 <p>Write a short back-and-forth between ${c.loved_one} and ${c.recipient}, in your own words. No AI is used. Fill in at least two lines.</p>
 <form method="post" action="/cards/${pub}/${c.id}/save?t=${q(t)}">${bubbles(turns, true)}
 <div class="actions"><button class="btn" type="submit">Save and continue</button></div></form>
-<p class="small"><a href="/cards/${pub}/${c.id}/draft?t=${q(t)}">Or have us draft it from your memories</a></p>`
+${hasMemories ? html`<p class="small"><a href="/cards/${pub}/${c.id}/draft?t=${q(t)}">Or have us draft it from your memories</a></p>` : ''}`
   : !turns
     ? html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Your first draft</h1>${msg ? flash('error', msg) : ''}
 <p>We write a short back-and-forth between ${c.loved_one} and ${c.recipient}, using only your memories. You can edit every line next.</p>
@@ -203,7 +211,7 @@ async function draftGet(ctx, pub, cid, msg = null) {
 <p>${aiDrafted ? 'These words were drafted with AI from your memories. ' : ''}Change anything that doesn\u2019t sound right. You are the author of the card.</p>
 <form method="post" action="/cards/${pub}/${c.id}/save?t=${q(t)}">${bubbles(turns, true)}
 <div class="actions"><button class="btn" type="submit">Save and continue</button></div></form>
-${left > 0 ? html`<form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="linkbtn" type="submit">Try another version (${left} of ${MAX_DRAFTS_PER_CARD} left)</button></div></form>` : html`<p class="small">You have used all ${MAX_DRAFTS_PER_CARD} drafts for this card. You can still edit every line above.</p>`}`;
+${!hasMemories ? '' : left > 0 ? html`<form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="linkbtn" type="submit">Try another version (${left} of ${MAX_DRAFTS_PER_CARD} left)</button></div></form>` : html`<p class="small">You have used all ${MAX_DRAFTS_PER_CARD} drafts for this card. You can still edit every line above.</p>`}`;
   return htmlResponse(page(ctx, { title: 'Your draft', ...HEAVEN, scripts: tsScripts(ctx), body }), msg ? 400 : 200);
 }
 
@@ -213,6 +221,8 @@ async function generate(ctx, pub, cid) {
   if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
   const fd = await formData(ctx.request);
   const back = (m) => draftGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/draft?t=${q(t)}`) }, pub, cid, m);
+  // A card started with "Write it myself" has no memories: the AI is never called with nothing to go on.
+  if (JSON.parse(c.memories_json || '[]').join(' ').length < 25) return back('There are no memories on this card for us to write from. Please write it yourself.');
   const rl = await hit(env, 'ai:' + clientIp(ctx.request), 20, 3600);
   if (!rl.allowed) return back('That is a lot of drafts in a short time. Please wait a few minutes.');
   if (!(await turnstileOk(ctx, fd))) return back('We couldn\u2019t confirm you are a person. Please try again.');
@@ -359,14 +369,62 @@ async function checkoutPost(ctx, pub) {
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${q(t)}` : r.redirectUrl);
 }
 
-async function done(ctx, pub) {
-  const { o } = await ownedCard(ctx, pub, null);
+async function cardsOf(env, o) { return (await env.DB.prepare('SELECT id, status FROM cards WHERE order_id=? ORDER BY position').bind(o.id).all()).results; }
+
+// What the order link says about cancelling: the button while the window is open, the plain facts after.
+function cancelBox(ctx, pub, t, o, cards) {
+  const S = ctx.S, mins = cancelMinutes(S), n = cards.length;
+  if (o.refunded_at) return html`<div class="notice ok"><p><b>This order is cancelled.</b> We refunded ${money(o.refunded_cents || 0)} in full to the card you paid with. Banks usually show it within 5 to 10 business days.</p></div>`;
+  const held = cards.length > 0 && cards.every((c) => c.status === 'cancelled');
+  if (held) return html`<div class="notice"><p><b>Your card is cancelled and will not be printed.</b> The refund has not gone through yet. Press the button to try it again, or email us and we will refund it by hand.</p></div>
+<form method="post" action="/cards/${pub}/cancel?t=${q(t)}"><div class="actions"><button class="btn" type="submit">Try the refund again</button></div></form>`;
+  if (cards.some((c) => c.status !== 'paid') || !windowOpen(o.paid_at, S)) return html`<p>Cancelling yourself is open for ${mins} minutes after paying, before the card is printed. That time is over. Email us and we will see what we can still do.</p>`;
+  return html`<p>Changed your mind? You can cancel ${n > 1 ? 'these cards' : 'this card'} here for a full refund within ${mins} minutes of paying, as long as ${n > 1 ? 'they have' : 'it has'} not gone to print.</p>
+<form method="post" action="/cards/${pub}/cancel?t=${q(t)}"><div class="actions"><button class="btn secondary" type="submit">${n > 1 ? `Cancel these ${n} cards` : 'Cancel this card'}</button></div></form>`;
+}
+
+async function done(ctx, pub, msg = null, status = 200) {
+  const { o, t } = await ownedCard(ctx, pub, null);
   if (!o) return notFound(ctx);
   const paid = settled(o);
+  const cards = paid ? await cardsOf(ctx.env, o) : [];
+  const live = !o.refunded_at && !cards.every((c) => c.status === 'cancelled');
   const body = paid
-    ? html`<h1>Thank you</h1><div class="notice ok"><p>We received your payment. We print your card and mail it by USPS First-Class within ${ctx.S.card_mail_days} business days, with no tracking, and we email you when it goes out.</p><p>Need to change or cancel? Email us within ${ctx.S.tok_card_cancel_minutes || '60'} minutes of paying, naming the card, and we cancel it for a full refund. After that the card is printed and cannot be cancelled.</p></div><p class="small">Order ${o.public_id}. Questions? <a href="/contact">Contact us</a>.</p>`
+    ? html`<h1>${live ? 'Thank you' : 'Your order'}</h1>${msg ? flash(status === 200 ? 'ok' : 'error', msg) : ''}${live ? html`<div class="notice ok"><p>We received your payment. We print your card and mail it by USPS First-Class within ${ctx.S.card_mail_days} business days, with no tracking, and we email you when it goes out.</p></div>` : ''}${cancelBox(ctx, pub, t, o, cards)}<p class="small">Order ${o.public_id}. Questions? <a href="/contact">Contact us</a>.</p>`
     : html`<h1>We are confirming your payment</h1><div class="notice"><p>Nothing is final until the payment is confirmed. Refresh this page in a minute. If you were not charged, <a href="/cards/${pub}/checkout?t=${q(ctx.url.searchParams.get('t') || '')}">go back to checkout</a>.</p></div>`;
-  return htmlResponse(page(ctx, { title: 'Your card order', ...HEAVEN, noindex: true, body }));
+  return htmlResponse(page(ctx, { title: 'Your card order', ...HEAVEN, noindex: true, body }), status);
+}
+
+// POST: cancel the whole order (one payment covers every card in it). The card is held first, then the money goes back; never after Cardly.
+async function cancelPost(ctx, pub) {
+  const { env, S } = ctx;
+  const { o } = await ownedCard(ctx, pub, null);
+  if (!o || !settled(o)) return notFound(ctx);
+  const rl = await hit(env, 'cardcancel:' + clientIp(ctx.request), 12, 3600);
+  if (!rl.allowed) return done(ctx, pub, 'That is a lot of tries in a short time. Please wait a few minutes.', 429);
+  if (o.refunded_at) return done(ctx, pub, 'This order is already cancelled and refunded.');
+  const cards = await cardsOf(env, o);
+  const held = cards.length > 0 && cards.every((c) => c.status === 'cancelled');
+  if (!cards.length) return done(ctx, pub, 'We could not find a card on this order. Please email us.', 400);
+  if (!held) {
+    if (!windowOpen(o.paid_at, S)) return done(ctx, pub, `Cancelling yourself is open for ${cancelMinutes(S)} minutes after paying. That time is over. Please email us.`, 400);
+    if (cards.some((c) => c.status !== 'paid' && c.status !== 'cancelled')) return done(ctx, pub, 'This card is already on its way, so it can no longer be cancelled here. Please email us.', 400);
+    if (!(await holdOrder(env, cards))) return done(ctx, pub, 'This card is already being printed or sent, so it can no longer be cancelled here. Nothing was changed and you have not been refunded. Please email us.', 400);
+  }
+  const r = await refundInFull(env, o);
+  if (!r.ok) {
+    await logEvent(env, { orderId: o.id, event: 'customer cancel: card held, refund failed' }).catch(() => {});
+    await notifyOwner(env, S, { subject: `NEEDS YOU: refund for a cancelled card (${o.public_id})`, kind: 'cardcancel', orderId: o.id,
+      body: `A customer cancelled card order ${o.public_id} within the window. The card is held and will not print, but the refund did not go through (${r.error}). Please refund it in the Stripe app.` }).catch(() => {});
+    return done(ctx, pub, 'Your card is cancelled and will not be printed, but the refund did not go through yet. Press the button to try again, or email us and we will refund it by hand.', 502);
+  }
+  const now = nowIso();
+  await env.DB.prepare("UPDATE orders SET stage='cancelled', updated_at=? WHERE id=?").bind(now, o.id).run();
+  await logEvent(env, { orderId: o.id, event: `customer cancelled and refunded ${money(r.cents)}` }).catch(() => {});
+  if (o.email) await sendEmail(env, { to: o.email, kind: 'refund', orderId: o.id, subject: `Your card is cancelled (${o.public_id})`,
+    body: `Hello,\n\nYour card order ${o.public_id} is cancelled and will not be printed. We refunded ${money(r.cents)} in full to the card you paid with. Banks usually show it within 5 to 10 business days.\n\nIf you have any questions, just reply to this email.\n\n${S.card_line_name}` }).catch(() => {});
+  await notifyOwner(env, S, { subject: `Card order cancelled by the customer (${o.public_id})`, kind: 'cardcancel', orderId: o.id, body: `The customer cancelled ${o.public_id} within the window and ${money(r.cents)} was refunded. Nothing needs doing.` }).catch(() => {});
+  return done(ctx, pub, `Your card is cancelled and ${money(r.cents)} is refunded.`);
 }
 
 export const cardRoutes = [
@@ -382,5 +440,6 @@ export const cardRoutes = [
   ['POST', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/finish$/, finishPost],
   ['GET', /^\/cards\/([A-Z0-9-]+)\/checkout$/, (ctx, p) => checkoutGet(ctx, p)],
   ['POST', /^\/cards\/([A-Z0-9-]+)\/checkout$/, checkoutPost],
-  ['GET', /^\/cards\/([A-Z0-9-]+)\/done$/, done]
+  ['GET', /^\/cards\/([A-Z0-9-]+)\/done$/, (ctx, p) => done(ctx, p)],
+  ['POST', /^\/cards\/([A-Z0-9-]+)\/cancel$/, cancelPost]
 ];
