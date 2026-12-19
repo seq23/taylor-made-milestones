@@ -264,3 +264,9 @@ test('words: the AI Disclosure carries the product-pictures line; phone nav and 
   for (const d of ['src', 'public', 'seed', 'test', 'docs']) walk(new URL('../' + d, import.meta.url).pathname);
   assert.deepEqual(bad.filter((p) => !p.endsWith('home.test.mjs')), []);
 });
+
+test('product page picture is sized by the stylesheet, so a big real photo cannot push the phone screen sideways', async () => {
+  const css = readFileSync(new URL('../public/css/app.css', import.meta.url), 'utf8');
+  assert.match(css, /\.productHead\s*\.thumb\{[^}]*max-width:100%/);
+  assert.match(css, /\.productHead\{display:grid[^}]*minmax\(0,1fr\)/);
+});

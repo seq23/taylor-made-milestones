@@ -225,3 +225,7 @@ h2[id]{scroll-margin-top:72px}
 @media (max-width:480px){.hp-spot{flex-direction:column}}
 .rel-line{display:flex;gap:8px;align-items:flex-end;margin:18px 0}.rel-fill{flex:1;border-bottom:1px solid var(--ink);min-width:60px;height:1.2em}
 @media print{.top,.tabsnav,.adminmeta,footer,.no-print{display:none!important}}
+/* product page: the picture never wider than the screen (a real photo is much larger than a phone) */
+.productHead{display:grid;gap:var(--space-4);grid-template-columns:minmax(0,1fr)}
+.productHead .thumb{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--rule)}
+@media (min-width:720px){.productHead{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
