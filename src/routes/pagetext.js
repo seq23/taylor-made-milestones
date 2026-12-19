@@ -7,6 +7,7 @@ import { flash } from '../lib/layout.js';
 import { view, guard } from './admin.js';
 import { SITE_TEXT, TEXT_BY_KEY, loadSiteText } from '../lib/sitetext.js';
 import { decide, runTool } from '../lib/allona.js';
+import { HOME_SPOTS } from '../lib/catalog-layout.js';
 
 const FOOTER_KEY = 'business_tagline'; // the footer line is a Setting; it goes through the same suggest, Apply, Undo cards (and Apply writes a settings_log row)
 const jparse = (s) => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
@@ -23,6 +24,11 @@ export function changeDetail(ch) {
   if (ch.kind === 'setting') {
     const show = (v) => (v === '' || v == null ? '(empty)' : v);
     return html`<div class="pt-pair"><div class="pt-side"><span class="pt-tag">Now</span><p>${show(ch.old_value)}</p></div><div class="pt-side after"><span class="pt-tag">After</span><p>${show(ch.new_value)}</p></div></div>`;
+  }
+  if (ch.kind === 'homepick') {
+    const spot = HOME_SPOTS.find((x) => x.id === ch.target);
+    const pic = (slug, alt) => { const sl = slug || spot?.def || ''; return /^[a-z0-9-]+$/.test(sl) ? html`<img src="/img/product/${sl}" alt="${alt}" width="240" height="240" loading="lazy">` : html`<p class="pt-none">No photo</p>`; };
+    return html`<div class="pt-pair"><div class="pt-side"><span class="pt-tag">Now</span>${pic(ch.old_value, 'The product shown there now')}</div><div class="pt-side after"><span class="pt-tag">After</span>${pic(ch.new_value, 'The product that would be shown')}</div></div>`;
   }
   if (ch.kind === 'photo') {
     const pic = (side, which) => { const k = jparse(side).photo_key; return k ? html`<img src="/admin/text/photo/${ch.id}/${which}" alt="${which === 'old' ? 'The photo there now' : 'The new photo'}" width="240" height="240" loading="lazy">` : html`<p class="pt-none">No photo yet</p>`; };
@@ -43,7 +49,7 @@ ${st === 'pending' ? html`<p class="pt-live">Not on the site yet. It goes live o
 async function screen(ctx, msg = null, kind = 'ok') {
   const { env } = ctx;
   const T = await loadSiteText(env);
-  const all = (await env.DB.prepare("SELECT * FROM ask_changes WHERE kind IN ('text','photo') OR (kind='setting' AND target IN ('business_tagline')) ORDER BY id DESC LIMIT 60").all()).results;
+  const all = (await env.DB.prepare("SELECT * FROM ask_changes WHERE kind IN ('text','photo','homepick') OR (kind='setting' AND target IN ('business_tagline')) ORDER BY id DESC LIMIT 60").all()).results;
   const waiting = all.filter((c) => c.status === 'pending');
   const recent = all.filter((c) => c.status !== 'pending').slice(0, 12);
   const pendingFooter = waiting.some((c) => c.kind === 'setting' && c.target === FOOTER_KEY);

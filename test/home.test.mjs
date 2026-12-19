@@ -142,26 +142,71 @@ test('admin Home page: uploads are checked on the real bytes (type, size), unkno
   const listed = await env.R2.list({ prefix: 'product/' }); assert.equal(listed.objects.length, 0);
 });
 
-test('admin Home page: a pick must be an active product with a photo; the settings row only ever holds real spots', async () => {
+test('admin Home page: "Suggest this one" is a suggestion; only Apply changes the page, Undo puts it back, the settings row only holds real spots', async () => {
   const env = await makeEnv(); const cookie = await login(env);
   await withPhotos(env, [...allSpotSlugs(), 'photo-magnets']);
   const pick = (spot, slug) => req(env, 'POST', '/admin/homepage/pick', { cookie, form: { spot, slug } });
   const stored = async () => (await env.DB.prepare('SELECT value FROM settings WHERE key=?').bind(HOME_SETTING).first())?.value;
-  assert.match(await text(await pick('party', 'nope-not-a-product')), /can.t be shown/); assert.equal(await stored(), undefined);
+  const cards = async () => (await env.DB.prepare("SELECT * FROM ask_changes WHERE kind='homepick' ORDER BY id").all()).results;
+  const decide_ = (id, a) => req(env, 'POST', `/admin/text/changes/${id}/${a}`, { cookie });
+  assert.match(await text(await pick('party', 'nope-not-a-product')), /can.t be shown/); assert.equal((await cards()).length, 0);
   assert.match(await text(await pick('party', 'wedding-vase')), /can.t be shown/, 'no photo');
   await env.DB.prepare("UPDATE items SET active=0 WHERE slug='photo-magnets'").run();
   assert.match(await text(await pick('party', 'photo-magnets')), /can.t be shown/, 'retired');
   assert.match(await text(await pick('bogus-spot', 'memorial-blanket')), /not on the home page/);
-  assert.equal(await stored(), undefined);
+  assert.equal(await stored(), undefined); assert.equal((await cards()).length, 0, 'a refused pick makes no card');
   await env.DB.prepare("UPDATE items SET active=1 WHERE slug='photo-magnets'").run();
-  assert.match(await text(await pick('party', 'photo-magnets')), /now shows the product you picked/);
+  // pressing the button only makes a suggestion: the page and the settings row do not change
+  const r1 = await pick('party', 'photo-magnets'); assert.equal(r1.status, 303); assert.equal(loc(r1), '/admin/text#waiting');
+  assert.equal(await stored(), undefined, 'nothing is live before Apply');
+  assert.ok(!(await get(env, '/'))[1].includes('/img/product/photo-magnets'));
+  const [c1] = await cards(); assert.equal(c1.status, 'pending'); assert.equal(c1.old_value, ''); assert.equal(c1.new_value, 'photo-magnets');
+  const [, review] = await get(env, '/admin/text', { cookie }); assert.ok(review.includes('/img/product/photo-magnets') && review.includes('Apply'), 'before and after shown with Apply');
+  await decide_(c1.id, 'apply');
   assert.deepEqual(JSON.parse(await stored()), { party: 'photo-magnets' });
-  const [, h] = await get(env, '/'); assert.ok(h.includes('/img/product/photo-magnets'));
+  assert.ok((await get(env, '/'))[1].includes('/img/product/photo-magnets'));
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM settings_log WHERE key=?").bind(HOME_SETTING).first()).n, 1, 'a settings_log row on Apply');
+  // a hand-damaged row: unknown spot ids are dropped on the next write
   await env.DB.prepare('UPDATE settings SET value=? WHERE key=?').bind(JSON.stringify({ party: 'photo-magnets', 'zzz': 'x' }), HOME_SETTING).run();
-  await pick('home', 'photo-magnets');
-  assert.deepEqual(Object.keys(JSON.parse(await stored())).sort(), ['home', 'party'], 'unknown spot ids are dropped');
-  await pick('party', '');
-  assert.deepEqual(JSON.parse(await stored()), { home: 'photo-magnets' }, 'empty pick = standard picture');
+  await pick('home', 'photo-magnets'); const [c2] = (await cards()).slice(-1); await decide_(c2.id, 'apply');
+  assert.deepEqual(Object.keys(JSON.parse(await stored())).sort(), ['home', 'party']);
+  // Undo returns the exact old pick and logs it
+  await decide_(c2.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'photo-magnets' });
+  await pick('party', ''); const c3 = (await cards()).slice(-1)[0]; assert.equal(c3.old_value, 'photo-magnets'); assert.equal(c3.new_value, '');
+  await decide_(c3.id, 'apply'); assert.deepEqual(JSON.parse(await stored()), {}, 'empty pick = standard picture');
+  await decide_(c3.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'photo-magnets' });
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM settings_log WHERE key=?").bind(HOME_SETTING).first()).n, 5);
+});
+
+test('Home page picks: a stale card is refused, a product retired before Apply is refused, Undo works after the old product is retired, signed-out is sent to sign-in', async () => {
+  const env = await makeEnv(); const cookie = await login(env);
+  await withPhotos(env, [...allSpotSlugs(), 'photo-magnets']);
+  const pick = (spot, slug) => req(env, 'POST', '/admin/homepage/pick', { cookie, form: { spot, slug } });
+  const stored = async () => (await env.DB.prepare('SELECT value FROM settings WHERE key=?').bind(HOME_SETTING).first())?.value;
+  const last = async () => (await env.DB.prepare("SELECT * FROM ask_changes WHERE kind='homepick' ORDER BY id DESC").first());
+  const decide_ = (id, a) => req(env, 'POST', `/admin/text/changes/${id}/${a}`, { cookie });
+  assert.equal(loc(await req(env, 'POST', '/admin/homepage/pick', { form: { spot: 'party', slug: 'photo-magnets' } })), '/admin/login');
+  // retired between the suggestion and Apply
+  await pick('party', 'photo-magnets'); const a = await last();
+  await env.DB.prepare("UPDATE items SET active=0 WHERE slug='photo-magnets'").run();
+  assert.match(await text(await decide_(a.id, 'apply')), /can.t be shown/); assert.equal(await stored(), undefined);
+  assert.equal((await last()).status, 'pending', 'a refused Apply leaves the card pending');
+  await env.DB.prepare("UPDATE items SET active=1 WHERE slug='photo-magnets'").run();
+  // stale: the spot changed since the card was made
+  await decide_(a.id, 'discard');
+  await pick('party', 'photo-magnets'); const b = await last();
+  await env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(HOME_SETTING, JSON.stringify({ party: 'memorial-blanket' })).run();
+  assert.match(await text(await decide_(b.id, 'apply')), /changed since/); assert.equal((await last()).status, 'stale');
+  assert.deepEqual(JSON.parse(await stored()), { party: 'memorial-blanket' });
+  // undo still works when the product it goes back to has been retired (the page falls back, never a broken tile)
+  await pick('party', 'photo-magnets'); const c = await last(); await decide_(c.id, 'apply');
+  await env.DB.prepare("UPDATE items SET active=0 WHERE slug='memorial-blanket'").run();
+  await decide_(c.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'memorial-blanket' });
+  const [r, h] = await get(env, '/'); assert.equal(r.status, 200); assert.ok(h.includes('/img/product/senior-banner'), 'the party tile falls back to its standard picture');
+  // a forged card for a spot that does not exist changes nothing
+  const ins = await env.DB.prepare("INSERT INTO ask_changes(convo,kind,target,field,label,old_value,new_value,reason,created_at) VALUES('x','homepick','nope','pick','<script>x</script>','', 'photo-magnets','',?)").bind(new Date().toISOString()).run();
+  assert.match(await text(await decide_(ins.meta.last_row_id, 'apply')), /not on the home page/);
+  assert.ok(!(await text(await req(env, 'GET', '/admin/text', { cookie }))).includes('<script>x</script>'), 'the label is escaped');
 });
 
 test('retire: the old link shows a friendly noindex page; the product leaves home, sitemap, llms.txt and checkout-health; bring back reverses it', async () => {
