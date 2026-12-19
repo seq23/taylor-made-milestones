@@ -40,7 +40,12 @@
   input.addEventListener('change', async () => {
     const files = [...input.files]; input.value = '';
     if (!files.length || !(await ensureDraft())) return;
-    for (const f of files) {
+    for (let f of files) {
+      if (window.TMMHeic) { // an iPhone HEIC becomes a JPEG here; if it cannot, say so and send nothing
+        const p = await window.TMMHeic.prepare(f, say);
+        if (p.error) { say(p.error, true); break; }
+        f = p.file;
+      }
       say('Sending ' + f.name + '\u2026');
       const fd = new FormData(); fd.append('draft', draft); fd.append('token', token); fd.append('kind', kind); fd.append('card', cardId); fd.append('file', f);
       const j = await new Promise((resolve) => {

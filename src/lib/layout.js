@@ -74,7 +74,7 @@ ${heavenly ? heavenFooter(S, L) : html`<footer class="band"><div class="in">
   <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/contact')}">Contact</a> · <a href="/order/find">Find my order</a></p>
   <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
 </div></footer>`}
-${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}${!admin && clarityId ? raw(`<script src="/js/clarity.js" data-clarity-id="${esc(clarityId)}" defer></script>`) : ''}
+${raw((admin || scripts.includes('/js/upload.js') ? ['/js/heic.js', ...scripts] : scripts).map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}${!admin && clarityId ? raw(`<script src="/js/clarity.js" data-clarity-id="${esc(clarityId)}" defer></script>`) : ''}
 </body></html>`;
   return out.toString();
 }

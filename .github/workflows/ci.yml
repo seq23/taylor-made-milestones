@@ -21,4 +21,6 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # test/heic.test.mjs opens real pages in Chromium (an iPhone photo must convert in the browser)
+      - run: npx playwright-core install --with-deps chromium
       - run: npm test

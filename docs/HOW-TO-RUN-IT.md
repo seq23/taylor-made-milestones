@@ -52,7 +52,7 @@ Do these in order, right after the shop is put online.
 
 - **The shop will not open:** wait five minutes and try again. If it is still down, tell Sequoia. Do not change settings in Cloudflare to try to fix it.
 - **An order did not arrive after a customer says they paid:** open the order in Stripe first. If Stripe shows it paid, tell Sequoia the order number.
-- **A customer's photo will not upload:** ask them to send a JPG or PNG. iPhone HEIC photos are not supported yet.
+- **A customer's photo will not upload:** iPhone (HEIC) photos are turned into JPG in the customer's own browser before they are sent, on every upload here and in the admin, so they just work. If one still will not open (a very large 48-megapixel photo, or a blocked page script), ask for a JPG or PNG copy. The converter is `public/js/vendor/libheif-bundle.js` (libheif-js 1.23.7, LGPL-3.0, our own copy, no outside site).
 - **An email did not send:** look in the Outbox tab. It will say whether it was sent.
 - **You think someone else has your password:** change it in Settings straight away.
 - **Anything else:** write down what you clicked and what you saw, and send it to Sequoia.
