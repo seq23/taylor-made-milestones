@@ -86,9 +86,20 @@ export async function verifyStripeSignature(rawBody, header, secret, now = Date.
 }
 
 // Handle a verified event. Only checkout.session.completed with payment_status "paid", matching our own row and amount, counts.
+// Pay-later methods (Klarna, Afterpay, Affirm) can finish after the customer leaves: async_payment_succeeded pays it,
+// async_payment_failed marks the attempt failed and leaves the order unpaid so they can try again. (docs.stripe.com/payments/payment-methods/dynamic-payment-methods)
 export async function handleStripeEvent(env, event) {
-  if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') return { ok: true, ignored: true };
   const s = event.data?.object || {};
+  if (event.type === 'checkout.session.async_payment_failed') {
+    const pay = await env.DB.prepare('SELECT * FROM payments WHERE provider_session_id=? AND provider=?').bind(s.id, 'stripe').first();
+    if (!pay) return { ok: false, reason: 'unknown-session' };
+    if (String(s.metadata?.order_id) !== String(pay.order_id)) return { ok: false, reason: 'order-mismatch' };
+    const up = await env.DB.prepare("UPDATE payments SET status='failed' WHERE id=? AND status='pending'").bind(pay.id).run();
+    if (!up.meta.changes) return { ok: true, ignored: true };
+    const order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(pay.order_id).first();
+    return { ok: true, failedPayment: true, pay, order };
+  }
+  if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') return { ok: true, ignored: true };
   if (s.payment_status !== 'paid') return { ok: true, ignored: true };
   const pay = await env.DB.prepare('SELECT * FROM payments WHERE provider_session_id=? AND provider=?').bind(s.id, 'stripe').first();
   if (!pay) return { ok: false, reason: 'unknown-session' };

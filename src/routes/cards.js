@@ -308,7 +308,7 @@ async function checkoutPost(ctx, pub) {
   const price = cardPrice(cards.length, S);
   if (!price || price < 50) return again('This price is not set up yet. Please contact us.');
   const now = nowIso();
-  await env.DB.prepare("UPDATE orders SET stage='awaiting_payment', total_cents=?, deposit_cents=?, balance_cents=0, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, price, now, termsVersion, now, now, o.id).run();
+  await env.DB.prepare("UPDATE orders SET stage='awaiting_payment', total_cents=?, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, now, termsVersion, now, now, o.id).run();
   const r = await startCheckout(env, ctx.url, { order: { ...o, email: o.email }, kind: 'card', amountCents: price, label: `${S.card_line_name}: ${cards.length} card${cards.length > 1 ? 's' : ''}`, successPath: `/cards/${pub}/done?t=${q(t)}`, cancelPath: `/cards/${pub}/checkout?t=${q(t)}` });
   if (r.error) return again(r.error);
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${q(t)}` : r.redirectUrl);

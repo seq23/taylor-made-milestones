@@ -157,7 +157,12 @@ async function webhook(ctx) {
   if (!(await verifyStripeSignature(raw, ctx.request.headers.get('stripe-signature'), secret))) return new Response('bad signature', { status: 400 });
   let event; try { event = JSON.parse(raw); } catch { return new Response('bad body', { status: 400 }); }
   const r = await handleStripeEvent(ctx.env, event);
-  if (r.ok && !r.ignored && !r.already) await afterPaid(ctx.env, ctx.S, r.order, r.kind);
+  if (r.ok && r.failedPayment) {
+    // The buyer's pay-later approval fell through: nothing was charged, the order stays unpaid. Tell them, and tell the shop.
+    await sendEmail(ctx.env, { to: r.order.email, kind: 'payment-failed', orderId: r.order.id, subject: `Your payment did not go through (${r.order.public_id})`,
+      body: `Hi ${r.order.customer_name || 'there'},\n\nThe payment for order ${r.order.public_id} did not go through, so nothing was charged and nothing has been made yet.\n\nYou are welcome to try again from your order page and choose a different way to pay. If you are stuck, just reply to this email and we will help.\n\n${ctx.S.store_name}` });
+    await notifyOwner(ctx.env, ctx.S, { subject: `Payment failed: ${r.order.public_id}`, body: `A pay-later payment for ${r.order.public_id} was declined. The order is still unpaid.`, kind: 'payment-failed-owner', orderId: r.order.id });
+  } else if (r.ok && !r.ignored && !r.already) await afterPaid(ctx.env, ctx.S, r.order, r.kind);
   return new Response(r.ok ? 'ok' : r.reason || 'refused', { status: r.ok ? 200 : 400 });
 }
 

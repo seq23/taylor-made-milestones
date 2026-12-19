@@ -1,0 +1,57 @@
+# How to run your shop
+
+This is for you, Brittany. It is written in plain English. You do not need to write or read any code to run the shop day to day. Everything you change lives in the admin area at **your-shop-address/admin**.
+
+## First day: set it up (about 20 minutes)
+
+Do these in order, right after the shop is put online.
+
+1. **Create your password straight away.** Open `/admin`. The very first time, it asks you to create a password. Do this the moment the shop is live. Until you do, the page lets whoever opens it first create the password, so do not wait. Use a long password (a few words together is best) and save it in your password manager.
+2. **Enter your email.** The setup asks for the email where you want order alerts. It is stored only inside the shop, never in the code. (If you ever need to change it: Settings, "Your shop".)
+3. **Turn on pay later in Stripe.** Customers can split bigger orders into four payments with Klarna, Afterpay or Affirm, and you are paid in full up front. In your own Stripe account: Dashboard, then Settings, then Payment methods, and switch on Affirm, Afterpay/Clearpay and Klarna. Try an order in Stripe's TEST mode first. The shop shows the "Pay in 4" line only on orders of $50 or more.
+4. **Check the wording in Settings and Policies.** Open Settings and read each box. Then open Policies and read each page once. Change anything that is not how you work. Nothing is final until you say so.
+5. **Name your card line.** Settings, "Card line name". The card pages will not be allowed to go live while the placeholder name "Heaven Cards" is still there.
+6. **Place one test order** with Stripe in TEST mode before you tell anyone the shop is open.
+
+## Every day (5 minutes)
+
+- Open `/admin`. The **Queue** tab shows every order and what it needs from you.
+- **New paid orders:** open the order, look at the photos and the details, then send the proof (the preview of what you will make).
+- **Proof approved:** the customer typed their name to approve it. Start making it, then move it to "Being made", then "Ready".
+- **Quote requests:** open the order and use the suggested price helper. Send your quote. The customer pays in full, and then you start.
+- You also get a short summary email at 7 in the morning.
+
+## Every week
+
+- Look at the Queue for anything older than its turnaround time.
+- Look at the **Outbox** tab. If email is not connected yet, messages wait here for you to send by hand. Once email is connected, this is just a record.
+- Look at **Settings, Recent changes** if you want to see what has been changed and when.
+
+## Before a holiday (Valentine's Day, Mother's Day, Christmas)
+
+- Open Settings and check the **order-by dates**. Customers are told these before they pay.
+- If you are busy, turn rush orders off in Settings ("Prices and rush").
+- The shop shows each product's turnaround time to the customer, so keep those honest.
+
+## How to change things
+
+- **Prices, rush fee, shipping:** Settings, "Prices and rush". Change the number and press Save. Every change is logged.
+- **Add, edit, hide or reorder a product:** the **Products** tab. Hide a product to take it off the shop without losing it. The short help line on the add-product form explains each box.
+- **Categories:** also on the Products tab.
+- **Policy pages (Terms, Privacy, Returns and Refunds, Shipping and Pickup, AI disclosure, Photo and Content Rights):** the **Policies** tab. Open a page, change the words, press Preview to see it, then Save. Every save is a new version and you can restore an older one. Blanks like your shop name or turnaround times are filled in from Settings, so you only change them once.
+- **Your password:** Settings, "Change your password". You need your current password. Forgot it? Use "Forgot password" on the sign-in page and a reset link is emailed to you.
+
+## Money
+
+- Customers pay the full price when they order. There is no deposit and no balance to collect later.
+- Payments go to your Stripe account. Refunds are done in Stripe, following your Returns and Refunds policy.
+- Stripe only shows real money when you switch it from TEST to LIVE. That switch is yours alone.
+
+## If something breaks
+
+- **The shop will not open:** wait five minutes and try again. If it is still down, tell Sequoia. Do not change settings in Cloudflare to try to fix it.
+- **An order did not arrive after a customer says they paid:** open the order in Stripe first. If Stripe shows it paid, tell Sequoia the order number.
+- **A customer's photo will not upload:** ask them to send a JPG or PNG. iPhone HEIC photos are not supported yet.
+- **An email did not send:** look in the Outbox tab. It will say whether it was sent.
+- **You think someone else has your password:** change it in Settings straight away.
+- **Anything else:** write down what you clicked and what you saw, and send it to Sequoia.
