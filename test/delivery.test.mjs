@@ -67,7 +67,7 @@ test('no delivery option or delivery fee at checkout, and the pickup spot is the
   const page = await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`));
   assert.doesNotMatch(page, /value="local"|value="delivery"|funeral_home|service_date|I-240|local delivery/i, 'no delivery radio or fields');
   assert.deepEqual([...page.matchAll(/name="delivery" value="(\w+)"/g)].map((m) => m[1]).sort(), ['pickup', 'ship']);
-  assert.match(page, /Free pickup: Walmart parking lot, 8400 US-64, Bartlett, TN 38133\. We text you a time when your order is ready\./);
+  assert.match(page, /Free pickup at a meeting spot \(not a store\): Walmart parking lot, 8400 US-64, Bartlett, TN 38133\. We text you a time when your order is ready\./);
   for (const delivery of ['local', 'delivery', 'funeral_home']) {
     const r = await post(env, o, { delivery, ...MEM, service_date: o.need, service_time: '10:00' });
     assert.equal(r.status, 400, `${delivery} is refused`);
@@ -78,8 +78,18 @@ test('no delivery option or delivery fee at checkout, and the pickup spot is the
     assert.doesNotMatch(body, /I-240|local delivery|deliver(ed)? locally|deliver locally|funeral home\./i, `${path} says nothing about local delivery`);
   }
   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('pickup_address','Free pickup: 1 Test Lot, Bartlett, TN. We text you a time.')").run();
-  assert.match(await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`)), /Free pickup: 1 Test Lot, Bartlett, TN\. We text you a time\./);
+  assert.match(await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`)), /Free pickup at a meeting spot \(not a store\): 1 Test Lot, Bartlett, TN\. We text you a time\./);
   assert.match(await text(await req(env, 'GET', '/shipping')), /1 Test Lot/);
+});
+
+// Sequoia 19 Dec 2026: the Walmart lot "reads lik thats where she works". Whatever Brittny types in Settings, it reads as a meeting spot.
+import { pickupLine as pl } from '../src/lib/delivery.js';
+test('the pickup line always reads as a meeting spot, never a workplace, with or without her own "Free pickup:" prefix', () => {
+  for (const v of ['Walmart parking lot, 8400 US-64, Bartlett, TN 38133', 'Free pickup: Walmart parking lot, 8400 US-64, Bartlett, TN 38133']) {
+    const line = pl({ pickup_address: v });
+    assert.match(line, /^Free pickup at a meeting spot \(not a store\): Walmart parking lot/);
+    assert.ok(!/Free pickup:.*Free pickup/i.test(line), 'no doubled prefix');
+  }
 });
 
 // Sequoia 19 Dec 2026: "some things have ask for a quote the first option". On a priced item, checkout is the one button; customizing is a small link.
