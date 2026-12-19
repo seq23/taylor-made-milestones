@@ -50,7 +50,7 @@ ${err ? flash('error', err) : ''}
   <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="100" required value="${val('name', it.name || '')}"></div>
   <div class="field"><label for="category">Category</label><select id="category" name="category">${cats.map((c) => html`<option value="${c.slug}"${val('category', it.category) === c.slug ? raw(' selected') : ''}>${c.name}</option>`)}</select></div>
   <div class="field"><label for="blurb">Description</label><textarea id="blurb" name="blurb" maxlength="400">${val('blurb', it.blurb || '')}</textarea></div>
-  <div class="field"><label for="photo">Photo</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">${it.photo_key ? ck('remove_photo', false, 'Remove the current photo') : html`<p class="help">No photo yet. The shop shows a plain tile.</p>`}</div>
+  <div class="field"><label for="photo">Photo</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">${it.photo_key ? ck('remove_photo', false, 'Remove the current photo') : html`<p class="help">No photo yet. The shop shows a plain tile.</p>`}</div>
   <fieldset><legend>Price</legend>
     <label class="check"><input type="radio" name="mode" value="single" ${mode === 'single' ? raw('checked') : ''}><span>One price</span></label>
     <label class="check"><input type="radio" name="mode" value="tiers" ${mode === 'tiers' ? raw('checked') : ''}><span>Amounts, like 1 for $65, 2 for $120</span></label>

@@ -50,8 +50,8 @@ ${d.status === 'retired' ? act(d, 'restore', 'Add back', 'btn small') : ''}</div
 <details class="dz-up" ${vals.name || kind === 'error' ? raw('open') : ''}><summary class="btn">Add my own design</summary>
 <form method="post" action="/admin/designs/upload" enctype="multipart/form-data">
 <div class="field"><label for="dn">Name</label><input id="dn" name="name" maxlength="60" required value="${vals.name || ''}"></div>
-<div class="field"><label for="df">Front picture (PNG or JPG)</label><input id="df" name="front" type="file" accept="image/png,image/jpeg" required><p class="help">A tall card, ${FULL_W} by ${FULL_H} px is best (5 by 7 inches with the printer's edge). Under 1,060 px wide is too small to print. Up to 15 MB.</p></div>
-<div class="field"><label for="db">Back picture (optional)</label><input id="db" name="back" type="file" accept="image/png,image/jpeg"></div>
+<div class="field"><label for="df">Front picture (PNG or JPG)</label><input id="df" name="front" type="file" accept="image/png,image/jpeg,image/heic,image/heif" required><p class="help">A tall card, ${FULL_W} by ${FULL_H} px is best (5 by 7 inches with the printer's edge). Under 1,060 px wide is too small to print. Up to 15 MB.</p></div>
+<div class="field"><label for="db">Back picture (optional)</label><input id="db" name="back" type="file" accept="image/png,image/jpeg,image/heic,image/heif"></div>
 <div class="field"><label for="ds">Style</label><select id="ds" name="style" required>${Object.entries(STYLES).map(([k, l]) => html`<option value="${k}" ${vals.style === k ? raw('selected') : ''}>${l}</option>`)}</select></div>
 <fieldset class="field"><legend>Occasions (pick every one it fits)</legend><div class="dz-occ">${occasions.map((o) => html`<label class="dz-check"><input type="checkbox" name="occ" value="${o.slug}" ${(vals.occ || []).includes(o.slug) ? raw('checked') : ''}> ${o.name}</label>`)}</div></fieldset>
 <button class="btn">Save design</button><p class="help">It saves as <b>Waiting for your OK</b>. Nothing is live until you press Keep it.</p></form></details>

@@ -61,7 +61,7 @@ ${noKey ? flash('error', html`${name} needs your Claude key before she can answe
 ${shown.length ? '' : html`<form method="post" action="/admin/ask" class="al-chips">${STARTERS.map((s) => html`<button name="q" value="${s}">${s}</button>`)}</form>`}
 <form method="post" action="/admin/ask" class="al-ask" enctype="multipart/form-data">
   <div class="field"><label for="q">Your question</label><textarea id="q" name="q" maxlength="4000" required placeholder="Ask ${name} anything about the shop"></textarea>
-  <div class="field"><label for="ph">Attach a photo (optional)</label><input id="ph" name="photo" type="file" accept="image/png,image/jpeg,image/webp"><p class="help">To put a photo on a home page tile, attach it and say which tile. She suggests it; nothing changes until you press Apply. JPG, PNG or WebP, up to 5 MB.</p></div>
+  <div class="field"><label for="ph">Attach a photo (optional)</label><input id="ph" name="photo" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif"><p class="help">To put a photo on a home page tile, attach it and say which tile. She suggests it; nothing changes until you press Apply. JPG, PNG or WebP, up to 5 MB.</p></div>
   <p class="help">She can take up to a minute on money questions. She never sends emails, refunds or charges anyone.</p></div>
   <div class="al-row"><button class="btn" type="submit">Ask ${name}</button></div>
 </form>

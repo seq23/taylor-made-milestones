@@ -253,7 +253,7 @@ ${o.refunded_cents ? html`<p><b>Refunded</b> ${money(o.refunded_cents)}${o.refun
 <section class="panel"><h2>Proof</h2>
 ${proofs.map((p) => html`<p><b>Version ${p.version}</b> \u00b7 ${p.status}${p.approved_name ? ` \u00b7 approved by ${p.approved_name} ${p.approved_at}` : ''}${p.changes_text ? html`<br>Changes asked: ${p.changes_text}` : ''}</p>`)}
 ${canProof ? html`<form method="post" action="/admin/orders/${o.id}/proof" enctype="multipart/form-data">
-<div class="field"><label for="pf">Proof images or PDF (up to 6)</label><input id="pf" name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></div>
+<div class="field"><label for="pf">Proof images or PDF (up to 6)</label><input id="pf" name="proof" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf" multiple></div>
 <div class="actions"><button class="btn" type="submit">Send proof to the customer</button></div></form>` : html`<p class="small">A proof can be sent once the payment is received.</p>`}
 ${proofFiles.length ? html`<p class="small">${proofFiles.length} proof file${proofFiles.length === 1 ? '' : 's'} stored.</p>` : ''}</section>
 ${o.kind === 'quote' || o.stage === 'quote_requested' || o.stage === 'quote_sent' ? html`<section class="panel" id="invoice"><h2>Invoice</h2>

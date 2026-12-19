@@ -56,6 +56,9 @@ export async function storeUpload(env, { orderId, cardId = null, kind, file, min
   if (buf.byteLength > caps.maxBytes) return { ok: false, error: `That file is over ${Math.round(caps.maxBytes / 1048576)} MB. Try a smaller copy.` };
   const info = allowPdf ? sniffProof(buf) : sniffImage(buf);
   if (!info) return { ok: false, error: allowPdf ? 'Please send a photo (JPG, PNG, WebP, HEIC) or a PDF.' : 'Please send a photo (JPG, PNG, WebP or HEIC).' };
+  // The card printer cannot read HEIC, so a card photo that is still a HEIC (a browser without the converter, or a client
+  // that skipped it) is refused here, at upload, and never found out at print time.
+  if (kind === 'card_photo' && info.type === 'image/heic') return { ok: false, error: 'That is an iPhone HEIC photo, and the printer needs a JPG. Please choose a JPG or PNG copy of it.' };
   // card photos are counted per card (one each); everything else per order
   const cnt = kind === 'card_photo'
     ? await env.DB.prepare("SELECT COUNT(*) n, COALESCE(SUM(bytes),0) b FROM files WHERE order_id=? AND kind=? AND card_id=? AND deleted_at IS NULL").bind(orderId, kind, cardId).first()
