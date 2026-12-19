@@ -40,7 +40,8 @@ async function screen(ctx, { msg = null, kind = 'ok', show = null, status = 200,
   const names = Object.fromEntries(occasions.map((o) => [o.slug, o.name]));
   const qs = (o) => '?' + new URLSearchParams({ show: tab, ...(occ ? { occ } : {}), ...(sty ? { style: sty } : {}), ...o }).toString();
   const act = (d, a, label, cls = 'btn small ghost') => html`<form method="post" action="/admin/designs/${d.id}/${a}"><button class="${cls}">${label}</button></form>`;
-  const card = (d) => html`<li class="dz-card" id="d${d.id}"><a class="dz-pic" href="/admin/designs/art/${d.id}/front" target="_blank" rel="noopener"><img src="/admin/designs/art/${d.id}/front?size=preview" alt="${d.name}, front of the card" loading="lazy" width="120" height="164"></a>
+  const grpOf = (x) => (x.source === 'upload' ? 0 : x.pinned ? 1 : 2);
+  const card = (d) => html`<li class="dz-card" id="d${d.id}" ${tab === 'live' ? raw(`draggable="true" data-id="${d.id}" data-grp="${grpOf(d)}"`) : ''}><a class="dz-pic" href="/admin/designs/art/${d.id}/front" target="_blank" rel="noopener"><img src="/admin/designs/art/${d.id}/front?size=preview" alt="${d.name}, front of the card" loading="lazy" width="120" height="164"></a>
 <div class="dz-main"><h3>${d.name}</h3>
 <p class="small">${d.source === 'upload' ? 'Your upload' : d.source === 'ai' ? 'AI picture' : 'Library design'} \u00b7 ${ALL_STYLES[d.style] || d.style} \u00b7 ${occasionList(d.occasions).map((s) => occasionLabel(s, names)).join(', ') || 'no occasion'}${d.pinned ? ' \u00b7 pinned to the top' : ''}</p>
 <p><span class="chip ${d.status === 'live' ? 'ok' : ''}">${STATUS_LABEL[d.status]}</span> ${d.back_key ? '' : html`<span class="chip">No back picture</span>`}</p>
@@ -69,9 +70,10 @@ ${env.RUNWARE_API_KEY ? html`<form method="post" action="/admin/designs/make">
   : html`<p class="help">Runware is not connected yet, so this button is off. Once your Runware key is added to the shop, you can make new designs here. Each press costs ${pressCost()} on your own Runware account.</p>`}</details>
 <nav class="chips dz-tabs" aria-label="Show">${TABS.map((t) => html`<a class="chip" href="/admin/designs?show=${t}" ${tab === t ? raw('aria-current="page"') : ''}>${{ waiting: 'Waiting', live: 'Live', retired: 'Retired' }[t]} (${n[TAB_STATUS[t]]})</a>`)}</nav>
 <form method="get" action="/admin/designs" class="dz-filter"><input type="hidden" name="show" value="${tab}">${sel('occ', [...occasions.map((o) => [o.slug, o.name]), ...Object.entries(OCC_EXTRA)], occ, 'Every occasion')}${sel('style', Object.entries(ALL_STYLES), sty, 'Every style')}<button class="btn small ghost">Show</button></form>
-${rows.length ? html`<ul class="dz-list">${rows.map(card)}</ul>` : html`<p class="dz-empty">${total === 0 && (occ || sty) ? 'Nothing matches that filter.' : tab === 'waiting' ? 'Nothing is waiting for your OK.' : tab === 'live' ? 'No live designs yet. Add your own above, then press Keep it.' : 'Nothing is retired.'}</p>`}
+${tab === 'live' && rows.length > 1 ? html`<p class="small">Drag a design to move it, or use Move up and Move down. Designs stay in their group: your uploads, then pinned, then the rest.</p><form method="post" action="/admin/designs/order" id="dz-order" hidden><input type="hidden" name="ids"></form>` : ''}
+${rows.length ? html`<ul class="dz-list" ${tab === 'live' ? raw('data-reorder') : ''}>${rows.map(card)}</ul>` : html`<p class="dz-empty">${total === 0 && (occ || sty) ? 'Nothing matches that filter.' : tab === 'waiting' ? 'Nothing is waiting for your OK.' : tab === 'live' ? 'No live designs yet. Add your own above, then press Keep it.' : 'Nothing is retired.'}</p>`}
 ${total > pg * PAGE ? html`<p><a class="btn ghost" href="/admin/designs${qs({ p: pg + 1 })}">Show more</a></p>` : ''}`;
-  return view(ctx, 'designs', 'Card designs', body, status);
+  return view(ctx, 'designs', 'Card designs', body, status, tab === 'live' ? ['/js/reorder.js'] : []);
 }
 
 async function upload(ctx) {
@@ -95,6 +97,22 @@ async function upload(ctx) {
   const back = await grab('back', 'back', false); if (back?.error) return bad(back.error);
   try { await addDesign(env, { name, style, occasions: occ, front, back }); } catch { return bad('That did not save. Nothing was added. Try again.'); }
   return screen(ctx, { msg: `Saved. "${name}" is waiting for your OK: press Keep it to make it live.`, show: 'waiting' });
+}
+
+// Drag to reorder (js/reorder.js): the page posts the ids it shows in their new order. Those designs keep the same places in the full order
+// (a page shows 24), just shuffled among themselves; a move that would cross a group (uploads, pinned, the rest) or a list that changed meanwhile is refused.
+async function reorder(ctx) {
+  const { env } = ctx;
+  const ids = String((await formData(ctx.request)).get('ids') || '').split(',').map((x) => toInt(x)).filter((x) => x > 0);
+  const order = galleryOrder((await env.DB.prepare("SELECT * FROM card_designs WHERE status='live'").all()).results);
+  const grp = (x) => (x.source === 'upload' ? 0 : x.pinned ? 1 : 2);
+  const at = ids.map((id) => order.findIndex((x) => x.id === id));
+  if (ids.length < 2 || new Set(ids).size !== ids.length || at.some((i) => i < 0)) return screen(ctx, { msg: 'The list changed while you were moving things, so nothing moved. Try again.', kind: 'error', status: 409, show: 'live' });
+  const slots = [...at].sort((a, b) => a - b), moved = ids.map((id) => order.find((x) => x.id === id));
+  if (slots.some((pos, k) => grp(order[pos]) !== grp(moved[k]))) return screen(ctx, { msg: 'Designs stay in their group (your uploads, then pinned, then the rest), so nothing moved.', kind: 'error', status: 400, show: 'live' });
+  slots.forEach((pos, k) => { order[pos] = moved[k]; });
+  await env.DB.batch(order.map((x, n) => env.DB.prepare('UPDATE card_designs SET sort=? WHERE id=?').bind(n, x.id)));
+  return screen(ctx, { msg: 'Saved the new order.', show: 'live' });
 }
 
 // "Make 8": one press = one Runware call on her own key (aidesigns.js). The press is the only thing that ever spends.
@@ -263,6 +281,7 @@ export const designRoutes = [
   ['GET', /^\/admin\/designs\/art\/(\d+)\/(front|back)$/, guard(art)],
   ['POST', /^\/admin\/designs\/upload$/, guard(upload)],
   ['POST', /^\/admin\/designs\/make$/, guard(make)],
+  ['POST', /^\/admin\/designs\/order$/, guard(reorder)],
   ['GET', /^\/admin\/designs\/(\d+)\/printing$/, guard((ctx, id) => setupGet(ctx, id))],
   ['POST', /^\/admin\/designs\/(\d+)\/printing$/, guard(setupPost)],
   ['GET', /^\/admin\/designs\/(\d+)\/preview\/(back)$/, guard(preview)],

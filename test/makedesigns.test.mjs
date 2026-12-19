@@ -95,3 +95,22 @@ test('Runware refuses: plain words, her key never shown, nothing saved; a short 
   env.RUNWARE_FETCH = stub({ count: 6 }).f;
   assert.match(await text(await make(env, cookie)), /6 new designs.*2 did not come out right/s);
 });
+
+test('drag to reorder: the shown designs swap places in the full order; crossing a group or a stale list moves nothing', async () => {
+  const env = await makeEnv(); const cookie = await login(env);
+  const add = (n) => env.DB.prepare("INSERT INTO card_designs(name,source,style,occasions,status,sort,front_key,front_type,width,height,created_at,updated_at) VALUES(?,'library','soft',',sympathy,','live',?,'k','image/png',1,1,'x','x')").bind('D' + n, n).run();
+  for (let n = 1; n <= 3; n++) await add(n);
+  const [a, b, c] = (await env.DB.prepare("SELECT id FROM card_designs WHERE status='live' ORDER BY sort").all()).results;
+  const page = await text(await req(env, 'GET', '/admin/designs?show=live', { cookie }));
+  assert.match(page, /js\/reorder\.js/); assert.match(page, /draggable="true"/); assert.match(page, /Move up/, 'Move up and down stay for keyboards and phones');
+  const send = (ids, ck = cookie) => { const f = new FormData(); f.set('ids', ids.join(',')); return req(env, 'POST', '/admin/designs/order', { form: f, cookie: ck }); };
+  const sorts = async () => (await env.DB.prepare("SELECT id FROM card_designs WHERE status='live' ORDER BY sort").all()).results.map((r) => r.id);
+  assert.equal((await send([b.id, a.id, c.id])).status, 200);
+  assert.deepEqual(await sorts(), [b.id, a.id, c.id]);
+  await env.DB.prepare('UPDATE card_designs SET pinned=1 WHERE id=?').bind(c.id).run();
+  const before = await sorts();
+  assert.equal((await send([b.id, c.id])).status, 400, 'a pinned one cannot be dropped among the rest');
+  assert.equal((await send([b.id, 999999])).status, 409, 'a list that changed meanwhile');
+  assert.deepEqual(await sorts(), before, 'refused moves change nothing');
+  assert.equal((await send([a.id, b.id], null)).status, 303, 'signed-out: sent to sign in');
+});
