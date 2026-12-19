@@ -10,6 +10,12 @@ export const SITE_TEXT = [
   { key: 'home_kicker', site: 'tmm', where: 'Home page, small gold line at the top', max: 90, def: 'Handmade in Tennessee, one order at a time' },
   { key: 'home_hero', site: 'tmm', where: 'Home page, the sentence under the big heading', max: 240, def: 'Keepsakes made by hand, for the moments you want to keep. Pick the date you need it, send your photos, and approve a proof before anything is made.' },
   { key: 'home_custom', site: 'tmm', where: 'Home page, the "Something else in mind?" card', max: 240, def: 'Weddings, birthdays, team colors, church events. Tell us what you are picturing and we will design it.' },
+  // Written by Brittny only: nothing about About or Questions was ever on the page, so the standard text is "nothing" and the block stays hidden until she applies her own words.
+  { key: 'home_about', site: 'tmm', optional: true, where: 'Home page, the "Who makes this" paragraph (hidden until you write it)', max: 600, def: '' },
+  ...[1, 2, 3].flatMap((n) => [
+    { key: `home_faq_${n}_q`, site: 'tmm', optional: true, where: `Home page, question ${n} under "Questions people ask" (shows only with its answer)`, max: 120, def: '' },
+    { key: `home_faq_${n}_a`, site: 'tmm', optional: true, where: `Home page, answer ${n} under "Questions people ask"`, max: 500, def: '' }
+  ]),
   { key: 'hh_lede', site: 'hh', where: 'Heavenly Hello home page, the line under the name', max: 180, def: 'A card for someone you love, written from your memories of someone you miss.' }
 ];
 export const TEXT_BY_KEY = Object.fromEntries(SITE_TEXT.map((t) => [t.key, t]));
@@ -19,6 +25,7 @@ export function checkText(key, raw) {
   const t = TEXT_BY_KEY[key];
   if (!t) return { error: 'That line can\u2019t be changed here.' };
   const v = clean(raw, 2000).replace(/\s+/g, ' ');
+  if (!v && t.optional) return { value: '' };
   if (!v) return { error: 'The new line is empty. To go back to the standard text, type the standard text or use Undo on a past change.' };
   if (v.length > t.max) return { error: `That is ${v.length} characters; this line holds at most ${t.max}. Shorten it.` };
   if (/\$\s?\d|\d\s?(dollars|usd)\b/i.test(v)) return { error: 'Prices are not changed here. Change a price in Products or Settings.' };

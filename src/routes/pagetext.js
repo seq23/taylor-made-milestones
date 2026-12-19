@@ -2,12 +2,13 @@
 // typing a line makes a SUGGESTION (a row in ask_changes, the same list Allona's suggestions use); it shows what the page says now
 // and what it would say, and only Apply puts it on the site. Undo puts the exact old value back. The same cards show on /admin/ask.
 // Docs: Cloudflare D1 https://developers.cloudflare.com/d1/worker-api/ · R2 https://developers.cloudflare.com/r2/api/workers/workers-api-reference/
-import { html, redirect, formData, field, toInt } from '../lib/util.js';
+import { html, raw, redirect, formData, field, toInt } from '../lib/util.js';
 import { flash } from '../lib/layout.js';
 import { view, guard } from './admin.js';
 import { SITE_TEXT, TEXT_BY_KEY, loadSiteText } from '../lib/sitetext.js';
 import { decide, runTool } from '../lib/allona.js';
 
+const FOOTER_KEY = 'business_tagline'; // the footer line is a Setting; it goes through the same suggest, Apply, Undo cards (and Apply writes a settings_log row)
 const jparse = (s) => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 const SAFE_R2 = /^product\/[A-Za-z0-9_.-]+$/;
 const STATUS = { pending: '', applied: 'On the site now.', discarded: 'Discarded. Nothing changed.', undone: 'Undone. The old one is back.', stale: 'Not applied: it was changed since. Suggest it again.', applying: 'Working on it.', undoing: 'Working on it.' };
@@ -16,7 +17,11 @@ const STATUS = { pending: '', applied: 'On the site now.', discarded: 'Discarded
 export function changeDetail(ch) {
   if (ch.kind === 'text') {
     const t = TEXT_BY_KEY[ch.target];
-    const show = (v) => (v === '' || v == null ? (t ? t.def : '') : v);
+    const show = (v) => (v === '' || v == null ? (t && t.def ? t.def : '(nothing: this block is hidden)') : v);
+    return html`<div class="pt-pair"><div class="pt-side"><span class="pt-tag">Now</span><p>${show(ch.old_value)}</p></div><div class="pt-side after"><span class="pt-tag">After</span><p>${show(ch.new_value)}</p></div></div>`;
+  }
+  if (ch.kind === 'setting') {
+    const show = (v) => (v === '' || v == null ? '(empty)' : v);
     return html`<div class="pt-pair"><div class="pt-side"><span class="pt-tag">Now</span><p>${show(ch.old_value)}</p></div><div class="pt-side after"><span class="pt-tag">After</span><p>${show(ch.new_value)}</p></div></div>`;
   }
   if (ch.kind === 'photo') {
@@ -38,15 +43,20 @@ ${st === 'pending' ? html`<p class="pt-live">Not on the site yet. It goes live o
 async function screen(ctx, msg = null, kind = 'ok') {
   const { env } = ctx;
   const T = await loadSiteText(env);
-  const all = (await env.DB.prepare("SELECT * FROM ask_changes WHERE kind IN ('text','photo') ORDER BY id DESC LIMIT 60").all()).results;
+  const all = (await env.DB.prepare("SELECT * FROM ask_changes WHERE kind IN ('text','photo') OR (kind='setting' AND target IN ('business_tagline')) ORDER BY id DESC LIMIT 60").all()).results;
   const waiting = all.filter((c) => c.status === 'pending');
   const recent = all.filter((c) => c.status !== 'pending').slice(0, 12);
+  const pendingFooter = waiting.some((c) => c.kind === 'setting' && c.target === FOOTER_KEY);
   const pendingBy = new Set(waiting.filter((c) => c.kind === 'text').map((c) => c.target));
   const edit = (t) => html`<form method="post" action="/admin/text/propose" class="pt-edit"><input type="hidden" name="key" value="${t.key}">
-<div class="field"><label for="t-${t.key}">${t.where}</label><textarea id="t-${t.key}" name="new_text" maxlength="${t.max}" required>${T(t.key)}</textarea>
+<div class="field"><label for="t-${t.key}">${t.where}</label><textarea id="t-${t.key}" name="new_text" maxlength="${t.max}"${t.optional ? '' : raw(' required')}>${T(t.key)}</textarea>
 <p class="help">Up to ${t.max} letters. No prices here.${t.site === 'hh' ? ' Plain, gentle words: never a real message from the person who died, and no promise a card cures grief.' : ''}${pendingBy.has(t.key) ? ' A suggestion for this line is already waiting above.' : ''}</p></div>
 <button class="btn small">Suggest this change</button></form>`;
-  const group = (site, title) => html`<h3>${title}</h3>${SITE_TEXT.filter((t) => t.site === site).map(edit)}`;
+  const footer = html`<form method="post" action="/admin/text/propose" class="pt-edit"><input type="hidden" name="key" value="${FOOTER_KEY}">
+<div class="field"><label for="t-footer">Footer line (every page of the shop, under the shop name)</label><textarea id="t-footer" name="new_text" maxlength="300" required>${ctx.S.business_tagline}</textarea>
+<p class="help">Up to 300 letters. No prices here.${pendingFooter ? ' A suggestion for this line is already waiting above.' : ''}</p></div>
+<button class="btn small">Suggest this change</button></form>`;
+  const group = (site, title) => html`<h3>${title}</h3>${SITE_TEXT.filter((t) => t.site === site).map(edit)}${site === 'tmm' ? footer : ''}`;
   const body = html`<link rel="stylesheet" href="/css/pagetext.css">
 <h1>Page text</h1>${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <p>Change a few lines of words on the shop and the card page. Press <b>Suggest this change</b> and it shows here with the old and the new words. <b>Nothing changes on the site until you press Apply</b>, and Undo brings the old words back. Photos for the home page are suggested on <a href="/admin/homepage">Home page</a> and show here too.</p>
@@ -62,7 +72,9 @@ ${recent.length ? recent.map((c) => changeCard(c, '/admin/text/changes')) : html
 async function propose(ctx) {
   const fd = await formData(ctx.request);
   const key = String(fd.get('key') || '');
-  const r = await runTool(ctx.env, ctx.S, 'manual', 'propose_text_change', { key, new_text: field(fd, 'new_text', 2000), reason: 'Brittny typed this' });
+  const r = key === FOOTER_KEY
+    ? await runTool(ctx.env, ctx.S, 'manual', 'propose_setting_change', { key, new_value: field(fd, 'new_text', 300), reason: 'Brittny typed this' })
+    : await runTool(ctx.env, ctx.S, 'manual', 'propose_text_change', { key, new_text: field(fd, 'new_text', 2000), reason: 'Brittny typed this' });
   if (r.error) return screen(ctx, r.error, 'error');
   return redirect('/admin/text#waiting');
 }
