@@ -55,3 +55,6 @@ Do these in order, right after the shop is put online.
 - **An email did not send:** look in the Outbox tab. It will say whether it was sent.
 - **You think someone else has your password:** change it in Settings straight away.
 - **Anything else:** write down what you clicked and what you saw, and send it to Sequoia.
+
+## Visitor recordings (Microsoft Clarity)
+Both sites send anonymous visit recordings to Microsoft Clarity (free) from public pages only. Sign in at clarity.microsoft.com to watch them. It is never loaded in the admin, on checkout, order, proof or payment pages, or on a card once it has been started. Typed text is always hidden. The privacy page says so. To stop it, remove the site from `CLARITY_PROJECTS` in `src/lib/clarity.js` and deploy.

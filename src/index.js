@@ -17,13 +17,16 @@ import { seoRoutes } from './routes/seo.js';
 import { policyAdminRoutes } from './routes/policies-admin.js';
 import { allonaRoutes } from './routes/allona.js';
 import { runScheduled } from './jobs.js';
+import { clarityCsp } from './lib/clarity.js';
 
 const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...cardlyRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes];
 
-export function securityHeaders(env) {
+// Microsoft Clarity (visitor recordings) is allowed only on pages that may load it (clarityCsp): never /admin, checkout, order or proof pages.
+export function securityHeaders(env, pathname = '', search = '') {
+  const cl = pathname && clarityCsp(pathname, search) ? ' https://*.clarity.ms' : '';
   const ts = env.TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
   return {
-    'content-security-policy': `default-src 'self'; script-src 'self'${ts}; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src ${ts ? 'https://challenges.cloudflare.com' : "'none'"}; form-action 'self' https://checkout.stripe.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'`,
+    'content-security-policy': `default-src 'self'; script-src 'self'${ts}${cl}; style-src 'self'; img-src 'self' data: blob:${cl}; font-src 'self'; connect-src 'self'${cl}; frame-src ${ts ? 'https://challenges.cloudflare.com' : "'none'"}; form-action 'self' https://checkout.stripe.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'`,
     'strict-transport-security': 'max-age=31536000',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
@@ -50,7 +53,7 @@ export async function handle(request, env, ctx0 = {}) {
   // www.<domain> is one address with the bare domain: send it there for good (search engines keep one copy).
   if (url.hostname.startsWith('www.')) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
   if (env.CARDS_HOST && url.hostname === env.CARDS_HOST && path === '/') path = '/cards';
-  const hdrs = securityHeaders(env);
+  const hdrs = securityHeaders(env, path, url.search);
   const finish = (res) => { const r = new Response(res.body, res); for (const [k, v] of Object.entries(hdrs)) r.headers.set(k, v); return r; };
   try {
     if (!['GET', 'POST'].includes(method)) return finish(new Response('Method not allowed', { status: 405 }));

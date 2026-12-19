@@ -20,6 +20,7 @@ To make, deliver and support your order, to answer you, to keep tax records, and
 - **Resend:** sends our emails, like proofs and order updates.
 - **Cardly:** prints and mails {{card_line_name}} cards; gets the card design, the recipient's name and address.
 - **Anthropic (Claude):** suggests card drafts from the details you type; does not use them to train its AI.
+- **Microsoft Clarity:** free visitor analytics on our public pages (see Cookies and analytics below).
 - **USPS and our shipping label service:** your name and address to deliver your package.
 
 We do not sell your information or share it for advertising. We may share it if the law requires it.
@@ -34,8 +35,8 @@ We do not sell your information or share it for advertising. We may share it if 
 - Contact us {{contact_how}} to see, correct or delete your information. We finish within {{deletion_response_days}} days. We may keep what the law requires (like tax records).
 - Unsubscribe from marketing emails with the link in any of them. We stop within {{optout_business_days}} business days. Order emails (proofs, receipts, shipping) still come while you have an order.
 
-### Cookies
-We use only the cookies the site needs to work: your cart, checkout, and a security check against bots. No ad trackers and no selling of browsing data.
+### Cookies and analytics
+We use the cookies the site needs to work: your cart, checkout, and a security check against bots. On our public pages we also use Microsoft Clarity, a free analytics tool that shows us where visitors tap and scroll, so we can make the site easier to use. Clarity sets its own cookies and receives the pages you view and how you move around them. It is turned off in our admin and on the checkout, order, proof and payment pages, and on a card once you have started it, and it never records what you type. No ad trackers and no selling of browsing data.
 
 ### Children
 Our site is for adults. We do not knowingly collect information from children under 13. Photos or names of children that a parent or family member sends for an order are used only for that order and never posted.

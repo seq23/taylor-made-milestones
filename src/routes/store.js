@@ -142,7 +142,7 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const bnpl = !isQuote && firstPrice(cfg) >= toInt(S.bnpl_note_min_cents, 5000) ? html`<p class="small bnpl">Pay in 4 with Klarna, Afterpay or Affirm at checkout, where your bank or card offers it.</p>` : '';
   return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${bnpl}${shipHint}${item.customizable ? html`<div class="invite"><p>${CUSTOM_INVITE}</p><p><a class="btn ghost" href="/custom?item=${item.slug}">Customize this</a></p></div>` : ''}</div></div>
 ${error ? flash('error', error) : ''}
-<form method="post" action="/shop/${item.slug}" data-form novalidate>
+<form method="post" action="/shop/${item.slug}" data-form data-clarity-mask="true" novalidate>
   <input type="hidden" name="draft" value="${v.draft || ''}"><input type="hidden" name="token" value="${v.token || ''}">
   ${isQuote && item.kind === 'pickup_quote' ? html`<div class="notice"><p><b>Pickup only.</b> We don\u2019t ship this item. We\u2019ll tell you the pickup address when your order is ready.</p></div>` : ''}
   <div class="datebox">

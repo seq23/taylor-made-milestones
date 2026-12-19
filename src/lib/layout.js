@@ -1,4 +1,5 @@
 import { html, raw, esc } from './util.js';
+import { clarityIdFor, clarityMaskPath } from './clarity.js';
 import { POLICY_PAGES } from "./policies.js";
 import { bannerOccasion, pretty } from './dates.js';
 import { isLocalHost } from './payments.js';
@@ -45,6 +46,7 @@ export function page(ctx, { title, body, theme = '', wide = false, admin = false
       <a href="${L.shop('/contact')}"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
       <a class="nav-cta" href="${L.shop('/custom')}"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a>
       <a class="nav-cards" href="${L.cards}"${current === 'cards' ? raw(' aria-current="page"') : ''}><span class="nav-app-name">${S.card_line_short}</span><span class="nav-app-sub">Cards app ${raw('&#8599;')}</span></a></nav>`;
+  const clarityId = admin ? '' : clarityIdFor(ctx.url);
   const preview = ctx.preview
     ? html`<div class="preview-flag">Local preview. Every order here is a TEST: nothing is charged.</div>` : '';
   const out = html`<!doctype html>
@@ -65,13 +67,13 @@ ${heavenly ? heavenHeader(S, L) : html`<header class="top"><div class="top-in">
   <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}">${admin && side === 'hh' ? html`<img class="hh-logo" src="/img/logo/hh-wordmark.svg" alt="" width="143" height="40">` : html`<img class="logo" src="/img/logo/tmm-horizontal-on-dark.svg" alt="" width="146" height="44">`}</a>${nav}
 </div></header>`}
 ${lead}
-<main id="main"${wide ? raw(' class="wide"') : ''}>${body}</main>
+<main id="main"${wide ? raw(' class="wide"') : ''}${!admin && clarityMaskPath(ctx.url?.pathname) ? raw(' data-clarity-mask="true"') : ''}>${body}</main>
 ${heavenly ? heavenFooter(S, L) : html`<footer class="band"><div class="in">
   <p><b>${S.store_name}</b>. ${S.business_tagline}</p>
   <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/contact')}">Contact</a></p>
   <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
 </div></footer>`}
-${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}
+${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}${!admin && clarityId ? raw(`<script src="/js/clarity.js" data-clarity-id="${esc(clarityId)}" defer></script>`) : ''}
 </body></html>`;
   return out.toString();
 }

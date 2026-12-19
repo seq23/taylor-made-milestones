@@ -128,7 +128,20 @@ export async function ensurePolicies(env) {
 // saved page as a NEW version (history kept, restorable) through savePolicy, and ONLY when the page still holds the exact
 // seeded text it replaces. If she has edited that part, nothing is touched. Each upgrade runs once (a settings row remembers it).
 const SHIP_TIERS = /We ship to \{\{ship_countries\}\} only\. Flat rates, charged at checkout:\n- Small items[^\n]*\n- Medium items[^\n]*\n- Large items[^\n]*\n- Tables, trays and table bundles: pickup, or shipping by quote\.\n/;
+// Microsoft Clarity (19 Dec 2026): the privacy page must name it before it records anyone, and the old "only the cookies the site needs"
+// sentence would be false. The exact seeded sentence is replaced; if she changed that part, the analytics paragraph is added at the end instead.
+const OLD_COOKIES = '### Cookies\nWe use only the cookies the site needs to work: your cart, checkout, and a security check against bots. No ad trackers and no selling of browsing data.\n';
+const ANTHROPIC_LINE = '- **Anthropic (Claude):** suggests card drafts from the details you type; does not use them to train its AI.\n';
+export const CLARITY_BULLET = '- **Microsoft Clarity:** free visitor analytics on our public pages (see Cookies and analytics below).\n';
+export const CLARITY_COOKIES = '### Cookies and analytics\nWe use the cookies the site needs to work: your cart, checkout, and a security check against bots. On our public pages we also use Microsoft Clarity, a free analytics tool that shows us where visitors tap and scroll, so we can make the site easier to use. Clarity sets its own cookies and receives the pages you view and how you move around them. It is turned off in our admin and on the checkout, order, proof and payment pages, and on a card once you have started it, and it never records what you type. No ad trackers and no selling of browsing data.\n';
+function clarityPrivacy(body) {
+  if (/Microsoft Clarity/i.test(body)) return null; // she already names it
+  let b = body.includes(OLD_COOKIES) ? body.replace(OLD_COOKIES, () => CLARITY_COOKIES) : body.replace(/\n*$/, '\n\n') + CLARITY_COOKIES;
+  if (b.includes(ANTHROPIC_LINE)) b = b.replace(ANTHROPIC_LINE, (m) => m + CLARITY_BULLET);
+  return b;
+}
 export const POLICY_UPGRADES = [
+  { id: 'clarity_privacy_2026_12_19', slug: 'privacy', note: 'Names Microsoft Clarity analytics', apply: clarityPrivacy },
   { id: 'ship_flat_2026_12_19', slug: 'shipping', note: 'One flat shipping rate',
     apply: (body) => SHIP_TIERS.test(body) ? body.replace(SHIP_TIERS, () => 'We ship to {{ship_countries}} only. Shipping is one flat rate of {{ship_flat}} per order, charged at checkout, whatever the size of the item. Tennessee sales tax is added where it applies.\n- Tables, trays and table bundles: pickup, or shipping by quote.\n') : null }
 ];
