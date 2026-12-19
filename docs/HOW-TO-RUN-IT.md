@@ -19,6 +19,7 @@ Do these in order, right after the shop is put online.
 - **New paid orders:** open the order, look at the photos and the details, then send the proof (the preview of what you will make).
 - **Proof approved:** the customer typed their name to approve it. Start making it, then move it to "Being made", then "Ready".
 - **Invoices:** Invoices tab, then New invoice (name, plus a phone or email). On the order, type each line (what, how many, price each), tick shipping (flat fee from Settings) and Tennessee sales tax if it applies, press Check the total, then Send the invoice. The server works out the tax and total; the customer gets an email and/or you text the link. They pay in full, and then you start. Pages: /admin/invoices.
+- **Card designs (Heavenly Hello):** Heavenly Hello, then Designs. Add my own design (front picture, optional back, a style, every occasion it fits), then press Keep it to make it live. Retire hides a design and never deletes it; Add back returns it exactly as it was. Your uploads show first, then pinned designs, then the rest. Pictures must be PNG or JPG about 2125 by 2913 px (under 1060 px wide is refused, under 2125 warns it may print soft, 15 MB at most). Nothing here is public yet: the public gallery does not read this list. Page: /admin/designs.
 - You also get a short summary email at 7 in the morning.
 
 ## Every week
