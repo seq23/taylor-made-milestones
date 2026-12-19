@@ -61,4 +61,6 @@ export const STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready
 export const deliveryLabel = { pickup: 'Pickup', ship: 'Shipped' };
 export { json };
 // The one line printed on the back of every card (admin print sheet and the buyer's preview both use it).
-export const backSignoff = (sender, lovedOne) => `Written with love by ${sender || '\u2026'}, imagining a conversation with ${lovedOne}.`;
+export const backSignoff = (sender, lovedOne, lang = 'en') => lang === 'es'
+  ? `Escrito con amor por ${sender || '\u2026'}, imaginando una conversación con ${lovedOne}.`
+  : `Written with love by ${sender || '\u2026'}, imagining a conversation with ${lovedOne}.`;

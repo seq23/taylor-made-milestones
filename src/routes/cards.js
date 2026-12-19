@@ -15,7 +15,7 @@ import { refundInFull } from '../lib/fulfil.js';
 import { sendEmail } from '../lib/email.js';
 import { publicGallery } from '../lib/library.js';
 import { resolveDesign, designsFor, isRef } from '../lib/pick.js';
-import { designGrid, designStrip, frontPreview, slotClass, verseOf } from '../lib/pickui.js';
+import { designGrid, designStrip, frontPreview, hasPhotoSpot, verseOf } from '../lib/pickui.js';
 import { windowOpen, cancelMinutes, holdOrder } from '../lib/cardcancel.js';
 
 const HEAVEN = { theme: 'heavenly', current: 'cards' };
@@ -124,6 +124,7 @@ function memoryForm(ctx, occ, v = {}, err = null, action, first = true, design =
     <div class="field"><label for="m3">${sym ? 'What you want the person who is grieving to know' : 'What you wish you could tell them'}</label><textarea id="m3" name="m3" maxlength="700">${v.m3 || ''}</textarea></div>
     <div class="field"><label for="how_they_talked">How they talked (optional)</label><input id="how_they_talked" name="how_they_talked" type="text" maxlength="200" value="${v.how_they_talked || ''}" placeholder="Short sentences, teased a lot, called everyone honey"></div>
     <div class="field"><label for="tone">Tone</label><select id="tone" name="tone">${Object.entries(TONE_LABELS).map(([k, l]) => html`<option value="${k}"${(v.tone || 'warm') === k ? raw(' selected') : ''}>${l}</option>`)}</select></div>
+    <div class="field"><label for="lang">Card language</label><select id="lang" name="lang"><option value="en"${v.lang === 'es' ? '' : raw(' selected')}>English</option><option value="es"${v.lang === 'es' ? raw(' selected') : ''}>Español (Spanish)</option></select><p class="help">The letter, the back and the design's words are all printed in this language.</p></div>
   </fieldset>
   ${first ? html`<div class="field"><label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" value="${v.email || ''}" required><p class="help">We send your receipt here.</p></div>` : ''}
   ${st.pastCutoff ? html`<label class="check"><input type="checkbox" name="late" value="1" required><span>I understand ${occ.name} is ${pretty(st.date)} and this card may arrive after it.</span></label>` : ''}
@@ -190,8 +191,8 @@ async function readMemoryForm(fd) {
 
 async function createCard(ctx, order, occ, v, memories, design = null) {
   const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(order.id).first();
-  const r = await ctx.env.DB.prepare("INSERT INTO cards(order_id,position,occasion_id,occasion_name,loved_one,recipient_calls_them,recipient,they_call_recipient,relationship,memories_json,tone,how_they_talked,recipient_minor,created_at,design_ref) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .bind(order.id, n.n + 1, occ.id, occ.name, v.loved_one, v.recipient_calls_them || null, v.recipient, v.they_call_recipient || null, v.relationship || null, JSON.stringify(memories), Object.hasOwn(TONES, v.tone) ? v.tone : 'warm', v.how_they_talked || null, v.minor === '1' ? 1 : 0, nowIso(), design?.ref ?? null).run();
+  const r = await ctx.env.DB.prepare("INSERT INTO cards(order_id,position,occasion_id,occasion_name,loved_one,recipient_calls_them,recipient,they_call_recipient,relationship,memories_json,tone,how_they_talked,recipient_minor,created_at,design_ref,design_rev,lang) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(order.id, n.n + 1, occ.id, occ.name, v.loved_one, v.recipient_calls_them || null, v.recipient, v.they_call_recipient || null, v.relationship || null, JSON.stringify(memories), Object.hasOwn(TONES, v.tone) ? v.tone : 'warm', v.how_they_talked || null, v.minor === '1' ? 1 : 0, nowIso(), design?.ref ?? null, design?.rev ?? null, v.lang === 'es' ? 'es' : 'en').run();
   return r.meta.last_row_id;
 }
 
@@ -282,7 +283,7 @@ async function changeDesignPost(ctx, pub, cid) {
   const fd = await formData(ctx.request);
   const slug = ctx.occasions.find((x) => x.id === c.occasion_id)?.slug || '';
   const design = await resolveDesign(ctx.env, field(fd, 'd', 90), slug, c.design_ref || '');
-  await ctx.env.DB.prepare("UPDATE cards SET design_ref=? WHERE id=? AND status='draft'").bind(design?.ref ?? null, c.id).run();
+  await ctx.env.DB.prepare("UPDATE cards SET design_ref=?, design_rev=? WHERE id=? AND status='draft'").bind(design?.ref ?? null, design?.rev ?? null, c.id).run();
   return redirect(BACKS[backKey(ctx)](pub, c.id, t));
 }
 
@@ -374,14 +375,14 @@ async function finishGet(ctx, pub, cid, msg = null, v = null) {
   const a = v || { ...JSON.parse(c.address_json || '{}'), sender_name: c.sender_name || '', back_line: c.back_line || '', attest_family: c.attest_family, attest_welcome: c.attest_welcome, attest_read: c.attest_read };
   const photo = await ctx.env.DB.prepare("SELECT id,filename FROM files WHERE card_id=? AND kind='card_photo' AND deleted_at IS NULL").bind(c.id).first();
   const cd = await cardDesign(ctx, c), strip = designStrip(cd.d, changeLink(pub, c, t, 'finish'), cd.gone);
-  const flat = cd.d && !slotClass(cd.d.ref); // an uploaded design is a finished picture: no photo goes on it
+  const flat = cd.d && !hasPhotoSpot(cd.d); // a design with no photo spot (an upload Brittny marked none for) is a finished picture: no photo goes on it
   const photoSrc = photo ? `/api/photo/${pub}/${photo.id}?t=${q(t)}` : '';
-  const verse = cd.d ? verseOf(cd.d.ref) : '';
+  const verse = cd.d ? verseOf(cd.d, c.lang) : '';
   const body = html`${steps(4, strip)}<h1>Finish your card</h1>${msg ? flash('error', msg) : ''}
 <div class="mock">
   <div class="panel"><p class="cap">Front</p>${cd.d ? frontPreview(cd.d, photoSrc) : html`${photo ? html`<img alt="Your photo" src="${photoSrc}">` : ''}<p class="front-title">${c.occasion_name}</p>`}</div>
   <div class="panel"><p class="cap">Inside</p>${bubbles(turns, false)}</div>
-  <div class="panel"><p class="cap">Back, as it will be printed</p>${a.back_line || verse ? html`<p class="backline">${a.back_line || verse}</p>` : ''}<p class="signoff">${backSignoff(a.sender_name, c.loved_one)}</p><p class="small">${ctx.S.card_line_name} \u00b7 ${ctx.S.card_line_domain}</p></div>
+  <div class="panel"><p class="cap">Back, as it will be printed</p>${a.back_line || verse ? html`<p class="backline">${a.back_line || verse}</p>` : ''}<p class="signoff">${backSignoff(a.sender_name, c.loved_one, c.lang)}</p><p class="small">${ctx.S.card_line_name} \u00b7 ${ctx.S.card_line_domain}</p></div>
 </div>
 <form method="post" action="/cards/${pub}/${c.id}/finish?t=${q(t)}" novalidate>
   <input type="hidden" name="draft" value="${pub}"><input type="hidden" name="token" value="${t}">

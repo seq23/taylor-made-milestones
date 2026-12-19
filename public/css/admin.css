@@ -50,3 +50,10 @@ body.side-shop .adminbar{border-bottom-color:var(--rule)}
 .dz-filter{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} .dz-filter select{min-height:44px;max-width:100%}
 .dz-empty{padding:var(--space-4);border:1.5px dashed var(--rule);border-radius:12px}
 @media (max-width:420px){.dz-card{flex-direction:column}.dz-pic{flex-basis:auto}.dz-pic img{width:120px}}
+/* Print setup: mark the photo spot and words area on the design */
+.dz-mark{display:block;width:100%;max-width:320px;aspect-ratio:135/185;border:1.5px solid var(--rule);border-radius:10px;touch-action:none;cursor:crosshair;background:#f4f0ea}
+.dz-box{fill:rgba(255,255,255,.25);stroke-width:.8;stroke-dasharray:2 1.2}
+.dz-box.photo{stroke:#111} .dz-box.words{stroke:#b4235a} .dz-box.sign{stroke:#7a5c00}
+.dz-box.off{display:none}
+.dz-mmrow{display:flex;flex-wrap:wrap;gap:8px} .dz-mmrow label{display:flex;flex-direction:column;font-size:.85rem} .dz-mmrow input{width:5.5em}
+.dz-prev{display:flex;gap:12px;flex-wrap:wrap} .dz-prev img{display:block;width:100%;max-width:200px;height:auto;border:1px solid var(--rule);border-radius:8px}

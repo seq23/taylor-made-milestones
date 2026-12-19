@@ -3,6 +3,7 @@
 import { RUNWARE_CATALOG } from './runware-catalog.js';
 import { galleryDesigns, occasionList } from './designs.js';
 import { nowIso } from './util.js';
+import { parseSetup } from './printsetup.js';
 
 export const LIB_STYLES = { elegant: 'Elegant', minimal: 'Minimal', 'busy-fun': 'Busy and fun', floral: 'Floral', urban: 'Urban', vintage: 'Vintage', faith: 'Faith' };
 // Occasions the shop has no row for yet (extras): shown with a name, never a slug.
@@ -35,7 +36,7 @@ export function librarySql(catalog = RUNWARE_CATALOG, now = nowIso()) {
   return catalog.map((r, i) => { const b = insertBinds(r, i, now); let n = 0; return INSERT.replace(/\?/g, () => q(b[n++])); }).join(';\n') + ';\n';
 }
 
-const shape = (d) => ({ ref: d.catalog_id || 'u' + d.id, name: d.name, style: d.style, occasions: occasionList(d.occasions), headline: d.headline || '', headlineEs: d.headline_es || '', hasBack: !!d.back_key, upload: d.source === 'upload', library: !!d.catalog_id });
+const shape = (d) => ({ setup: d.source === 'upload' ? parseSetup(d.print_json) : null, rev: d.rev ?? 1, ref: d.catalog_id || 'u' + d.id, name: d.name, style: d.style, occasions: occasionList(d.occasions), headline: d.headline || '', headlineEs: d.headline_es || '', hasBack: !!d.back_key, upload: d.source === 'upload', library: !!d.catalog_id });
 const fromCatalog = ([cid, name, occ, style, en, es]) => ({ ref: cid, name, style, occasions: [occ], headline: en, headlineEs: es, hasBack: true, upload: false, library: true });
 
 // What the public gallery shows. Live designs only (Retire hides, Keep shows), uploads first, then pinned. If the table cannot be read, or the

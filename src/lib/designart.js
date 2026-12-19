@@ -6,9 +6,9 @@ import { artKeys, CATALOG_ID } from './library.js';
 import { sniffImage } from './uploads.js';
 import { DESIGN_SPEC } from './designspec.js';
 import { logEvent } from './db.js';
+import { parseSetup, uploadSpec } from './printsetup.js';
 
 const SHAPE = 2125 / 2913;
-const UPLOAD_SPEC = { s: null, f: 0, v: '#fbf6ee', k: '#2a2118', en: '', es: '' };
 
 async function readArt(env, key) {
   if (!key) return null;
@@ -29,8 +29,8 @@ export async function loadDesignArt(env, c) {
   const note = (what) => logEvent(env, { orderId: c.order_id, cardId: c.id, event: 'design_art_fallback', detail: { ref, what } }).catch(() => {});
   let fk = null, bk = null, spec, upload = false;
   if (/^u\d+$/.test(ref)) {
-    const d = await env.DB.prepare("SELECT front_key,back_key FROM card_designs WHERE id=? AND source='upload'").bind(Number(ref.slice(1))).first().catch(() => null);
-    if (d) { fk = d.front_key; bk = d.back_key; spec = UPLOAD_SPEC; upload = true; }
+    const d = await env.DB.prepare("SELECT front_key,back_key,print_json FROM card_designs WHERE id=? AND source='upload'").bind(Number(ref.slice(1))).first().catch(() => null);
+    if (d) { fk = d.front_key; bk = d.back_key; spec = uploadSpec(parseSetup(d.print_json)); upload = true; }
   } else if (CATALOG_ID.test(ref) && Object.hasOwn(DESIGN_SPEC, ref)) {
     const k = artKeys(ref), es = c.lang === 'es';
     fk = es ? k.esFront : k.front; bk = es ? k.esBack : k.back; spec = DESIGN_SPEC[ref];

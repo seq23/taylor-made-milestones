@@ -30,7 +30,7 @@ ${side === 'shop' ? html`<a class="switch" href="/admin">\u2190 Back to the two 
 <nav class="tabsnav" aria-label="${me.label}">${tabsFor(side).map((t) => html`<a href="${t.href}"${cur === t.key ? raw(' aria-current="page"') : ''}>${t.tab}</a>`)}</nav>
 <div class="adminmeta"><a href="/admin">Home</a><a href="/admin/help">How do I\u2026?</a>${side === 'shop' ? '' : html`<a href="/admin/shop">Shop settings</a>`}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
 };
-export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, scripts: ['/js/copy.js'], side: sideOf(cur), body: html`${tabs(cur)}${body}` }), status);
+export const view = (ctx, cur, title, body, status = 200, scripts = []) => htmlResponse(page(ctx, { title, ...A, scripts: ['/js/copy.js', ...scripts], side: sideOf(cur), body: html`${tabs(cur)}${body}` }), status);
 const helpGet = (ctx) => view(ctx, 'help', 'How do I\u2026?', html`<h1>How do I\u2026?</h1><p class="help">Every screen in the admin, with the steps. Tap Open to go there. Not here? <a href="/admin/ask">Ask Allona</a>.</p>
 ${SCREENS.filter((s) => s.key !== 'help').map((s) => html`<section class="card"><h2>${s.where}</h2><p>${s.does}</p><ol>${s.steps.map((t) => html`<li>${t}</li>`)}</ol><p><a class="btn small" href="${s.href}">Open ${s.tab}</a></p></section>`)}`);
 const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the admin home</a></p>`, 404);
@@ -401,7 +401,7 @@ async function cardPrint(ctx, id) {
 <p class="noprint">Print each of the 3 pages. Page size ${w} \u00d7 ${h} in. Check the words once more below. <button class="btn" id="print" type="button">Print</button></p>
 <section class="sheet front">${ph ? html`<img alt="" src="/admin/file/${ph.id}">` : ''}<h1>${c.occasion_name}</h1></section>
 <section class="sheet inside">${turns.map((t) => html`<p class="turn ${t.voice}">${t.text}</p>`)}</section>
-<section class="sheet back">${backLine(c, S)}<p class="signoff">${backSignoff(c.sender_name, c.loved_one)}</p><p class="brandline">${S.card_line_name} \u00b7 ${S.card_line_domain}</p></section>
+<section class="sheet back">${backLine(c, S)}<p class="signoff">${backSignoff(c.sender_name, c.loved_one, c.lang)}</p><p class="brandline">${S.card_line_name} \u00b7 ${S.card_line_domain}</p></section>
 <section class="sheet envelope"><p class="addr">${addr.a_name}<br>${addr.a_line1}${addr.a_line2 ? html`<br>${addr.a_line2}` : ''}<br>${addr.a_city}, ${addr.a_state} ${addr.a_zip}</p></section>
 <script src="/js/print.js" defer></script></body></html>`;
   return htmlResponse(doc.toString());
