@@ -261,7 +261,8 @@ test('words: the AI Disclosure carries the product-pictures line; phone nav and 
   assert.ok(css.includes('.hero h1{font-size:clamp(30px,8vw,44px)'));
   const bad = [];
   const walk = (d) => { for (const f of readdirSync(d)) { const p = d + '/' + f; if (statSync(p).isDirectory()) walk(p); else if (/\.(js|mjs|css|html|md|sql|txt)$/.test(f) && readFileSync(p, 'utf8').includes('Brittany')) bad.push(p); } };
-  for (const d of ['src', 'public', 'seed', 'test', 'docs']) walk(new URL('../' + d, import.meta.url).pathname);
+  for (const d of ['src', 'public', 'seed', 'test', 'docs', 'scripts', 'migrations']) walk(new URL('../' + d, import.meta.url).pathname);
+  for (const f of ['CLAUDE.md', 'README.md', 'wrangler.toml', '.dev.vars.example']) if (readFileSync(new URL('../' + f, import.meta.url), 'utf8').includes('Brittany')) bad.push(f);
   assert.deepEqual(bad.filter((p) => !p.endsWith('home.test.mjs')), []);
 });
 

@@ -1,6 +1,6 @@
 # Taylor-Made Milestones: ONE Worker serves the pages, the API and the scheduled jobs (Pages has no cron).
 # Local: `npm run dev` (wrangler dev --test-scheduled). Nothing here points at a real account yet:
-# database_id is Brittany's production D1 (created 18 Dec 2026).
+# database_id is Brittny's production D1 (created 18 Dec 2026).
 name = "taylor-made-milestones"
 main = "src/index.js"
 routes = [

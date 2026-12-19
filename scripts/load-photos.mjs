@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Load product photos into the shop through the real admin form (the same path Brittany uses at
+// Load product photos into the shop through the real admin form (the same path Brittny uses at
 // /admin/products): for each <photos dir>/<slug>.jpg|png|webp it opens that product's edit form, keeps every
 // other field exactly as it is, and re-saves it with the new photo. Re-running replaces the photo.
 //

@@ -12,7 +12,7 @@ import { sendEmail, trySend } from '../lib/email.js';
 import { linkTokenHash, isLocalHost } from '../lib/payments.js';
 import { stageLabel, deliveryLabel, notifyOwner, backSignoff } from './common.js';
 import { createProof } from './proof.js';
-import { SIDES, tabsFor, byKey, sideOf, otherSide } from '../lib/adminscreens.js';
+import { SIDES, SCREENS, tabsFor, byKey, sideOf, otherSide } from '../lib/adminscreens.js';
 import { EDITABLE_TOKENS, tokenSettingKey } from '../lib/policies.js';
 
 const A = { admin: true, noindex: true, wide: true };
@@ -20,14 +20,16 @@ const q = encodeURIComponent;
 // Two sides (Taylor-Made Milestones, Heavenly Hello) plus a small shared Shop settings area; every list comes from src/lib/adminscreens.js.
 const tabs = (cur) => {
   const side = sideOf(cur);
-  if (side === 'home') return html`<div class="adminbar"><p class="youare">You are in: <b>Admin home</b></p><div class="adminmeta"><a href="/admin/shop">Shop settings</a><form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
+  if (side === 'home') return html`<div class="adminbar"><p class="youare">You are in: <b>Admin home</b></p><div class="adminmeta"><a href="/admin/help">How do I\u2026?</a><a href="/admin/shop">Shop settings</a><form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
   const me = SIDES[side], other = SIDES[otherSide(side)];
   return html`<div class="adminbar"><p class="youare">You are in: <b>${me.label}</b></p>
 ${side === 'shop' ? html`<a class="switch" href="/admin">\u2190 Back to the two sides</a>` : html`<a class="switch" href="${other.home}">Switch to ${other.short}</a>`}
 <nav class="tabsnav" aria-label="${me.label}">${tabsFor(side).map((t) => html`<a href="${t.href}"${cur === t.key ? raw(' aria-current="page"') : ''}>${t.tab}</a>`)}</nav>
-<div class="adminmeta"><a href="/admin">Home</a>${side === 'shop' ? '' : html`<a href="/admin/shop">Shop settings</a>`}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
+<div class="adminmeta"><a href="/admin">Home</a><a href="/admin/help">How do I\u2026?</a>${side === 'shop' ? '' : html`<a href="/admin/shop">Shop settings</a>`}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
 };
 export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, side: sideOf(cur), body: html`${tabs(cur)}${body}` }), status);
+const helpGet = (ctx) => view(ctx, 'help', 'How do I\u2026?', html`<h1>How do I\u2026?</h1><p class="help">Every screen in the admin, with the steps. Tap Open to go there. Not here? <a href="/admin/ask">Ask Allona</a>.</p>
+${SCREENS.filter((s) => s.key !== 'help').map((s) => html`<section class="card"><h2>${s.where}</h2><p>${s.does}</p><ol>${s.steps.map((t) => html`<li>${t}</li>`)}</ol><p><a class="btn small" href="${s.href}">Open ${s.tab}</a></p></section>`)}`);
 const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the admin home</a></p>`, 404);
 
 // Every admin route except login goes through this. No cookie, bad cookie, or auth not configured: sent to the login page.
@@ -406,6 +408,7 @@ export const adminRoutes = [
   ['GET', /^\/admin$/, guard(home)],
   ['GET', /^\/admin\/orders$/, guard(queue)],
   ['GET', /^\/admin\/shop$/, guard(shopHome)],
+  ['GET', /^\/admin\/help$/, guard(helpGet)],
   ['GET', /^\/admin\/orders\/(\d+)$/, guard((ctx, id) => orderGet(ctx, id))],
   ['POST', /^\/admin\/orders\/(\d+)\/stage$/, guard(stagePost)],
   ['POST', /^\/admin\/orders\/(\d+)\/notes$/, guard(notesPost)],

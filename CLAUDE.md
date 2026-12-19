@@ -20,4 +20,4 @@ The website for Taylor-Made Milestones (taylormademilestones.com) and its card l
 - Never set `ALLOW_TEST_CHECKOUT` in production.
 - Never hard-code prices; they come from Settings.
 - After a deploy, check both sites, a product page and that checkout opens a Stripe page (see the skill or `scripts/launch-check.mjs --remote`).
-- The owner's name is spelled **Brittny**. Older files that say "Brittany" are typos; fix them when you touch them.
+- The owner's name is spelled **Brittny**. An "a" after "Britt" is a typo; test/home.test.mjs fails the build on it.

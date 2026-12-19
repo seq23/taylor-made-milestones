@@ -70,3 +70,17 @@ test('drift: every listed screen path is a real route', () => {
 test('each screen explains itself (where, what, steps) for Allona and the help link', () => {
   for (const s of SCREENS) { assert.ok(s.where && s.does && s.steps.length >= 1, s.key); assert.ok(s.paths.includes(s.href), s.key + ' href is one of its paths'); }
 });
+
+test('How do I...? link is on every admin page and opens a guide built from the screen list', async () => {
+  for (const p of ['/admin', '/admin/orders', '/admin/cards', '/admin/shop', '/admin/settings', '/admin/products', '/admin/help']) assert.match(await get(p), /<a href="\/admin\/help">How do I\u2026\?<\/a>/, p);
+  const h = await get('/admin/help');
+  for (const s of SCREENS.filter((x) => x.key !== 'help')) { assert.ok(h.includes(s.where.replace(/&/g, '&amp;')), s.key + ' is in the guide'); assert.ok(h.includes(`href="${s.href}"`), s.key + ' has an Open button'); }
+  const anon = await req(env, 'GET', '/admin/help'); assert.equal(anon.status, 303); assert.equal(loc(anon), '/admin/login');
+  assert.equal(navOf(await get('/admin/settings')).length, 4, 'help is a link, not a sixth tab');
+});
+
+test("Allona's how-to guide is generated from the same screen list", async () => {
+  const { systemPrompt } = await import('../src/lib/allona.js');
+  const p = systemPrompt({ store_name: 'X', card_line_name: 'Y' }, '2026-12-19');
+  for (const s of SCREENS) { assert.ok(p.includes(s.where + ': ' + s.does), s.key + ' where+does'); for (const t of s.steps) assert.ok(p.includes(t), s.key + ' step: ' + t); }
+});

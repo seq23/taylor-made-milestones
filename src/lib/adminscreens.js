@@ -38,10 +38,14 @@ export const SCREENS = [
     steps: ['Open Shop settings, then Outbox.', 'Find the message and press Retry if it failed.'] },
   { key: 'ask', side: 'shop', tab: 'Ask Allona', href: '/admin/ask', paths: ['/admin/ask'],
     where: 'Shop settings, Ask Allona', does: 'Ask Allona how to do anything in this admin, or to suggest a small change. She only suggests: nothing changes until you press Apply.',
-    steps: ['Open Shop settings, then Ask Allona (or tap How do I...? on any page).', 'Type your question.', 'If she suggests a change, press Apply to accept it or Discard.'] }
+    steps: ['Open Shop settings, then Ask Allona (or tap How do I...? on any page).', 'Type your question.', 'If she suggests a change, press Apply to accept it or Discard.'] },
+  { key: 'help', side: 'shop', tab: 'How do I...?', href: '/admin/help', paths: ['/admin/help'],
+    where: 'How do I...?', does: 'A plain list of every admin screen with what it is for and the steps to use it. It is a link at the top of every page; it needs no typing and never costs anything.',
+    steps: ['Tap How do I...? at the top of any page.', 'Find the screen, read its steps, and tap Open to go there.', 'If your question is not there, tap Ask Allona.'] }
 ];
 
+export const guideText = () => SCREENS.map((s) => `- ${s.where}: ${s.does} Steps: ${s.steps.map((t, i) => `${i + 1}) ${t}`).join(' ')}`).join('\n');
 export const byKey = (k) => SCREENS.find((s) => s.key === k);
 export const sideOf = (cur) => { const s = (byKey(cur) || {}).side; return s === 'hh' || s === 'shop' || s === 'home' ? s : 'tmm'; };
-export const tabsFor = (side) => SCREENS.filter((s) => s.side === side && s.key !== 'shop');
+export const tabsFor = (side) => SCREENS.filter((s) => s.side === side && s.key !== 'shop' && s.key !== 'help');
 export const otherSide = (side) => (side === 'hh' ? 'tmm' : 'hh');

@@ -1,6 +1,6 @@
 -- Additive only. Money is integer cents. Times are ISO-8601 UTC strings.
 CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
--- every change Brittany makes in Settings, dated (never holds a password or secret)
+-- every change Brittny makes in Settings, dated (never holds a password or secret)
 CREATE TABLE settings_log (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, old_value TEXT, new_value TEXT, changed_at TEXT NOT NULL);
 
 -- Categories are rows she can add, rename, hide and reorder in /admin/products (never a fixed list in code).
