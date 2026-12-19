@@ -58,7 +58,7 @@ test('public gallery: all 100 designs show by default, extras included, with eve
   assert.equal(r.status, 200); assert.equal(cards(h), 100);
   assert.match(h, /100 designs/); assert.doesNotMatch(h, /noindex/);
   for (const label of ['Kwanzaa', 'Hanukkah', 'Valentine', 'Elegant', 'Busy and fun']) assert.ok(h.includes(label), label);
-  assert.match(h, /href="\/card-designs\?occ=kwanzaa"[^>]*>Kwanzaa<\/a>/, 'an extra occasion chip has its name');
+  assert.match(h, /<select id="f-occ" name="occ"[^>]*>[\s\S]*<option value="kwanzaa">Kwanzaa<\/option>/, 'an extra occasion is in the dropdown with its name');
   const k = await text(await hh(env, '/card-designs?occ=kwanzaa'));
   const want = RUNWARE_CATALOG.filter((r2) => r2[2] === 'kwanzaa').length;
   assert.ok(want > 0 && cards(k) === want, `kwanzaa ${cards(k)} vs ${want}`);
@@ -117,7 +117,8 @@ test('Spanish: the pictures and captions switch to the Spanish card, and the lin
   const [cid, , , , , es] = RUNWARE_CATALOG[0];
   assert.ok(h.includes(`/card-designs/img/${cid}/front?lang=es`));
   assert.ok(h.includes(es.replace(/&/g, '&amp;').replace(/'/g, '&#39;')) || h.includes(es), 'Spanish headline in the alt text');
-  assert.match(h, /href="\/card-designs\?occ=valentines&amp;lang=es"/);
+  assert.match(h, /<input type="hidden" name="lang" value="es">/, 'the dropdowns keep the language');
+  assert.ok(h.includes(`href="/card-designs/${cid}?lang=es"`), 'each design links to its page, keeping the language');
   await put(env, artKeys(cid).esPreviewFront);
   assert.equal((await hh(env, `/card-designs/img/${cid}/front?lang=es`)).status, 200);
   assert.equal((await hh(env, `/card-designs/img/${cid}/back?lang=es`)).status, 404, 'no Spanish back stored here');

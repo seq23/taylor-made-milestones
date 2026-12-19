@@ -77,7 +77,7 @@ test('the AI is never asked about a card that has no memories, even if someone p
 });
 
 test('the step-1 page offers the write-it-myself button', async () => {
-  const page = await text(await req(env, 'GET', '/cards/new?o=birthday'));
+  const page = await text(await req(env, 'GET', '/cards/new?o=birthday&d='));
   assert.match(page, /name="write_myself" value="1"/);
 });
 

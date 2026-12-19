@@ -13,6 +13,9 @@ import { isTnAddress, taxFor, taxPct } from '../lib/delivery.js';
 import { draftAuth, newDraft, priceTag, backSignoff, notifyOwner } from './common.js';
 import { refundInFull } from '../lib/fulfil.js';
 import { sendEmail } from '../lib/email.js';
+import { publicGallery } from '../lib/library.js';
+import { resolveDesign, designsFor, isRef } from '../lib/pick.js';
+import { designGrid, designStrip, frontPreview, slotClass, verseOf } from '../lib/pickui.js';
 import { windowOpen, cancelMinutes, holdOrder } from '../lib/cardcancel.js';
 
 const HEAVEN = { theme: 'heavenly', current: 'cards' };
@@ -30,7 +33,8 @@ async function turnstileOk(ctx, fd) {
 const tsWidget = (ctx) => ctx.env.TURNSTILE_SITE_KEY ? html`<div class="cf-turnstile" data-sitekey="${ctx.env.TURNSTILE_SITE_KEY}"></div>` : '';
 const tsScripts = (ctx) => ctx.env.TURNSTILE_SITE_KEY ? ['https://challenges.cloudflare.com/turnstile/v0/api.js'] : [];
 
-const steps = (n) => html`<ol class="progress" aria-label="Step ${n} of 4">${[1, 2, 3, 4].map((i) => html`<li class="${i <= n ? 'on' : ''}"></li>`)}</ol>`;
+const STEPS = 5; // design, memories, words, finish, checkout
+const steps = (n, strip = '') => html`<ol class="progress" aria-label="Step ${n} of ${STEPS}">${Array.from({ length: STEPS }, (_, i) => html`<li class="${i + 1 <= n ? 'on' : ''}"></li>`)}</ol><p class="stepname">Step ${n} of ${STEPS}</p>${strip}`;
 const q = (t) => encodeURIComponent(t);
 
 async function ownedCard(ctx, pub, cid) {
@@ -64,7 +68,7 @@ async function picker(ctx) {
   const tile = (o) => {
     const st = occasionStatus(o, today);
     const sub = !st.holiday ? 'Any day of the year' : st.pastCutoff ? `${pretty(st.date)} \u00b7 may arrive after` : `${pretty(st.date)} \u00b7 order by ${pretty(st.orderBy)}`;
-    return html`<a class="tile" href="/cards/new?o=${o.slug}">${o.name}<small>${sub}</small></a>`;
+    return html`<a class="tile" href="/cards/design?o=${o.slug}">${o.name}<small>${sub}</small></a>`;
   };
   const price = (n, label, cents) => html`<li><span class="hh-n">${label}</span>${priceTag(S, Number(cents))}</li>`;
   const lead = html`${bannerHtml(ctx)}<section class="hh-hero"><div class="hh-hero-in">
@@ -76,6 +80,7 @@ async function picker(ctx) {
 </div></section>`;
   const body = html`<section id="how" class="hh-how"><h2>How it works</h2>
 <ol class="hh-steps">
+<li><b>Pick a design.</b> Choose the card you want, for the occasion, and see it larger first. Your photo goes in the oval.</li>
 <li><b>Share your memories.</b> Tell us a few things you remember: a story, a saying, a quiet Sunday.</li>
 <li><b>Edit every line.</b> We draft the words with AI, using only what you gave us, or you write them yourself. You change anything until it sounds like you.</li>
 <li><b>We print and mail it.</b> Thick card stock, mailed in the United States to the person you choose.</li>
@@ -97,13 +102,13 @@ ${sampleCard()}
   return htmlResponse(page(ctx, { title: S.card_line_name, fullTitle: `Sympathy and remembrance cards mailed for you | ${S.card_line_name}`, lead, body: html`${body}${guides}`, ...HEAVEN, jsonld: ld, desc: 'A card for someone who is grieving, written from real memories. You edit every word, we print and mail it in the US. A gift from you, never their words.', canonical: hostLinks(ctx).offsite ? hostLinks(ctx).cards : (ctx.env.CARDS_HOST && ctx.url.hostname === ctx.env.CARDS_HOST ? '/' : '/cards') }));
 }
 
-function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {
+function memoryForm(ctx, occ, v = {}, err = null, action, first = true, design = null) {
   const st = occasionStatus(occ, ctx.today);
   // The "Someone who is grieving" start is for a friend, neighbor or coworker who may not have known them well (panel D0).
   const sym = occ.slug === 'sympathy';
   return html`${err ? flash('error', err) : ''}
 <form method="post" action="${action}" novalidate>
-  <input type="hidden" name="o" value="${occ.slug}">
+  <input type="hidden" name="o" value="${occ.slug}">${design ? html`<input type="hidden" name="d" value="${design.ref}">` : ''}
   <fieldset><legend>Who is it from, and for?</legend>
     <div class="field"><label for="loved_one">${sym ? 'The person who died' : 'The person you miss'}</label><input id="loved_one" name="loved_one" type="text" value="${v.loved_one || ''}" required><p class="help">Their first name, as you want it on the card.</p></div>
     <div class="field"><label for="recipient_calls_them">What the card\u2019s reader called them</label><input id="recipient_calls_them" name="recipient_calls_them" type="text" value="${v.recipient_calls_them || ''}"><p class="help">For example Mom, Papa, Aunt Jo.</p></div>
@@ -128,10 +133,53 @@ function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {
 </form>`;
 }
 
-async function newGet(ctx) {
-  const occ = ctx.occasions.find((o) => o.slug === ctx.url.searchParams.get('o') && o.active);
+const shopOcc = (ctx, slug) => ctx.occasions.find((o) => o.slug === slug && o.active);
+
+// Step 1: pick a design. The grid is the occasion's own designs; "All designs" shows the whole shelf. pick(ref) is where a tile leads.
+async function designPage(ctx, occ, { pick, more, back }) {
+  const { designs } = await publicGallery(ctx.env);
+  const all = ctx.url.searchParams.get('all') === '1';
+  const own = designs.some((d) => d.occasions.includes(occ.slug));
+  const shown = designsFor(designs, occ.slug, all);
+  const larger = (ref) => `/card-designs/${ref}?occ=${occ.slug}`;
+  const body = html`${steps(1)}<h1>Pick a design</h1>
+<p>For ${occ.name}. Tap a design to use it. You add your photo and your words next.</p>
+${own ? html`<p>${all ? html`<a href="${more(false)}">Only ${occ.name} designs</a>` : html`<a href="${more(true)}">All designs</a>`}</p>` : ''}
+${designGrid(shown, { pick, larger })}
+<p class="small"><a href="${back}">Choose a different occasion</a></p>`;
+  return htmlResponse(page(ctx, { title: 'Pick a design', ...HEAVEN, body }));
+}
+
+async function designGet(ctx) {
+  const occ = shopOcc(ctx, ctx.url.searchParams.get('o'));
   if (!occ) return redirect('/cards');
-  return htmlResponse(page(ctx, { title: `${occ.name} card`, ...HEAVEN, scripts: tsScripts(ctx), body: html`${steps(1)}<p class="stepname">Step 1 of 4</p><h1>${occ.name}</h1>${memoryForm(ctx, occ, {}, null, '/cards/new')}` }));
+  const { designs } = await publicGallery(ctx.env);
+  if (!designs.length) return redirect(`/cards/new?o=${occ.slug}&d=`); // nothing live to pick: the card is made without a chosen design
+  return designPage(ctx, occ, { pick: (ref) => `/cards/new?o=${occ.slug}&d=${ref}`, more: (all) => `/cards/design?o=${occ.slug}${all ? '&all=1' : ''}`, back: '/cards#occasions' });
+}
+
+// A design whose occasion the shop does not sell (Kwanzaa, say) comes here: the visitor picks an occasion and the design is kept.
+async function occasionGet(ctx) {
+  const ref = ctx.url.searchParams.get('d') || '';
+  const d = isRef(ref) ? (await publicGallery(ctx.env)).designs.find((x) => x.ref === ref) : null;
+  if (!d) return redirect('/cards');
+  const list = ctx.occasions.filter((o) => o.active);
+  const body = html`<h1>Which occasion is this card for?</h1>${designStrip(d, '')}
+<p>${d.name} is not made for one of our occasions, so please choose the one that fits. Your design stays chosen.</p>
+<div class="tiles">${list.map((o) => html`<a class="tile" href="/cards/new?o=${o.slug}&d=${d.ref}">${o.name}</a>`)}</div>
+<p class="small"><a href="/card-designs">Choose a different design</a></p>`;
+  return htmlResponse(page(ctx, { title: 'Choose the occasion', ...HEAVEN, body }));
+}
+
+// Step 2: the memories. A missing d goes to the design step; a d that is unknown, retired or made up quietly becomes the default design.
+async function newGet(ctx) {
+  const occ = shopOcc(ctx, ctx.url.searchParams.get('o'));
+  if (!occ) return redirect('/cards');
+  const asked = ctx.url.searchParams.get('d');
+  if (asked === null) return redirect(`/cards/design?o=${occ.slug}`);
+  const design = await resolveDesign(ctx.env, asked, occ.slug);
+  const chg = `/cards/design?o=${occ.slug}`;
+  return htmlResponse(page(ctx, { title: `${occ.name} card`, ...HEAVEN, scripts: tsScripts(ctx), body: html`${steps(2, designStrip(design, chg))}<h1>${occ.name}</h1>${memoryForm(ctx, occ, {}, null, '/cards/new', true, design)}` }));
 }
 
 async function readMemoryForm(fd) {
@@ -140,10 +188,10 @@ async function readMemoryForm(fd) {
   return { v, memories };
 }
 
-async function createCard(ctx, order, occ, v, memories) {
+async function createCard(ctx, order, occ, v, memories, design = null) {
   const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(order.id).first();
-  const r = await ctx.env.DB.prepare("INSERT INTO cards(order_id,position,occasion_id,occasion_name,loved_one,recipient_calls_them,recipient,they_call_recipient,relationship,memories_json,tone,how_they_talked,recipient_minor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .bind(order.id, n.n + 1, occ.id, occ.name, v.loved_one, v.recipient_calls_them || null, v.recipient, v.they_call_recipient || null, v.relationship || null, JSON.stringify(memories), Object.hasOwn(TONES, v.tone) ? v.tone : 'warm', v.how_they_talked || null, v.minor === '1' ? 1 : 0, nowIso()).run();
+  const r = await ctx.env.DB.prepare("INSERT INTO cards(order_id,position,occasion_id,occasion_name,loved_one,recipient_calls_them,recipient,they_call_recipient,relationship,memories_json,tone,how_they_talked,recipient_minor,created_at,design_ref) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(order.id, n.n + 1, occ.id, occ.name, v.loved_one, v.recipient_calls_them || null, v.recipient, v.they_call_recipient || null, v.relationship || null, JSON.stringify(memories), Object.hasOwn(TONES, v.tone) ? v.tone : 'warm', v.how_they_talked || null, v.minor === '1' ? 1 : 0, nowIso(), design?.ref ?? null).run();
   return r.meta.last_row_id;
 }
 
@@ -162,7 +210,8 @@ async function newPost(ctx) {
   const { v, memories } = await readMemoryForm(fd);
   const occ = ctx.occasions.find((o) => o.slug === v.o && o.active);
   if (!occ) return redirect('/cards');
-  const again = (m) => htmlResponse(page(ctx, { title: `${occ.name} card`, ...HEAVEN, scripts: tsScripts(ctx), body: html`${steps(1)}<h1>${occ.name}</h1>${memoryForm(ctx, occ, v, m, '/cards/new')}` }), 400);
+  const design = await resolveDesign(env, v.d, occ.slug); // checked here every time, whatever the form says
+  const again = (m) => htmlResponse(page(ctx, { title: `${occ.name} card`, ...HEAVEN, scripts: tsScripts(ctx), body: html`${steps(2, designStrip(design, `/cards/design?o=${occ.slug}`))}<h1>${occ.name}</h1>${memoryForm(ctx, occ, v, m, '/cards/new', true, design)}` }), 400);
   const rl = await hit(env, 'cardnew:' + clientIp(ctx.request), 15, 3600);
   if (!rl.allowed) return again('That is a lot of cards in a short time. Please wait a few minutes.');
   if (!(await turnstileOk(ctx, fd))) return again('We couldn\u2019t confirm you are a person. Please try again.');
@@ -171,18 +220,22 @@ async function newPost(ctx) {
   const bad = validateMemories(ctx, occ, v, own ? [] : memories, own); if (bad) return again(bad);
   const d = await newDraft(env, { kind: 'card', itemName: `${ctx.S.card_line_name} card` });
   await env.DB.prepare('UPDATE orders SET email=? WHERE id=?').bind(v.email, d.id).run();
-  const cid = await createCard(ctx, { id: d.id }, occ, v, own ? [] : memories);
+  const cid = await createCard(ctx, { id: d.id }, occ, v, own ? [] : memories, design);
   return redirect(`/cards/${d.pub}/${cid}/draft?t=${q(d.token)}${own ? '&write=1' : ''}`);
 }
 
 async function addGet(ctx, pub) {
   const { o, t } = await ownedCard(ctx, pub, null);
   if (!o || settled(o)) return notFound(ctx);
-  const occ = ctx.occasions.find((x) => x.slug === ctx.url.searchParams.get('o') && x.active) || ctx.occasions.find((x) => x.active);
+  const last = await ctx.env.DB.prepare('SELECT occasion_id FROM cards WHERE order_id=? ORDER BY position DESC LIMIT 1').bind(o.id).first();
+  const occ = shopOcc(ctx, ctx.url.searchParams.get('o')) || ctx.occasions.find((x) => x.id === last?.occasion_id && x.active) || ctx.occasions.find((x) => x.active);
   const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(o.id).first();
   if (n.n >= MAX_CARDS_PER_ORDER) return htmlResponse(page(ctx, { title: 'Card limit', ...HEAVEN, body: html`<h1>Three cards is the most in one order</h1><p><a href="/cards/${pub}/checkout?t=${q(t)}">Back to checkout</a>. You can start a second order for more.</p>` }), 400);
-  const occSel = html`<div class="field"><label for="osel">Occasion</label><select id="osel" name="o_pick" disabled><option>${occ.name}</option></select></div>`;
-  return htmlResponse(page(ctx, { title: 'Add a card', ...HEAVEN, body: html`${steps(1)}<h1>Another card</h1><p class="small">Each card is written separately, for one person.</p>${memoryForm(ctx, occ, {}, null, `/cards/${pub}/add?t=${q(t)}`, false)}` }));
+  const base = `/cards/${pub}/add?t=${q(t)}&o=${occ.slug}`;
+  const asked = ctx.url.searchParams.get('d');
+  if (asked === null && (await publicGallery(ctx.env)).designs.length) return designPage(ctx, occ, { pick: (ref) => `${base}&d=${ref}`, more: (all) => `${base}${all ? '&all=1' : ''}`, back: `/cards/${pub}/checkout?t=${q(t)}` });
+  const design = await resolveDesign(ctx.env, asked || '', occ.slug);
+  return htmlResponse(page(ctx, { title: 'Add a card', ...HEAVEN, body: html`${steps(2, designStrip(design, base))}<h1>Another card</h1><p class="small">Each card is written separately, for one person.</p>${memoryForm(ctx, occ, {}, null, `/cards/${pub}/add?t=${q(t)}`, false, design)}` }));
 }
 async function addPost(ctx, pub) {
   const { env } = ctx;
@@ -193,15 +246,53 @@ async function addPost(ctx, pub) {
   const occ = ctx.occasions.find((x) => x.slug === v.o && x.active);
   if (!occ) return redirect(`/cards/${pub}/checkout?t=${q(t)}`);
   const n = await env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(o.id).first();
-  const again = (m) => htmlResponse(page(ctx, { title: 'Add a card', ...HEAVEN, body: html`<h1>Another card</h1>${memoryForm(ctx, occ, v, m, `/cards/${pub}/add?t=${q(t)}`, false)}` }), 400);
+  const design = await resolveDesign(env, v.d, occ.slug);
+  const again = (m) => htmlResponse(page(ctx, { title: 'Add a card', ...HEAVEN, body: html`${steps(2, designStrip(design, `/cards/${pub}/add?t=${q(t)}&o=${occ.slug}`))}<h1>Another card</h1>${memoryForm(ctx, occ, v, m, `/cards/${pub}/add?t=${q(t)}`, false, design)}` }), 400);
   if (n.n >= MAX_CARDS_PER_ORDER) return again('Three cards is the most in one order.');
   if (!(await turnstileOk(ctx, fd))) return again('We couldn\u2019t confirm you are a person. Please try again.');
   const own = v.write_myself === '1';
   const bad = validateMemories(ctx, occ, v, own ? [] : memories, own); if (bad) return again(bad);
   await env.DB.prepare("UPDATE payments SET status='superseded' WHERE order_id=? AND status='pending'").bind(o.id).run();
-  const cid = await createCard(ctx, o, occ, v, own ? [] : memories);
+  const cid = await createCard(ctx, o, occ, v, own ? [] : memories, design);
   return redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}${own ? '&write=1' : ''}`);
 }
+
+// Change design, from the draft, finish or checkout step. Only a card still in draft on an unpaid order; whatever d says, a design that is not
+// live keeps the card's current live design, else the default.
+const BACKS = { draft: (p, c, t) => `/cards/${p}/${c}/draft?t=${q(t)}`, finish: (p, c, t) => `/cards/${p}/${c}/finish?t=${q(t)}`, checkout: (p, c, t) => `/cards/${p}/checkout?t=${q(t)}` };
+const backKey = (ctx) => (Object.hasOwn(BACKS, ctx.url.searchParams.get('back')) ? ctx.url.searchParams.get('back') : 'draft');
+async function changeDesignGet(ctx, pub, cid) {
+  const { o, c, t } = await ownedCard(ctx, pub, cid);
+  if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
+  const slug = ctx.occasions.find((x) => x.id === c.occasion_id)?.slug || '';
+  const { designs } = await publicGallery(ctx.env);
+  const all = ctx.url.searchParams.get('all') === '1';
+  const bk = backKey(ctx), self = `/cards/${pub}/${c.id}/design?t=${q(t)}&back=${bk}`;
+  const own = designs.some((d) => d.occasions.includes(slug));
+  const body = html`<h1>Change design</h1>
+<p>Tap a design to use it. Your words and photo stay as they are.</p>
+${own ? html`<p>${all ? html`<a href="${self}">Only ${c.occasion_name} designs</a>` : html`<a href="${self}&all=1">All designs</a>`}</p>` : ''}
+${designGrid(designsFor(designs, slug, all), { post: `/cards/${pub}/${c.id}/design?t=${q(t)}&back=${bk}`, larger: (ref) => `/card-designs/${ref}${slug ? '?occ=' + slug : ''}` })}
+<p><a href="${BACKS[bk](pub, c.id, t)}">Keep my current design</a></p>`;
+  return htmlResponse(page(ctx, { title: 'Change design', ...HEAVEN, noindex: true, body }));
+}
+async function changeDesignPost(ctx, pub, cid) {
+  const { o, c, t } = await ownedCard(ctx, pub, cid);
+  if (!c || c.status !== 'draft' || settled(o)) return notFound(ctx);
+  const fd = await formData(ctx.request);
+  const slug = ctx.occasions.find((x) => x.id === c.occasion_id)?.slug || '';
+  const design = await resolveDesign(ctx.env, field(fd, 'd', 90), slug, c.design_ref || '');
+  await ctx.env.DB.prepare("UPDATE cards SET design_ref=? WHERE id=? AND status='draft'").bind(design?.ref ?? null, c.id).run();
+  return redirect(BACKS[backKey(ctx)](pub, c.id, t));
+}
+
+// The card's chosen design if it is still on the shelf; gone = it was chosen once and has since left (it still prints).
+async function cardDesign(ctx, c) {
+  if (!c.design_ref) return { d: null, gone: false };
+  const d = (await publicGallery(ctx.env)).designs.find((x) => x.ref === c.design_ref) || null;
+  return { d, gone: !d };
+}
+const changeLink = (pub, c, t, back) => `/cards/${pub}/${c.id}/design?t=${q(t)}&back=${back}`;
 
 const bubbles = (turns, editable) => html`<div class="bubbles">${turns.map((t, i) => html`<div class="bubble ${t.voice}"><span class="who">${t.voice === 'loved_one' ? 'In their voice' : 'In your voice'}</span>${editable
   ? html`<input type="hidden" name="voice_${i}" value="${t.voice}"><label class="sr" for="turn_${i}">Line ${i + 1}</label><textarea id="turn_${i}" name="turn_${i}" maxlength="500">${t.text}</textarea>` : t.text}</div>`)}</div>`;
@@ -213,18 +304,19 @@ async function draftGet(ctx, pub, cid, msg = null) {
   const aiDrafted = JSON.parse(c.drafts_json || '[]').length > 0;
   const hasMemories = JSON.parse(c.memories_json || '[]').join(' ').length >= 25;
   const mine = !c.turns_json && ctx.url.searchParams.get('write') === '1';
+  const cd = await cardDesign(ctx, c), strip = designStrip(cd.d, changeLink(pub, c, t, 'draft'), cd.gone);
   const turns = c.turns_json ? JSON.parse(c.turns_json) : mine ? [0, 1, 2, 3].map((i) => ({ voice: i % 2 ? 'living' : 'loved_one', text: '' })) : null;
-  const body = mine ? html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Write it yourself</h1>${msg ? flash('error', msg) : ''}
+  const body = mine ? html`${steps(3, strip)}<h1>Write it yourself</h1>${msg ? flash('error', msg) : ''}
 <p>Write a short back-and-forth between ${c.loved_one} and ${c.recipient}, in your own words. No AI is used. Fill in at least two lines.</p>
 <form method="post" action="/cards/${pub}/${c.id}/save?t=${q(t)}">${bubbles(turns, true)}
 <div class="actions"><button class="btn" type="submit">Save and continue</button></div></form>
 ${hasMemories ? html`<p class="small"><a href="/cards/${pub}/${c.id}/draft?t=${q(t)}">Or have us draft it from your memories</a></p>` : ''}`
   : !turns
-    ? html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Your first draft</h1>${msg ? flash('error', msg) : ''}
+    ? html`${steps(3, strip)}<h1>Your first draft</h1>${msg ? flash('error', msg) : ''}
 <p>We write a short back-and-forth between ${c.loved_one} and ${c.recipient}, using only your memories. You can edit every line next.</p>
 <form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="btn" type="submit">Write the draft</button><p class="small">You can make up to ${MAX_DRAFTS_PER_CARD} drafts for each card.</p></div></form>
 <p class="small">Prefer your own words, or drafting isn\u2019t working? <a href="/cards/${pub}/${c.id}/draft?t=${q(t)}&write=1">Write it yourself</a>. It needs no AI.</p>`
-    : html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Make it yours</h1>${msg ? flash('error', msg) : ''}
+    : html`${steps(3, strip)}<h1>Make it yours</h1>${msg ? flash('error', msg) : ''}
 <p>${aiDrafted ? 'These words were drafted with AI from your memories. ' : ''}Change anything that doesn\u2019t sound right. You are the author of the card.</p>
 <form method="post" action="/cards/${pub}/${c.id}/save?t=${q(t)}">${bubbles(turns, true)}
 <div class="actions"><button class="btn" type="submit">Save and continue</button></div></form>
@@ -281,18 +373,22 @@ async function finishGet(ctx, pub, cid, msg = null, v = null) {
   const turns = JSON.parse(c.turns_json);
   const a = v || { ...JSON.parse(c.address_json || '{}'), sender_name: c.sender_name || '', back_line: c.back_line || '', attest_family: c.attest_family, attest_welcome: c.attest_welcome, attest_read: c.attest_read };
   const photo = await ctx.env.DB.prepare("SELECT id,filename FROM files WHERE card_id=? AND kind='card_photo' AND deleted_at IS NULL").bind(c.id).first();
-  const body = html`${steps(3)}<p class="stepname">Step 3 of 4</p><h1>Finish your card</h1>${msg ? flash('error', msg) : ''}
+  const cd = await cardDesign(ctx, c), strip = designStrip(cd.d, changeLink(pub, c, t, 'finish'), cd.gone);
+  const flat = cd.d && !slotClass(cd.d.ref); // an uploaded design is a finished picture: no photo goes on it
+  const photoSrc = photo ? `/api/photo/${pub}/${photo.id}?t=${q(t)}` : '';
+  const verse = cd.d ? verseOf(cd.d.ref) : '';
+  const body = html`${steps(4, strip)}<h1>Finish your card</h1>${msg ? flash('error', msg) : ''}
 <div class="mock">
-  <div class="panel"><p class="cap">Front</p>${photo ? html`<img alt="Your photo" src="/api/photo/${pub}/${photo.id}?t=${q(t)}">` : ''}<p class="front-title">${c.occasion_name}</p></div>
+  <div class="panel"><p class="cap">Front</p>${cd.d ? frontPreview(cd.d, photoSrc) : html`${photo ? html`<img alt="Your photo" src="${photoSrc}">` : ''}<p class="front-title">${c.occasion_name}</p>`}</div>
   <div class="panel"><p class="cap">Inside</p>${bubbles(turns, false)}</div>
-  <div class="panel"><p class="cap">Back, as it will be printed</p>${a.back_line ? html`<p class="backline">${a.back_line}</p>` : ''}<p class="signoff">${backSignoff(a.sender_name, c.loved_one)}</p><p class="small">${ctx.S.card_line_name} \u00b7 ${ctx.S.card_line_domain}</p></div>
+  <div class="panel"><p class="cap">Back, as it will be printed</p>${a.back_line || verse ? html`<p class="backline">${a.back_line || verse}</p>` : ''}<p class="signoff">${backSignoff(a.sender_name, c.loved_one)}</p><p class="small">${ctx.S.card_line_name} \u00b7 ${ctx.S.card_line_domain}</p></div>
 </div>
 <form method="post" action="/cards/${pub}/${c.id}/finish?t=${q(t)}" novalidate>
   <input type="hidden" name="draft" value="${pub}"><input type="hidden" name="token" value="${t}">
-  <div class="field" data-upload data-kind="card_photo" data-card="${c.id}"><span class="label">A photo for the front (optional)</span>
+  ${flat ? html`<p class="help">${cd.d.name} is a finished picture, so there is no photo to add.</p>` : html`<div class="field" data-upload data-kind="card_photo" data-card="${c.id}"><span class="label">A photo for the front (optional)</span>
     <label class="drop" for="photos">Choose a photo<input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
     <p class="help">One photo, up to 10 MB. Use the clearest copy you have.</p>
-    <div class="photos">${photo ? html`<div class="ph" data-id="${photo.id}"><img alt="Your photo" src="/api/photo/${pub}/${photo.id}?t=${q(t)}"><button type="button" aria-label="Remove photo">\u00d7</button></div>` : ''}</div><p data-status class="help" role="status"></p></div>
+    <div class="photos">${photo ? html`<div class="ph" data-id="${photo.id}"><img alt="Your photo" src="/api/photo/${pub}/${photo.id}?t=${q(t)}"><button type="button" aria-label="Remove photo">\u00d7</button></div>` : ''}</div><p data-status class="help" role="status"></p></div>`}
   <div class="field"><label for="sender_name">Your name</label><input id="sender_name" name="sender_name" type="text" maxlength="60" value="${a.sender_name || ''}" required><p class="help">The back of the card will read \u201cWritten with love by Your name, imagining a conversation with ${c.loved_one}.\u201d</p></div>
   <div class="field"><label for="back_line">A line for the back of the card</label><input id="back_line" name="back_line" type="text" maxlength="120" value="${a.back_line || ''}"></div>
   <fieldset><legend>Where should we mail it?</legend>
@@ -346,9 +442,11 @@ async function checkoutGet(ctx, pub, msg = null) {
   const price = cardPrice(cards.length, ctx.S);
   const allReady = cards.every(cardReady);
   const tax = allReady ? cardTax(ctx.S, cards, price) : 0;
+  const { designs } = await publicGallery(ctx.env);
+  const strips = cards.map((c) => { const d = c.design_ref ? designs.find((x) => x.ref === c.design_ref) || null : null; return designStrip(d, changeLink(pub, c, t, 'checkout'), Boolean(c.design_ref) && !d); });
   const anyAi = cards.some((c) => JSON.parse(c.drafts_json || '[]').length > 0);
-  const body = html`${steps(4)}<p class="stepname">Step 4 of 4</p><h1>Checkout</h1>${msg ? flash('error', msg) : ''}
-<div class="totalbox">${cards.map((c) => html`<div class="row"><span>Card ${c.position}: ${c.occasion_name} for ${c.recipient}</span>${cardReady(c) ? html`<span class="chip ok">Ready</span>` : html`<a href="/cards/${pub}/${c.id}/${c.turns_json ? 'finish' : 'draft'}?t=${q(t)}">Finish this card</a>`}</div>`)}
+  const body = html`${steps(5)}<h1>Checkout</h1>${msg ? flash('error', msg) : ''}
+<div class="totalbox">${cards.map((c, i) => html`${strips[i]}<div class="row"><span>Card ${c.position}: ${c.occasion_name} for ${c.recipient}</span>${cardReady(c) ? html`<span class="chip ok">Ready</span>` : html`<a href="/cards/${pub}/${c.id}/${c.turns_json ? 'finish' : 'draft'}?t=${q(t)}">Finish this card</a>`}</div>`)}
   <div class="row"><span>${cards.length} card${cards.length > 1 ? 's' : ''}, mailed by USPS First-Class</span><span>${money(price)}</span></div>
   <div class="row"><span>Tennessee sales tax (${taxPct(ctx.S)}%, on cards mailed to Tennessee)</span><span>${allReady ? money(tax) : 'added once every card has its address'}</span></div>
   <div class="row total"><span>Total</span><span>${allReady ? money(price + tax) : money(price)}</span></div></div>
@@ -446,10 +544,14 @@ async function cancelPost(ctx, pub) {
 
 export const cardRoutes = [
   ['GET', /^\/cards$/, picker],
+  ['GET', /^\/cards\/design$/, designGet],
+  ['GET', /^\/cards\/occasion$/, occasionGet],
   ['GET', /^\/cards\/new$/, newGet],
   ['POST', /^\/cards\/new$/, newPost],
   ['GET', /^\/cards\/([A-Z0-9-]+)\/add$/, addGet],
   ['POST', /^\/cards\/([A-Z0-9-]+)\/add$/, addPost],
+  ['GET', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/design$/, changeDesignGet],
+  ['POST', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/design$/, changeDesignPost],
   ['GET', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/draft$/, (ctx, p, c) => draftGet(ctx, p, c)],
   ['POST', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/generate$/, generate],
   ['POST', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/save$/, save],

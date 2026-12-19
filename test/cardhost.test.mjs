@@ -69,7 +69,7 @@ test('card pages carry the heavenly theme (light only, own header and footer, no
   const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: 'shop.example' });
   const cardPages = [
     await text(await req(env, 'GET', '/cards')),
-    await text(await req(env, 'GET', '/cards/new?o=christmas')),
+    await text(await req(env, 'GET', '/cards/new?o=christmas&d=')),
     await text(await req(env, 'GET', '/', { origin: 'https://heavenlyhello.co' })),
     await text(await req(env, 'GET', '/nope', { origin: 'https://heavenlyhello.co' }))
   ];
@@ -97,12 +97,12 @@ test('the heavenly stylesheet has no black or hot pink and ignores dark mode', (
   assert.match(css, /color-scheme:light/);
 });
 
-test('the card landing carries the product copy: hero button, three steps, prices from settings, the honest line, the AI line', async () => {
+test('the card landing carries the product copy: hero button, four steps, prices from settings, the honest line, the AI line', async () => {
   const env = await makeEnv({ CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: '' });
   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('card_price_2','3100')").run();
   const h = await text(await req(env, 'GET', '/cards'));
   assert.match(h, /<a class="btn" href="#occasions">Start a card<\/a>/);
-  assert.equal((h.match(/<ol class="hh-steps">[\s\S]*?<\/ol>/)?.[0].match(/<li>/g) || []).length, 3);
+  assert.equal((h.match(/<ol class="hh-steps">[\s\S]*?<\/ol>/)?.[0].match(/<li>/g) || []).length, 4);
   assert.match(h, /\$31/, 'the price comes from settings, not the page'); assert.match(h, /\$15/); assert.match(h, /\$40/);
   assert.match(h, /It is not their real words, and the card never says it is/);
   assert.match(h, /drafted with AI/);

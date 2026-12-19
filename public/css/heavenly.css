@@ -109,5 +109,31 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 @media (min-width:640px){.heavenly .gal{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:960px){.heavenly .gal{grid-template-columns:repeat(4,1fr)}}
 .heavenly .gal-filter{margin:8px 0}
-.heavenly .gal-filter summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--pink-deep,inherit)}
 .heavenly .gal-lang{margin-right:8px;align-self:center}
+/* Gallery cards are links; the filter is two real dropdowns; the design page shows the card large. */
+.heavenly .gal-link{display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none;min-height:44px}
+.heavenly .gal-link:hover b{text-decoration:underline}
+.heavenly .gal-filter{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}
+.heavenly .gal-sel{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;min-width:0}
+.heavenly .gal-sel label{font-weight:600}
+.heavenly .gal-sel select{min-height:48px;width:100%}
+.heavenly .gal-filter .btn{min-height:48px}
+.heavenly .gal-big{display:grid;grid-template-columns:1fr;gap:20px;margin:16px 0}
+.heavenly .gal-big figure{margin:0;text-align:center}
+.heavenly .gal-big img{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:425/583;object-fit:cover;margin:0 auto;border-radius:var(--radius-md);background:#f6f1f3;box-shadow:0 6px 24px rgba(90,40,60,.18);border:1px solid var(--rule)}
+.heavenly .gal-big figcaption{font:600 12px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:10px}
+@media (min-width:720px){.heavenly .gal-big{grid-template-columns:1fr 1fr}}
+/* The design in the card flow: pick step, the small "your design" strip, and the finish-step front with the photo in its oval. */
+.heavenly .pickbtn{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;width:100%}
+.heavenly .gal-card .gal-more{display:inline-flex;align-items:center;min-height:44px;color:var(--pink-ink,inherit)}
+.heavenly .gal-link:focus-visible{outline:3px solid var(--pink-ink,currentColor);outline-offset:2px;border-radius:6px}
+.heavenly .designstrip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:#fff;border:1.5px solid var(--rule);border-radius:var(--radius-md);padding:8px 12px;margin:0 0 16px}
+.heavenly .designstrip img{width:52px;height:auto;aspect-ratio:425/583;object-fit:cover;border-radius:4px;flex:none}
+.heavenly .designstrip p{margin:0;flex:1 1 130px;min-width:0;display:flex;flex-direction:column}
+.heavenly .designstrip b{overflow-wrap:anywhere}
+.heavenly .designstrip .chg{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--pink-ink,inherit)}
+.heavenly .dfront{position:relative;width:100%;max-width:300px;margin:0 auto;aspect-ratio:2125/2913}
+.heavenly .dfront .art{display:block;width:100%;height:100%;border-radius:var(--radius-md);object-fit:cover}
+.heavenly .dfront .pic{position:absolute;object-fit:cover;border-radius:50%}
+.heavenly .dfront.slot-c .pic{left:28.52%;top:18.38%;width:42.96%;height:35.68%}
+.heavenly .dfront.slot-h .pic{left:30.37%;top:17.84%;width:39.26%;height:31.35%}

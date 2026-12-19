@@ -10,7 +10,8 @@ import { sha256Hex, nowIso } from './util.js';
 import { sendEmail } from './email.js';
 import { backSignoff, notifyOwner } from '../routes/common.js';
 import { CardlyError, retryable, uploadArt, previewOrder, placeOrder, getBalance, getOrder } from './cardly.js';
-import { renderCard, CardTooLong, exifOrientation } from './cardrender.js';
+import { renderCard, CardTooLong, exifOrientation, photoSlot } from './cardrender.js';
+import { loadDesignArt } from './designart.js';
 import { sniffImage } from './uploads.js';
 
 const MIN = 60000, HOUR = 3600000;
@@ -93,7 +94,10 @@ export function recipientOf(addr) {
 // Render the 4 pages from the approved snapshot only.
 export async function pagesFor(env, S, c) {
   const turns = JSON.parse(c.approved_turns_json);
-  return renderCard(env, { card: c, turns, S, photo: await readPhoto(env, c) });
+  const design = await loadDesignArt(env, c);
+  // A design whose front art is printed has its own photo spot; a design with no spot ignores the photo.
+  const photo = design?.front && !photoSlot(design.spec) ? null : await readPhoto(env, c);
+  return renderCard(env, { card: c, turns, S, photo, design });
 }
 
 async function artGate(env, S, row, c) { // the first N cards each need Brittny's tap on the art
