@@ -25,3 +25,4 @@ body.side-hh .adminbar .tabsnav a[aria-current=page]{border-color:var(--gold)}
 body.side-hh .adminbar .switch{border-color:var(--gold)}
 body.side-hh footer.band{border-top:3px solid var(--gold)}
 body.side-shop .adminbar{border-bottom-color:var(--rule)}
+.top .hh-logo{display:block;height:40px;width:auto}
