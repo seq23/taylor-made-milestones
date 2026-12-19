@@ -166,7 +166,13 @@ export async function processOne(env, S, id, now = nowIso()) {
     await env.DB.prepare("UPDATE cards SET status='printed' WHERE id=? AND status='paid'").bind(c.id).run();
     await lowBalanceCheck(env, S, placed.balance, cost);
     return 'placed';
-  } catch (e) { // an unexpected error (not a Cardly answer): keep the card waiting, count it, never lose it
+  } catch (e) {
+    if (e instanceof CardlyError && e.kind === 'auth') { // a refused key stops everything: hold, one email a day, nothing is lost
+      await upd(env, id, { status: 'held', reason: 'Cardly refused our key. Fix the key, then press Retry.', locked_until: null });
+      await dailyAlert(env, S, 'auth', 'Cardly refused the key: cards are held', `Paid cards are held, not lost. Check the Cardly key on the site, then press Retry on each at ${adminLink(env)}.`);
+      return 'held';
+    }
+    // an unexpected error (not a Cardly answer): keep the card waiting, count it, never lose it
     const attempts = row.attempts + 1;
     if (attempts >= MAX_ATTEMPTS) return await fail(env, S, row, c || { public_id: '?', position: '?' }, 'Repeated errors: ' + String(e.message || e).slice(0, 200));
     await upd(env, id, { status: 'waiting', attempts, reason: 'Error, trying again: ' + String(e.message || e).slice(0, 160), next_at: addMs(now, backoff(attempts)), locked_until: null });
