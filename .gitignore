@@ -5,3 +5,4 @@ node_modules/
 *.log
 .DS_Store
 docs/screens/_tmp/
+.dev.vars.local-owner
