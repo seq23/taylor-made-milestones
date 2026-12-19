@@ -12,13 +12,23 @@ import { sendEmail, trySend } from '../lib/email.js';
 import { linkTokenHash, isLocalHost } from '../lib/payments.js';
 import { stageLabel, deliveryLabel, notifyOwner, backSignoff } from './common.js';
 import { createProof } from './proof.js';
+import { SIDES, tabsFor, byKey, sideOf, otherSide } from '../lib/adminscreens.js';
 import { EDITABLE_TOKENS, tokenSettingKey } from '../lib/policies.js';
 
 const A = { admin: true, noindex: true, wide: true };
 const q = encodeURIComponent;
-const tabs = (cur) => html`<nav class="tabsnav" aria-label="Admin">${[['/admin', 'Queue', 'queue'], ['/admin/products', 'Products', 'products'], ['/admin/cards', 'Cards', 'cards'], ['/admin/ask', 'Ask', 'ask'], ['/admin/policies', 'Policies', 'policies'], ['/admin/settings', 'Settings', 'settings'], ['/admin/outbox', 'Outbox', 'outbox']].map(([h, l, k]) => html`<a href="${h}"${cur === k ? raw(' aria-current="page"') : ''}>${l}</a>`)}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></nav>`;
-export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, body: html`${tabs(cur)}${body}` }), status);
-const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the queue</a></p>`, 404);
+// Two sides (Taylor-Made Milestones, Heavenly Hello) plus a small shared Shop settings area; every list comes from src/lib/adminscreens.js.
+const tabs = (cur) => {
+  const side = sideOf(cur);
+  if (side === 'home') return html`<div class="adminbar"><p class="youare">You are in: <b>Admin home</b></p><div class="adminmeta"><a href="/admin/shop">Shop settings</a><form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
+  const me = SIDES[side], other = SIDES[otherSide(side)];
+  return html`<div class="adminbar"><p class="youare">You are in: <b>${me.label}</b></p>
+${side === 'shop' ? html`<a class="switch" href="/admin">\u2190 Back to the two sides</a>` : html`<a class="switch" href="${other.home}">Switch to ${other.short}</a>`}
+<nav class="tabsnav" aria-label="${me.label}">${tabsFor(side).map((t) => html`<a href="${t.href}"${cur === t.key ? raw(' aria-current="page"') : ''}>${t.tab}</a>`)}</nav>
+<div class="adminmeta"><a href="/admin">Home</a>${side === 'shop' ? '' : html`<a href="/admin/shop">Shop settings</a>`}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></div></div>`;
+};
+export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, side: sideOf(cur), body: html`${tabs(cur)}${body}` }), status);
+const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the admin home</a></p>`, 404);
 
 // Every admin route except login goes through this. No cookie, bad cookie, or auth not configured: sent to the login page.
 export const guard = (fn) => async (ctx, ...a) => {
@@ -105,11 +115,25 @@ async function queue(ctx) {
 <span class="what"><b>${o.item_name || 'Order'}</b> <small>${o.public_id}${o.customer_name ? ' \u00b7 ' + o.customer_name : ''}${o.rush ? ' \u00b7 RUSH' : ''}</small></span>
 <span class="chip">${stageLabel[o.stage] || o.stage}</span></a>`;
   };
-  const todo = launchProblems(ctx.S);
-  return view(ctx, 'queue', 'Queue', html`${todo.length ? html`<section class="panel launch" aria-label="Before you open the shop"><h2>Before you open the shop</h2><ul>${todo.map((x) => html`<li>${x}</li>`)}</ul><p class="small"><a href="/admin/settings">Open Settings</a></p></section>` : ''}<h1>Orders, soonest need-by first</h1>
-${waiting[0].n ? html`<p><a href="/admin/cards">${waiting[0].n} card${waiting[0].n === 1 ? '' : 's'} waiting to print or mail</a></p>` : ''}
+  return view(ctx, 'queue', 'Orders', html`<h1>Orders, soonest need-by first</h1>
+${waiting[0].n ? html`<p><a href="/admin/cards">${waiting[0].n} Heavenly Hello card${waiting[0].n === 1 ? '' : 's'} waiting to print or mail</a></p>` : ''}
 <div class="qlist">${results.length ? results.map(row) : html`<p>No open orders yet.</p>`}</div>`);
 }
+
+// ---- home: two big doors, plus the small shared Shop settings area
+async function home(ctx) {
+  const { env } = ctx;
+  const open = (await env.DB.prepare("SELECT COUNT(*) n FROM orders WHERE kind IN ('custom','quote') AND stage NOT IN ('draft','awaiting_payment','cancelled','completed')").first()).n;
+  const cards = (await env.DB.prepare("SELECT COUNT(*) n FROM cards WHERE status IN ('paid','printed')").first()).n;
+  const todo = launchProblems(ctx.S);
+  const door = (side, count) => html`<a class="door door-${side}" href="${SIDES[side].home}"><span class="dname">${SIDES[side].label}</span><span class="dblurb">${SIDES[side].blurb}</span>${count}<span class="dgo">Open</span></a>`;
+  return view(ctx, 'home', 'Admin', html`${todo.length ? html`<section class="panel launch" aria-label="Before you open the shop"><h2>Before you open the shop</h2><ul>${todo.map((x) => html`<li>${x}</li>`)}</ul><p class="small"><a href="/admin/settings">Open Settings</a></p></section>` : ''}
+<h1>Which side today?</h1>
+<div class="doors">${door('tmm', html`<span class="dcount">${open} open order${open === 1 ? '' : 's'}</span>`)}${door('hh', html`<span class="dcount">${cards} card${cards === 1 ? '' : 's'} to print or mail</span>`)}</div>
+<p class="small"><a href="/admin/shop">Shop settings</a>: settings, policies, outbox and Ask Allona</p>`);
+}
+const shopHome = (ctx) => view(ctx, 'shop', 'Shop settings', html`<h1>Shop settings</h1><p>These are shared by both sides.</p>
+<div class="qlist">${tabsFor('shop').map((t) => html`<a class="qrow" href="${t.href}"><span class="what"><b>${t.tab}</b> <small>${byKey(t.key).does}</small></span></a>`)}</div>`);
 
 // ---- order detail
 // "Suggested price" helper: cost of goods, minutes and how many in; a charm price out. A suggestion only; the price box below stays hers.
@@ -144,7 +168,7 @@ async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const left = o.need_by ? diffDays(o.need_by, today) : null;
   const ship = o.ship_json ? JSON.parse(o.ship_json) : null;
   const canProof = Boolean(o.paid_at) && o.stage !== 'cancelled';
-  const body = html`<p><a href="/admin">\u2190 Queue</a></p><h1>${o.item_name || 'Order'} <small>${o.public_id}</small></h1>
+  const body = html`<p><a href="/admin/orders">\u2190 Orders</a></p><h1>${o.item_name || 'Order'} <small>${o.public_id}</small></h1>
 ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <div class="cols">
 <section class="panel"><h2>Order</h2><div class="kv">
@@ -383,7 +407,9 @@ export const adminRoutes = [
   ['POST', /^\/admin\/reset\/([\w-]+)$/, (ctx, t) => resetPost(ctx, t)],
   ['POST', /^\/admin\/login$/, loginPost],
   ['POST', /^\/admin\/logout$/, logout],
-  ['GET', /^\/admin$/, guard(queue)],
+  ['GET', /^\/admin$/, guard(home)],
+  ['GET', /^\/admin\/orders$/, guard(queue)],
+  ['GET', /^\/admin\/shop$/, guard(shopHome)],
   ['GET', /^\/admin\/orders\/(\d+)$/, guard((ctx, id) => orderGet(ctx, id))],
   ['POST', /^\/admin\/orders\/(\d+)\/stage$/, guard(stagePost)],
   ['POST', /^\/admin\/orders\/(\d+)\/notes$/, guard(notesPost)],

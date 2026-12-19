@@ -1,0 +1,44 @@
+// ONE list of every admin screen. The two-sided nav, the admin home, "How do I...?" and Allona's how-to guide are all built from it,
+// so none of them can drift from the real routes (test/adminnav.test.mjs checks the list against the routers, both ways).
+// side: 'tmm' (Taylor-Made Milestones) | 'hh' (Heavenly Hello) | 'shop' (shared Shop settings).
+// paths: example URLs of this screen's GET pages; each real GET admin route must match one of them, and each one must match a real route.
+export const SIDES = {
+  tmm: { label: 'Taylor-Made Milestones', short: 'Taylor-Made', home: '/admin/orders', blurb: 'Orders, products, quotes and shipping' },
+  hh: { label: 'Heavenly Hello', short: 'Heavenly Hello', home: '/admin/cards', blurb: 'Greeting cards to print and the designs' },
+  shop: { label: 'Shop settings', short: 'Shop settings', home: '/admin/shop', blurb: 'Settings, policies, outbox, Ask Allona' }
+};
+
+export const SCREENS = [
+  { key: 'home', side: 'home', tab: 'Home', href: '/admin', paths: ['/admin'],
+    where: 'Admin home', does: 'The first page after sign-in: two doors, Taylor-Made Milestones and Heavenly Hello, with a count of what is waiting on each side.',
+    steps: ['Tap Home at the top of any page.', 'Tap the side you want to work on.'] },
+  { key: 'queue', side: 'tmm', tab: 'Orders', href: '/admin/orders', paths: ['/admin/orders', '/admin/orders/1', '/admin/orders/1/zip', '/admin/file/1'],
+    where: 'Taylor-Made Milestones, Orders', does: 'Every open custom order and quote request, soonest need-by first. Open one to move its stage, add notes, send a proof, send a quote or download its files.',
+    steps: ['Open Taylor-Made Milestones, then Orders.', 'Tap the order.', 'Use the stage buttons to move it along, or Send quote to price a request.'] },
+  { key: 'products', side: 'tmm', tab: 'Products', href: '/admin/products', paths: ['/admin/products', '/admin/products/new', '/admin/products/1'],
+    where: 'Taylor-Made Milestones, Products', does: 'The shop shelf: add a product, change its name, price, photo and seasons, hide it, or reorder items and categories.',
+    steps: ['Open Taylor-Made Milestones, then Products.', 'Tap a product to edit it, or Add a product.', 'Press Save. Hide a product instead of deleting it.'] },
+  { key: 'cards', side: 'hh', tab: 'Cards', href: '/admin/cards', paths: ['/admin/cards', '/admin/cards/1/print'],
+    where: 'Heavenly Hello, Cards', does: 'Paid Heavenly Hello cards waiting to print and mail. Printing uses the words the buyer approved at payment.',
+    steps: ['Open Heavenly Hello, then Cards.', 'Tap Print on a card and print it.', 'After it is in the mail, press Mark mailed.'] },
+  { key: 'shop', side: 'shop', tab: 'Shop settings', href: '/admin/shop', paths: ['/admin/shop'],
+    where: 'Shop settings', does: 'The small shared area: Settings, Policies, Outbox and Ask Allona.',
+    steps: ['Tap Shop settings at the top of any page.', 'Pick Settings, Policies, Outbox or Ask Allona.'] },
+  { key: 'settings', side: 'shop', tab: 'Settings', href: '/admin/settings', paths: ['/admin/settings'],
+    where: 'Shop settings, Settings', does: 'Store name, contact details, shipping prices, pickup spot, tax, rush fee and the password.',
+    steps: ['Open Shop settings, then Settings.', 'Change a value and press Save.', 'To change the password use the password box at the bottom.'] },
+  { key: 'policies', side: 'shop', tab: 'Policies', href: '/admin/policies', paths: ['/admin/policies', '/admin/policies/terms'],
+    where: 'Shop settings, Policies', does: 'The shop policies buyers see. Each save is a new version and old versions can be restored.',
+    steps: ['Open Shop settings, then Policies.', 'Tap a policy, edit the words and press Save.', 'To go back, restore an older version from its history.'] },
+  { key: 'outbox', side: 'shop', tab: 'Outbox', href: '/admin/outbox', paths: ['/admin/outbox'],
+    where: 'Shop settings, Outbox', does: 'Every email the shop sent or tried to send, with a Retry button for any that failed.',
+    steps: ['Open Shop settings, then Outbox.', 'Find the message and press Retry if it failed.'] },
+  { key: 'ask', side: 'shop', tab: 'Ask Allona', href: '/admin/ask', paths: ['/admin/ask'],
+    where: 'Shop settings, Ask Allona', does: 'Ask Allona how to do anything in this admin, or to suggest a small change. She only suggests: nothing changes until you press Apply.',
+    steps: ['Open Shop settings, then Ask Allona (or tap How do I...? on any page).', 'Type your question.', 'If she suggests a change, press Apply to accept it or Discard.'] }
+];
+
+export const byKey = (k) => SCREENS.find((s) => s.key === k);
+export const sideOf = (cur) => { const s = (byKey(cur) || {}).side; return s === 'hh' || s === 'shop' || s === 'home' ? s : 'tmm'; };
+export const tabsFor = (side) => SCREENS.filter((s) => s.side === side && s.key !== 'shop');
+export const otherSide = (side) => (side === 'hh' ? 'tmm' : 'hh');

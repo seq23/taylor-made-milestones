@@ -33,7 +33,7 @@ test('order flow: build, pay via TEST checkout, admin sends proof, customer appr
   // admin
   const cookie = await login(env);
   assert.ok(cookie);
-  const q = await text(await req(env, 'GET', '/admin', { cookie })); assert.match(q, new RegExp(o.pub));
+  const q = await text(await req(env, 'GET', '/admin/orders', { cookie })); assert.match(q, new RegExp(o.pub));
   const d = await req(env, 'GET', `/admin/orders/${paidRow.id}`, { cookie }); assert.equal(d.status, 200);
   const z = await req(env, 'GET', `/admin/orders/${paidRow.id}/zip`, { cookie }); assert.equal(z.status, 200); assert.equal(z.headers.get('content-type'), 'application/zip');
   const fd = new FormData(); fd.append('proof', fileOf(png(1200, 1200), 'proof.png')); fd.append('proof', fileOf(pdf(), 'proof.pdf', 'application/pdf'));

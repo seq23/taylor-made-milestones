@@ -37,7 +37,7 @@ export function names(S) {
 const monogram = (S) => (S.store_name || 'T').trim().charAt(0).toUpperCase();
 
 // theme: 'heavenly' is the card line's own look (light only, own header and footer, heavenly.css). Everything else is the shop.
-export function page(ctx, { title, body, theme = '', wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '', canonical = '', image = '', jsonld = null, ogType = 'website' }) {
+export function page(ctx, { title, body, theme = '', wide = false, admin = false, side = '', noindex = false, current = '', scripts = [], desc = '', lead = '', canonical = '', image = '', jsonld = null, ogType = 'website' }) {
   const S = ctx.S;
   const L = hostLinks(ctx);
   const heavenly = theme === 'heavenly' && !admin;
@@ -57,13 +57,13 @@ ${desc ? html`<meta name="description" content="${desc}">` : ''}
 ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''}
 ${canonical && !noindex && !admin ? seoTags(ctx, { title: `${title} · ${S.store_name}`, desc, canonical, image, ogType, siteName: heavenly ? S.card_line_name : S.store_name }) : ''}
 ${jsonld && !noindex && !admin ? (Array.isArray(jsonld) ? jsonld : [jsonld]).map(ldBlock) : ''}
-<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">${heavenly ? raw('<link rel="stylesheet" href="/css/heavenly.css">') : ''}
-</head><body${heavenly ? raw(' class="heavenly"') : ''}>
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">${heavenly ? raw('<link rel="stylesheet" href="/css/heavenly.css">') : ''}${admin ? raw('<link rel="stylesheet" href="/css/admin.css">') : ''}
+</head><body${heavenly ? raw(' class="heavenly"') : admin ? raw(` class="admin side-${side === 'hh' ? 'hh' : side === 'shop' ? 'shop' : 'tmm'}"`) : ''}>
 <a class="skip" href="#main">Skip to the page</a>
 ${preview}
 ${heavenly ? heavenHeader(S, L) : html`<header class="top"><div class="top-in">
-  <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${monogram(S)}</span>
-  <span class="mark"><b>Taylor-Made</b><span>Milestones</span></span></a>${nav}
+  <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${admin && side === 'hh' ? 'H' : monogram(S)}</span>
+  <span class="mark">${admin && side === 'hh' ? html`<b>Heavenly</b><span>Hello</span>` : html`<b>Taylor-Made</b><span>Milestones</span>`}</span></a>${nav}
 </div></header>`}
 ${lead}
 <main id="main"${wide ? raw(' class="wide"') : ''}>${body}</main>

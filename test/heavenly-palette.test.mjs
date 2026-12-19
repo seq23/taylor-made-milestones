@@ -19,3 +19,9 @@ test('Heavenly Hello CSS has no blue colour (pink, white and gold only)', () => 
   const blue = [...hexes, ...rgbs].filter((c) => { const h = hue(c); return h !== null && h >= 180 && h <= 260; });
   assert.deepEqual(blue, [], `blue colours on Heavenly Hello: ${blue.join(', ')}`);
 });
+
+test('the admin stylesheet has no blue colour (Taylor-Made black and pink, Heavenly Hello pink, white and gold)', () => {
+  const css = fs.readFileSync(new URL('../public/css/admin.css', import.meta.url), 'utf8');
+  const blue = (css.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).filter((c) => { const h = hue(c); return h !== null && h >= 180 && h <= 260; });
+  assert.deepEqual(blue, [], `blue colours in admin.css: ${blue.join(', ')}`);
+});

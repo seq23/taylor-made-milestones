@@ -1,0 +1,27 @@
+/* Admin only. Two sides: Taylor-Made Milestones (black and hot pink, the shop's own tokens) and Heavenly Hello (pink, white and gold, LIGHT ONLY, no blue).
+   The side is a body class (side-tmm | side-hh | side-shop | side-home) set by layout.js from src/lib/adminscreens.js. */
+.adminbar{margin-bottom:var(--space-4);padding-bottom:var(--space-2);border-bottom:3px solid var(--pink)}
+.youare{margin:0 0 var(--space-2);font-size:16px;color:var(--ink-soft)} .youare b{color:var(--ink)}
+.adminbar .switch{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-4);border-radius:var(--radius-pill);border:1.5px solid var(--ink);color:var(--ink);font-weight:600;text-decoration:none;margin-bottom:var(--space-2)}
+.adminbar .tabsnav{margin-bottom:var(--space-2)}
+.adminbar .tabsnav a{border:1.5px solid var(--rule);font-weight:600;padding:0 18px}
+.adminbar .tabsnav a[aria-current=page]{background:var(--pink);color:var(--on-pink);border-color:var(--pink)}
+.adminmeta{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:center;font-size:15px}
+.adminmeta a{min-height:44px;display:inline-flex;align-items:center;color:var(--ink-soft)}
+.adminmeta form{margin-left:auto}
+.doors{display:grid;gap:var(--space-4);margin:var(--space-4) 0}
+@media(min-width:720px){.doors{grid-template-columns:1fr 1fr}}
+.door{display:flex;flex-direction:column;gap:6px;padding:var(--space-6) var(--space-4);border-radius:16px;text-decoration:none;min-height:150px}
+.door .dname{font:400 28px/1.1 var(--font-display)} .door .dblurb{font-size:16px} .door .dcount{font-weight:600}
+.door .dgo{margin-top:auto;align-self:flex-start;padding:10px 20px;border-radius:var(--radius-pill);font-weight:700}
+.door-tmm{background:#0b0b0c;color:#fff} .door-tmm .dgo{background:#ff2d8e;color:#0b0b0c}
+.door-hh{background:#fdeaf1;color:#5c2a40;border:2px solid #c9a24b} .door-hh .dgo{background:#f8c8d8;color:#5c2a40;border:1.5px solid #c9a24b}
+.door:focus-visible{outline:3px solid #ff5fa8;outline-offset:3px}
+/* Heavenly Hello side: same pink, white and gold as heavenlyhello.co (see heavenly.css), light only */
+body.side-hh{color-scheme:light;--ground:#ffffff;--surface:#fdf5f8;--ink:#5c2a40;--ink-soft:#8a4a66;--rule:#f1dde5;--band:#fdeaf1;--on-band:#5c2a40;--pink:#f8c8d8;--on-pink:#5c2a40;--pink-ink:#b04a72;--pink-tint:#fdeaf1;--ok:#2e7650;--alert:#b4283c;--btn-bg:#f8c8d8;--btn-fg:#5c2a40;--gold:#c9a24b;background:var(--ground);color:var(--ink)}
+body.side-hh .top{border-bottom:3px solid var(--gold)}
+body.side-hh .adminbar{border-bottom-color:var(--gold)}
+body.side-hh .adminbar .tabsnav a[aria-current=page]{border-color:var(--gold)}
+body.side-hh .adminbar .switch{border-color:var(--gold)}
+body.side-hh footer.band{border-top:3px solid var(--gold)}
+body.side-shop .adminbar{border-bottom-color:var(--rule)}
