@@ -1,0 +1,30 @@
+# Taylor-Made Milestones: ONE Worker serves the pages, the API and the scheduled jobs (Pages has no cron).
+# Local: `npm run dev` (wrangler dev --test-scheduled). Nothing here points at a real account yet:
+# the database_id below is a placeholder that `npm run setup` / the README replaces when Brittany deploys.
+name = "taylor-made-milestones"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# Static files (css, js, fonts) are served first; everything else goes to the Worker.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "taylor-made-milestones"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "taylor-made-milestones-files"
+
+# Two crons so the 7 AM summary lands at 7 Central in both summer and winter; the job checks the local hour itself.
+# The third is the nightly clean-up (retention). All times UTC.
+[triggers]
+crons = ["0 12 * * *", "0 13 * * *", "15 8 * * *"]
+
+[vars]
+# Non-secret. Secrets (ADMIN_SESSION_KEY, STRIPE_SECRET_KEY, ...) go in .dev.vars locally and `wrangler secret put` in production.
+CARDS_HOST = ""

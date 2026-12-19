@@ -1,0 +1,335 @@
+import { zipSync } from 'fflate';
+import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp, randomToken, dollarsToCents, esc } from '../lib/util.js';
+import { page, htmlResponse, flash } from '../lib/layout.js';
+import { diffDays, pretty, prettyYear, isDate, occasionStatus } from '../lib/dates.js';
+import { setSetting, logEvent } from '../lib/db.js';
+import { attemptLogin, clearCookie, isAuthed, changePasscode, loginConfigured, MIN_PASSCODE } from '../lib/auth.js';
+import { storeUpload } from '../lib/uploads.js';
+import { sendEmail, trySend } from '../lib/email.js';
+import { linkTokenHash, isLocalHost } from '../lib/payments.js';
+import { stageLabel, deliveryLabel, notifyOwner } from './common.js';
+import { createProof } from './proof.js';
+
+const A = { admin: true, noindex: true, wide: true };
+const q = encodeURIComponent;
+const tabs = (cur) => html`<nav class="tabsnav" aria-label="Admin">${[['/admin', 'Queue', 'queue'], ['/admin/cards', 'Cards', 'cards'], ['/admin/settings', 'Settings', 'settings'], ['/admin/outbox', 'Outbox', 'outbox']].map(([h, l, k]) => html`<a href="${h}"${cur === k ? raw(' aria-current="page"') : ''}>${l}</a>`)}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></nav>`;
+const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, body: html`${tabs(cur)}${body}` }), status);
+const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the queue</a></p>`, 404);
+
+// Every admin route except login goes through this. No cookie, bad cookie, or auth not configured: sent to the login page.
+const guard = (fn) => async (ctx, ...a) => {
+  if (!(await isAuthed(ctx.request, ctx.env))) return redirect('/admin/login');
+  return fn(ctx, ...a);
+};
+
+// ---- login
+function loginPage(ctx, msg = null, status = 200) {
+  const ready = loginConfigured(ctx.env);
+  return htmlResponse(page(ctx, { title: 'Sign in', admin: true, noindex: true, body: html`<h1>Shop sign in</h1>
+${msg ? flash('error', msg) : ''}${ready ? '' : flash('error', 'Sign-in is not set up yet. See the README: the ADMIN_SESSION_KEY and ADMIN_PASSCODE secrets are missing.')}
+<form method="post" action="/admin/login" class="narrow"><div class="field"><label for="pass">Passcode</label><input id="pass" name="pass" type="password" autocomplete="current-password" required></div>
+<div class="actions"><button class="btn" type="submit">Sign in</button></div></form>` }), status);
+}
+async function loginPost(ctx) {
+  const fd = await formData(ctx.request);
+  const r = await attemptLogin(ctx.env, clientIp(ctx.request), String(fd.get('pass') || ''), ctx.url.protocol === 'https:');
+  if (!r.ok) return loginPage(ctx, r.error, r.locked ? 429 : 401);
+  return redirect('/admin', 303, { 'set-cookie': r.cookie });
+}
+const logout = async () => redirect('/admin/login', 303, { 'set-cookie': clearCookie() });
+
+// ---- queue
+async function queue(ctx) {
+  const { env, today } = ctx;
+  const { results } = await env.DB.prepare("SELECT * FROM orders WHERE kind IN ('custom','quote') AND stage NOT IN ('draft','awaiting_deposit','cancelled','paid_in_full') ORDER BY COALESCE(need_by,'9999-12-31'), id").all();
+  const { results: waiting } = await env.DB.prepare("SELECT COUNT(*) n FROM cards WHERE status IN ('paid','printed')").all();
+  const row = (o) => {
+    const left = o.need_by ? diffDays(o.need_by, today) : null;
+    const cls = left === null ? '' : left < 0 ? 'late' : left <= 3 ? 'soon' : '';
+    return html`<a class="qrow ${cls}" href="/admin/orders/${o.id}"><span class="when">${o.need_by ? html`<b>${pretty(o.need_by)}</b><small>${left < 0 ? 'past' : left === 0 ? 'today' : left + ' day' + (left === 1 ? '' : 's')}</small>` : html`<b>No date</b>`}</span>
+<span class="what"><b>${o.item_name || 'Order'}</b> <small>${o.public_id}${o.customer_name ? ' \u00b7 ' + o.customer_name : ''}${o.rush ? ' \u00b7 RUSH' : ''}${o.delivery === 'funeral_home' ? ' \u00b7 funeral home' : ''}</small></span>
+<span class="chip">${stageLabel[o.stage] || o.stage}</span></a>`;
+  };
+  return view(ctx, 'queue', 'Queue', html`<h1>Orders, soonest need-by first</h1>
+${waiting[0].n ? html`<p><a href="/admin/cards">${waiting[0].n} card${waiting[0].n === 1 ? '' : 's'} waiting to print or mail</a></p>` : ''}
+<div class="qlist">${results.length ? results.map(row) : html`<p>No open orders yet.</p>`}</div>`);
+}
+
+// ---- order detail
+async function orderGet(ctx, id, msg = null, kind = 'ok') {
+  const { env, today } = ctx;
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
+  if (!o) return notFound(ctx);
+  const { results: files } = await env.DB.prepare("SELECT * FROM files WHERE order_id=? AND deleted_at IS NULL ORDER BY kind, id").bind(o.id).all();
+  const { results: proofs } = await env.DB.prepare('SELECT id,version,status,sent_at,approved_name,approved_at,changes_text FROM proofs WHERE order_id=? ORDER BY version DESC').bind(o.id).all();
+  const { results: log } = await env.DB.prepare('SELECT event,name,at FROM approval_log WHERE order_id=? ORDER BY id DESC LIMIT 30').bind(o.id).all();
+  const lines = JSON.parse(o.lines_json || '[]');
+  const photos = files.filter((f) => f.kind === 'photo'), proofFiles = files.filter((f) => f.kind === 'proof');
+  const left = o.need_by ? diffDays(o.need_by, today) : null;
+  const ship = o.ship_json ? JSON.parse(o.ship_json) : null;
+  const canProof = Boolean(o.deposit_paid_at) && o.stage !== 'cancelled';
+  const body = html`<p><a href="/admin">\u2190 Queue</a></p><h1>${o.item_name || 'Order'} <small>${o.public_id}</small></h1>
+${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
+<div class="cols">
+<section class="panel"><h2>Order</h2><div class="kv">
+<p><b>Stage</b> ${stageLabel[o.stage] || o.stage}</p>
+<p><b>Need by</b> ${o.need_by ? html`${prettyYear(o.need_by)} (${left < 0 ? 'past' : left + ' days'})` : 'none'}${o.rush ? ' \u00b7 RUSH' : ''}</p>
+<p><b>Customer</b> ${o.customer_name || ''} \u00b7 <a href="mailto:${o.email}">${o.email}</a>${o.phone ? ' \u00b7 ' + o.phone : ''}</p>
+<p><b>Getting it</b> ${deliveryLabel[o.delivery] || 'Not chosen yet'}</p>
+${o.funeral_home_name ? html`<p><b>Funeral home</b> ${o.funeral_home_name}${o.funeral_home_email ? ' \u00b7 ' + o.funeral_home_email : ''}</p>` : ''}
+${ship ? html`<p><b>Ship to</b> ${Object.values(ship).filter(Boolean).join(', ')}</p>` : ''}
+${o.words ? html`<p><b>Words, exactly as typed</b></p><pre class="words">${o.words}</pre>` : ''}${o.notes ? html`<p><b>Request</b></p><pre class="words">${o.notes}</pre>` : ''}
+${lines.map((l) => html`<p>${l.label}${l.option ? ' (' + l.option + ')' : ''} \u00d7 ${l.qty} \u00b7 ${money(l.line_cents)}</p>`)}
+${o.total_cents ? html`<p><b>Total</b> ${money(o.total_cents)} \u00b7 deposit ${money(o.deposit_cents)} ${o.deposit_paid_at ? '(paid)' : '(unpaid)'} \u00b7 balance ${money(o.balance_cents)} ${o.balance_paid_at ? '(paid)' : '(unpaid)'}</p>` : ''}
+</div></section>
+<section class="panel"><h2>Photos (${photos.length})</h2>
+<div class="proofimgs">${photos.map((f) => html`<a href="/admin/file/${f.id}" target="_blank"><img alt="${f.filename}" src="/admin/file/${f.id}">${f.low_res ? html`<small class="err">low resolution</small>` : ''}</a>`)}</div>
+${photos.length ? html`<p><a class="btn" href="/admin/orders/${o.id}/zip">Download all photos (zip)</a></p>` : html`<p>No photos.</p>`}</section></div>
+<section class="panel"><h2>Stage</h2>
+<form method="post" action="/admin/orders/${o.id}/stage" class="stagebtns">
+${['in_production', 'ready'].map((s) => html`<button class="btn" name="stage" value="${s}" type="submit" ${o.stage === s ? raw('disabled') : ''}>${stageLabel[s]}</button>`)}
+<button class="linkbtn" name="stage" value="cancelled" type="submit">Cancel this order</button></form>
+<p class="small">The deposit and balance are marked paid only by the payment itself, never by a button here.</p></section>
+<section class="panel"><h2>Proof</h2>
+${proofs.map((p) => html`<p><b>Version ${p.version}</b> \u00b7 ${p.status}${p.approved_name ? ` \u00b7 approved by ${p.approved_name} ${p.approved_at}` : ''}${p.changes_text ? html`<br>Changes asked: ${p.changes_text}` : ''}</p>`)}
+${canProof ? html`<form method="post" action="/admin/orders/${o.id}/proof" enctype="multipart/form-data">
+<div class="field"><label for="pf">Proof images or PDF (up to 6)</label><input id="pf" name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></div>
+<div class="actions"><button class="btn" type="submit">Send proof to the customer</button></div></form>` : html`<p class="small">A proof can be sent once the deposit is paid.</p>`}
+${proofFiles.length ? html`<p class="small">${proofFiles.length} proof file${proofFiles.length === 1 ? '' : 's'} stored.</p>` : ''}</section>
+${o.kind === 'quote' || o.stage === 'quote_requested' || o.stage === 'quote_sent' ? html`<section class="panel"><h2>Quote</h2>
+<form method="post" action="/admin/orders/${o.id}/quote"><div class="field"><label for="qt">Total price in dollars</label><input id="qt" name="total" inputmode="decimal" value="${o.total_cents ? (o.total_cents / 100).toFixed(2) : ''}" required></div>
+<div class="field"><label for="qn">Note to the customer</label><textarea id="qn" name="note" maxlength="600"></textarea></div>
+<div class="actions"><button class="btn" type="submit">Email the quote and deposit link (50%)</button></div></form></section>` : ''}
+<section class="panel"><h2>Final payment link</h2>
+${o.deposit_paid_at && !o.balance_paid_at && o.balance_cents > 0 ? html`<form method="post" action="/admin/orders/${o.id}/balance"><div class="actions"><button class="btn" type="submit">Email the balance link (${money(o.balance_cents)})</button></div></form>` : html`<p class="small">${o.balance_paid_at ? 'The balance is paid.' : 'Available once the deposit is paid.'}</p>`}</section>
+<section class="panel"><h2>Notes (only you see these)</h2><form method="post" action="/admin/orders/${o.id}/notes"><div class="field"><label for="an" class="sr">Notes</label><textarea id="an" name="notes" maxlength="2000">${o.admin_notes || ''}</textarea></div><div class="actions"><button class="btn" type="submit">Save notes</button></div></form></section>
+<section class="panel"><h2>Approval log</h2>${log.length ? log.map((l) => html`<p class="small">${l.at} \u00b7 ${l.event}${l.name ? ' \u00b7 ' + l.name : ''}</p>`) : html`<p class="small">Nothing yet.</p>`}</section>`;
+  return view(ctx, 'queue', `Order ${o.public_id}`, body, msg && kind !== 'ok' ? 400 : 200);
+}
+
+const TRANSITIONS = { in_production: ['approved'], ready: ['in_production', 'approved'], cancelled: ['deposit_paid', 'proof_sent', 'approved', 'in_production', 'ready', 'quote_requested', 'quote_sent', 'awaiting_deposit'] };
+async function stagePost(ctx, id) {
+  const o = await ctx.env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(toInt(id)).first();
+  if (!o) return notFound(ctx);
+  const want = String((await formData(ctx.request)).get('stage') || '');
+  // Never 'paid_in_full' or a deposit/balance stage from here: money states change only through a payment.
+  if (!TRANSITIONS[want]) return orderGet(ctx, id, 'That stage can\u2019t be set by hand.', 'err');
+  if (!TRANSITIONS[want].includes(o.stage)) return orderGet(ctx, id, want === 'in_production' ? 'The customer has not approved a proof yet.' : `Can\u2019t move from \u201c${stageLabel[o.stage] || o.stage}\u201d to \u201c${stageLabel[want]}\u201d.`, 'err');
+  await ctx.env.DB.prepare('UPDATE orders SET stage=?, updated_at=? WHERE id=?').bind(want, nowIso(), o.id).run();
+  return redirect(`/admin/orders/${o.id}`);
+}
+async function notesPost(ctx, id) {
+  const fd = await formData(ctx.request);
+  await ctx.env.DB.prepare('UPDATE orders SET admin_notes=?, updated_at=? WHERE id=?').bind(field(fd, 'notes', 2000), nowIso(), toInt(id)).run();
+  return redirect(`/admin/orders/${toInt(id)}`);
+}
+async function proofPost(ctx, id) {
+  const { env, S } = ctx;
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
+  if (!o) return notFound(ctx);
+  if (!o.deposit_paid_at) return orderGet(ctx, id, 'The deposit is not paid yet, so a proof can\u2019t be sent.', 'err');
+  if (!o.email) return orderGet(ctx, id, 'This order has no email address.', 'err');
+  const fd = await formData(ctx.request);
+  const fs = fd.getAll('proof').filter((f) => f && typeof f !== 'string' && f.size > 0).slice(0, 6);
+  if (!fs.length) return orderGet(ctx, id, 'Choose at least one image or PDF.', 'err');
+  const ids = [];
+  for (const f of fs) {
+    const r = await storeUpload(env, { orderId: o.id, kind: 'proof', file: f, allowPdf: true });
+    if (!r.ok) return orderGet(ctx, id, r.error, 'err');
+    ids.push(r.id);
+  }
+  await createProof(env, S, o, ids, ctx.url.origin);
+  return orderGet(ctx, id, 'Proof sent. It is in the Outbox until email is switched on.');
+}
+
+async function payLink(env, order, kind, amount, label, origin, S, extra = '') {
+  const token = randomToken(20);
+  await env.DB.prepare("UPDATE payments SET status='superseded' WHERE order_id=? AND kind=? AND status='link'").bind(order.id, kind).run();
+  await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,link_token_hash,created_at) VALUES(?,?,?,'link',?,?)").bind(order.id, kind, amount, await linkTokenHash(token), nowIso()).run();
+  const url = `${origin}/pay/${token}`;
+  await sendEmail(env, { to: order.email, kind: 'paylink', orderId: order.id, subject: `${label} (${order.public_id})`,
+    body: `Hello ${order.customer_name || ''},\n\n${extra}${extra ? '\n\n' : ''}You can pay ${money(amount)} here:\n\n${url}\n\n${S.business_name}` });
+  return url;
+}
+async function balancePost(ctx, id) {
+  const o = await ctx.env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(toInt(id)).first();
+  if (!o) return notFound(ctx);
+  if (!o.deposit_paid_at || o.balance_paid_at || !(o.balance_cents > 0)) return orderGet(ctx, id, 'There is no balance to collect.', 'err');
+  await payLink(ctx.env, o, 'balance', o.balance_cents, 'Your final payment', ctx.url.origin, ctx.S, 'Your order is ready or nearly ready.');
+  return orderGet(ctx, id, 'Balance link emailed (see Outbox).');
+}
+async function quotePost(ctx, id) {
+  const o = await ctx.env.DB.prepare("SELECT * FROM orders WHERE id=? AND stage IN ('quote_requested','quote_sent')").bind(toInt(id)).first();
+  if (!o) return orderGet(ctx, id, 'This order is not waiting for a quote.', 'err');
+  const fd = await formData(ctx.request);
+  const total = dollarsToCents(fd.get('total'));
+  if (!total || total < 100) return orderGet(ctx, id, 'Enter a price in dollars.', 'err');
+  const dep = Math.ceil(total / 2);
+  await ctx.env.DB.prepare("UPDATE orders SET total_cents=?, subtotal_cents=?, deposit_cents=?, balance_cents=?, stage='quote_sent', updated_at=? WHERE id=?").bind(total, total, dep, total - dep, nowIso(), o.id).run();
+  await payLink(ctx.env, { ...o, total_cents: total }, 'deposit', dep, 'Your quote', ctx.url.origin, ctx.S, `Your quote is ${money(total)}. A 50% deposit of ${money(dep)} starts the order.${field(fd, 'note', 600) ? '\n\n' + field(fd, 'note', 600) : ''}`);
+  return orderGet(ctx, id, 'Quote emailed with a deposit link.');
+}
+
+async function zip(ctx, id) {
+  const o = await ctx.env.DB.prepare('SELECT id,public_id FROM orders WHERE id=?').bind(toInt(id)).first();
+  if (!o) return notFound(ctx);
+  const { results } = await ctx.env.DB.prepare("SELECT * FROM files WHERE order_id=? AND kind='photo' AND deleted_at IS NULL ORDER BY id").bind(o.id).all();
+  const out = {};
+  for (const f of results) { const obj = await ctx.env.R2.get(f.r2_key); if (obj) out[`${String(f.id).padStart(3, '0')}-${f.filename}`] = new Uint8Array(await obj.arrayBuffer()); }
+  if (!Object.keys(out).length) return notFound(ctx);
+  return new Response(zipSync(out, { level: 0 }), { headers: { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${o.public_id}-photos.zip"`, 'cache-control': 'private, no-store' } });
+}
+async function adminFile(ctx, id) {
+  const f = await ctx.env.DB.prepare('SELECT * FROM files WHERE id=? AND deleted_at IS NULL').bind(toInt(id)).first();
+  if (!f) return new Response('Not found', { status: 404 });
+  const obj = await ctx.env.R2.get(f.r2_key);
+  if (!obj) return new Response('Not found', { status: 404 });
+  return new Response(obj.body, { headers: { 'content-type': f.content_type, 'cache-control': 'private, no-store' } });
+}
+
+// ---- cards
+const backLine = (c, S) => c.back_line ? html`<p>${c.back_line}</p>` : '';
+async function cardsGet(ctx) {
+  const { results } = await ctx.env.DB.prepare("SELECT c.*, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.status IN ('paid','printed','mailed') ORDER BY CASE c.status WHEN 'mailed' THEN 1 ELSE 0 END, c.id DESC LIMIT 200").all();
+  const row = (c) => html`<div class="qrow"><span class="what"><b>${c.occasion_name}</b> for ${c.recipient || 'someone'} <small>${c.public_id} \u00b7 card ${c.position}</small></span><span class="chip">${c.status === 'paid' ? 'To print' : c.status === 'printed' ? 'Printed' : 'Mailed'}</span>
+${c.text_deleted_at ? html`<small>words deleted</small>` : c.status !== 'mailed' ? html`<a href="/admin/cards/${c.id}/print" target="_blank">Print page</a>
+<form method="post" action="/admin/cards/${c.id}/mailed"><button class="btn" type="submit">Mark mailed</button></form>` : ''}</div>`;
+  return view(ctx, 'cards', 'Cards', html`<h1>Cards to print and mail</h1><p class="small">Printing uses the words the buyer approved at payment, not later edits. Mailed cards have their words and photo deleted after ${ctx.S.keep_card_days} days.</p>${results.length ? results.map(row) : html`<p>No paid cards yet.</p>`}`);
+}
+async function cardPrint(ctx, id) {
+  const { env, S } = ctx;
+  const c = await env.DB.prepare("SELECT c.*, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=? AND c.status IN ('paid','printed','mailed')").bind(toInt(id)).first();
+  if (!c || !c.approved_turns_json) return notFound(ctx);
+  const turns = JSON.parse(c.approved_turns_json), addr = JSON.parse(c.address_json || '{}');
+  const ph = await env.DB.prepare("SELECT id FROM files WHERE card_id=? AND kind='card_photo' AND deleted_at IS NULL").bind(c.id).first();
+  const w = Number(S.card_w_in) || 5, h = Number(S.card_h_in) || 7;
+  const doc = html`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Print ${c.public_id} card ${c.position}</title>
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/print.css"><link rel="stylesheet" href="/css/print-card.css?w=${w}&h=${h}"></head><body class="printdoc">
+<p class="noprint">Print each of the 3 pages. Page size ${w} \u00d7 ${h} in. Check the words once more below. <button class="btn" id="print" type="button">Print</button></p>
+<section class="sheet front">${ph ? html`<img alt="" src="/admin/file/${ph.id}">` : ''}<h1>${c.occasion_name}</h1></section>
+<section class="sheet inside">${turns.map((t) => html`<p class="turn ${t.voice}">${t.text}</p>`)}</section>
+<section class="sheet back">${backLine(c, S)}<p class="signoff">Written with love by ${c.sender_name}, imagining a conversation with ${c.loved_one}.</p><p class="brandline">${S.card_line_name} \u00b7 ${S.card_line_domain}</p></section>
+<section class="sheet envelope"><p class="addr">${addr.a_name}<br>${addr.a_line1}${addr.a_line2 ? html`<br>${addr.a_line2}` : ''}<br>${addr.a_city}, ${addr.a_state} ${addr.a_zip}</p></section>
+<script src="/js/print.js" defer></script></body></html>`;
+  return htmlResponse(doc.toString());
+}
+async function printCss(ctx) {
+  const w = Math.min(12, Math.max(2, Number(ctx.url.searchParams.get('w')) || 5)), h = Math.min(12, Math.max(2, Number(ctx.url.searchParams.get('h')) || 7));
+  return new Response(`@page{size:${w}in ${h}in;margin:0}`, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'private, no-store' } });
+}
+async function cardMailed(ctx, id) {
+  const c = await ctx.env.DB.prepare("SELECT c.*, o.email, o.public_id FROM cards c JOIN orders o ON o.id=c.order_id WHERE c.id=? AND c.status IN ('paid','printed')").bind(toInt(id)).first();
+  if (!c) return redirect('/admin/cards');
+  const up = await ctx.env.DB.prepare("UPDATE cards SET status='mailed', mailed_at=? WHERE id=? AND status IN ('paid','printed')").bind(nowIso(), c.id).run();
+  if (up.meta.changes && c.email) await sendEmail(ctx.env, { to: c.email, kind: 'mailed', orderId: c.order_id, subject: `Your card is in the mail (${c.public_id})`, body: `Your ${c.occasion_name} card for ${c.recipient} is on its way.\n\nIt usually takes a few days in the mail. If it doesn't arrive, write back and we will send another.\n\n${ctx.S.business_name}` });
+  return redirect('/admin/cards');
+}
+
+// ---- settings
+const money2 = (c) => (Number(c) / 100).toFixed(2);
+async function settingsGet(ctx, msg = null, kind = 'ok') {
+  const { env, S } = ctx;
+  const { results: items } = await env.DB.prepare('SELECT * FROM items ORDER BY sort, id').all();
+  const t = (k, label, help = '', type = 'text') => html`<div class="field"><label for="${k}">${label}</label><input id="${k}" name="${k}" type="${type}" value="${S[k] || ''}">${help ? html`<p class="help">${help}</p>` : ''}</div>`;
+  const chk = (k, label) => html`<label class="check"><input type="checkbox" name="${k}" value="1" ${S[k] === '1' ? raw('checked') : ''}><span>${label}</span></label>`;
+  const occ = ctx.occasions.map((o) => { const st = occasionStatus(o, ctx.today); return html`<fieldset><legend>${o.name}${st.holiday ? ` (next ${pretty(st.date)})` : ''}</legend>
+<label class="check"><input type="checkbox" name="occ_${o.id}_active" value="1" ${o.active ? raw('checked') : ''}><span>Show this occasion</span></label>
+${st.holiday ? html`<div class="field"><label for="occ_${o.id}_cut">Order-by cutoff: days before</label><input id="occ_${o.id}_cut" name="occ_${o.id}_cut" inputmode="numeric" value="${o.cutoff_days}"></div>
+<div class="field"><label for="occ_${o.id}_dt">One-time date for this holiday (YYYY-MM-DD, optional)</label><input id="occ_${o.id}_dt" name="occ_${o.id}_dt" value="${o.date_override || ''}"></div>
+<div class="field"><label for="occ_${o.id}_ob">Order-by date for that one-time date (YYYY-MM-DD, optional)</label><input id="occ_${o.id}_ob" name="occ_${o.id}_ob" value="${o.order_by_override || ''}"></div>` : ''}</fieldset>`; });
+  const itemsHtml = items.map((it) => { const cfg = JSON.parse(it.config_json || '{}'); return html`<fieldset><legend>${it.name}${it.kind !== 'checkout' ? ' (quote)' : ''}</legend>
+<label class="check"><input type="checkbox" name="item_${it.id}_active" value="1" ${it.active ? raw('checked') : ''}><span>On sale</span></label>
+<div class="field"><label for="item_${it.id}_lead">Days needed to make it</label><input id="item_${it.id}_lead" name="item_${it.id}_lead" inputmode="numeric" value="${it.lead_days}"></div>
+${(cfg.lines || []).map((l) => html`<div class="field"><label for="item_${it.id}_${l.key}">${l.label} (dollars each)</label><input id="item_${it.id}_${l.key}" name="item_${it.id}_${l.key}" inputmode="decimal" value="${money2(l.unit_cents)}"></div>`)}</fieldset>`; });
+  const body = html`<h1>Settings</h1>${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
+<form method="post" action="/admin/settings">
+<section class="panel"><h2>Your shop</h2>${t('business_name', 'Shop name')}${t('business_tagline', 'Tagline')}${t('business_state', 'State shown in the footer')}${t('pickup_address', 'Pickup address')}${t('contact_email', 'Public contact email', '', 'email')}${t('contact_phone', 'Public text or phone number', '', 'tel')}${t('owner_email', 'Your email for order alerts and the 7 AM summary', 'Not shown to customers.', 'email')}</section>
+<section class="panel"><h2>Card line name</h2>${t('card_line_name', 'Name', 'Shown on every card page, email, the card back and in Terms.')}${t('card_line_short', 'Short name')}${t('card_line_domain', 'Web address printed on the card back')}</section>
+<section class="panel"><h2>Prices and rush</h2>${chk('prices_confirmed', 'My prices are final (removes \u201csample price\u201d labels)')}${chk('rush_open', 'Rush is open')}
+<div class="field"><label for="rush_fee">Rush fee (dollars)</label><input id="rush_fee" name="rush_fee" inputmode="decimal" value="${money2(S.rush_fee_cents)}"></div>
+${t('rush_min_days', 'Earliest need-by when rush is open (days from today)')}${t('rush_note', 'Note shown beside rush')}
+<div class="field"><label for="cp1">Card price, 1 card (dollars)</label><input id="cp1" name="cp1" inputmode="decimal" value="${money2(S.card_price_1)}"></div>
+<div class="field"><label for="cp2">2 cards</label><input id="cp2" name="cp2" inputmode="decimal" value="${money2(S.card_price_2)}"></div>
+<div class="field"><label for="cp3">3 cards</label><input id="cp3" name="cp3" inputmode="decimal" value="${money2(S.card_price_3)}"></div>
+${itemsHtml}</section>
+<section class="panel"><h2>Banner</h2>${chk('banner_enabled', 'Show the seasonal banner')}<div class="field"><label for="banner_override">Your own banner text (replaces the automatic one)</label><input id="banner_override" name="banner_override" value="${S.banner_override || ''}"></div></section>
+<section class="panel"><h2>Occasions and order-by dates</h2>${occ}</section>
+<div class="actions"><button class="btn" type="submit">Save settings</button></div></form>
+<section class="panel"><h2>Change passcode</h2><form method="post" action="/admin/settings/passcode"><div class="field"><label for="np">New passcode</label><input id="np" name="np" type="password" autocomplete="new-password"><p class="help">At least ${MIN_PASSCODE} characters. Changing it signs every device out.</p></div><div class="actions"><button class="btn" type="submit">Change passcode</button></div></form></section>`;
+  return view(ctx, 'settings', 'Settings', body, msg && kind !== 'ok' ? 400 : 200);
+}
+const TEXT_KEYS = ['business_name', 'business_tagline', 'business_state', 'pickup_address', 'contact_phone', 'card_line_name', 'card_line_short', 'card_line_domain', 'rush_note', 'banner_override'];
+async function settingsPost(ctx) {
+  const { env } = ctx;
+  const fd = await formData(ctx.request);
+  const set = [];
+  for (const k of TEXT_KEYS) set.push([k, field(fd, k, 300)]);
+  for (const k of ['contact_email', 'owner_email']) { const v = field(fd, k, 200); if (v && !isEmail(v)) return settingsGet(ctx, 'That email address does not look right.', 'err'); set.push([k, v]); }
+  if (!set.find(([k]) => k === 'business_name')[1] || !field(fd, 'card_line_name', 100)) return settingsGet(ctx, 'The shop name and card line name can\u2019t be empty.', 'err');
+  for (const k of ['prices_confirmed', 'rush_open', 'banner_enabled']) set.push([k, fd.get(k) === '1' ? '1' : '0']);
+  const rush = dollarsToCents(fd.get('rush_fee')); if (rush === null) return settingsGet(ctx, 'The rush fee must be a dollar amount.', 'err'); set.push(['rush_fee_cents', rush]);
+  const rmd = toInt(fd.get('rush_min_days'), -1); if (rmd < 0 || rmd > 60) return settingsGet(ctx, 'Rush days must be a number from 0 to 60.', 'err'); set.push(['rush_min_days', rmd]);
+  for (const [f, k] of [['cp1', 'card_price_1'], ['cp2', 'card_price_2'], ['cp3', 'card_price_3']]) { const c = dollarsToCents(fd.get(f)); if (c === null || c < 100) return settingsGet(ctx, 'Card prices must be dollar amounts of at least $1.', 'err'); set.push([k, c]); }
+  const stmts = [];
+  // validate every item and occasion field BEFORE writing anything: all or nothing
+  const { results: items } = await env.DB.prepare('SELECT * FROM items').all();
+  for (const it of items) {
+    const cfg = JSON.parse(it.config_json || '{}'); const lead = toInt(fd.get(`item_${it.id}_lead`), -1);
+    if (lead < 0 || lead > 120) return settingsGet(ctx, `${it.name}: days needed must be 0 to 120.`, 'err');
+    for (const l of cfg.lines || []) { const c = dollarsToCents(fd.get(`item_${it.id}_${l.key}`)); if (c === null) return settingsGet(ctx, `${it.name}, ${l.label}: enter a dollar amount.`, 'err'); l.unit_cents = c; }
+    stmts.push(env.DB.prepare('UPDATE items SET active=?, lead_days=?, config_json=? WHERE id=?').bind(fd.get(`item_${it.id}_active`) === '1' ? 1 : 0, lead, JSON.stringify(cfg), it.id));
+  }
+  for (const o of ctx.occasions) {
+    const hol = o.kind === 'holiday'; const cut = hol ? toInt(fd.get(`occ_${o.id}_cut`), -1) : o.cutoff_days; const ob = hol ? field(fd, `occ_${o.id}_ob`, 10) : ''; const dt = hol ? field(fd, `occ_${o.id}_dt`, 10) : '';
+    if (cut < 0 || cut > 60) return settingsGet(ctx, `${o.name}: cutoff days must be 0 to 60.`, 'err');
+    if (ob && !isDate(ob)) return settingsGet(ctx, `${o.name}: the order-by date must look like 2027-02-05.`, 'err');
+    if (dt && !isDate(dt)) return settingsGet(ctx, `${o.name}: the date must look like 2027-02-14.`, 'err');
+    stmts.push(env.DB.prepare('UPDATE occasions SET active=?, cutoff_days=?, date_override=?, order_by_override=? WHERE id=?').bind(fd.get(`occ_${o.id}_active`) === '1' ? 1 : 0, cut, dt || null, ob || null, o.id));
+  }
+  for (const [k, v] of set) stmts.push(env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k, String(v)));
+  await env.DB.batch(stmts);
+  return redirect('/admin/settings?saved=1');
+}
+async function passcodePost(ctx) {
+  const fd = await formData(ctx.request);
+  const r = await changePasscode(ctx.env, String(fd.get('np') || ''));
+  if (!r.ok) return settingsGet(ctx, r.error, 'err');
+  return redirect('/admin/login', 303, { 'set-cookie': clearCookie() });
+}
+
+// ---- outbox
+async function outboxGet(ctx, msg = null) {
+  const { results } = await ctx.env.DB.prepare('SELECT * FROM outbox ORDER BY id DESC LIMIT 100').all();
+  const keyed = Boolean(ctx.env.RESEND_API_KEY && ctx.env.EMAIL_FROM);
+  return view(ctx, 'outbox', 'Outbox', html`<h1>Outbox</h1>${keyed ? '' : flash('error', 'Email is not switched on (no RESEND_API_KEY). Every message below was saved here and was NOT sent.')}${msg ? flash('ok', msg) : ''}
+${results.map((m) => html`<details class="panel"><summary><b>${m.subject}</b> \u00b7 to ${m.to_addr} \u00b7 ${m.status === 'sent' ? 'sent' : 'NOT SENT'} \u00b7 ${m.created_at}</summary><pre class="words">${m.body}</pre>${m.error ? html`<p class="err">${m.error}</p>` : ''}
+${m.status !== 'sent' ? html`<form method="post" action="/admin/outbox/${m.id}/retry"><button class="btn" type="submit">Try sending again</button></form>` : ''}</details>`)}${results.length ? '' : html`<p>Nothing yet.</p>`}`);
+}
+async function outboxRetry(ctx, id) {
+  const r = await trySend(ctx.env, toInt(id));
+  return outboxGet(ctx, r.ok ? 'Sent.' : 'Still not sent: ' + (r.reason || 'unknown'));
+}
+
+export const adminRoutes = [
+  ['GET', /^\/admin\/login$/, (ctx) => loginPage(ctx)],
+  ['POST', /^\/admin\/login$/, loginPost],
+  ['POST', /^\/admin\/logout$/, logout],
+  ['GET', /^\/admin$/, guard(queue)],
+  ['GET', /^\/admin\/orders\/(\d+)$/, guard((ctx, id) => orderGet(ctx, id))],
+  ['POST', /^\/admin\/orders\/(\d+)\/stage$/, guard(stagePost)],
+  ['POST', /^\/admin\/orders\/(\d+)\/notes$/, guard(notesPost)],
+  ['POST', /^\/admin\/orders\/(\d+)\/proof$/, guard(proofPost)],
+  ['POST', /^\/admin\/orders\/(\d+)\/balance$/, guard(balancePost)],
+  ['POST', /^\/admin\/orders\/(\d+)\/quote$/, guard(quotePost)],
+  ['GET', /^\/admin\/orders\/(\d+)\/zip$/, guard(zip)],
+  ['GET', /^\/admin\/file\/(\d+)$/, guard(adminFile)],
+  ['GET', /^\/admin\/cards$/, guard(cardsGet)],
+  ['GET', /^\/admin\/cards\/(\d+)\/print$/, guard(cardPrint)],
+  ['POST', /^\/admin\/cards\/(\d+)\/mailed$/, guard(cardMailed)],
+  ['GET', /^\/css\/print-card\.css$/, printCss],
+  ['GET', /^\/admin\/settings$/, guard((ctx) => settingsGet(ctx, ctx.url.searchParams.get('saved') ? 'Saved.' : null))],
+  ['POST', /^\/admin\/settings$/, guard(settingsPost)],
+  ['POST', /^\/admin\/settings\/passcode$/, guard(passcodePost)],
+  ['GET', /^\/admin\/outbox$/, guard((ctx) => outboxGet(ctx))],
+  ['POST', /^\/admin\/outbox\/(\d+)\/retry$/, guard(outboxRetry)]
+];

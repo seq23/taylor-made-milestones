@@ -1,0 +1,189 @@
+import { html, raw, money, clean, toInt, redirect, formData, field, nowIso, safeEqual, randomToken } from '../lib/util.js';
+import { page, htmlResponse, flash } from '../lib/layout.js';
+import { prettyYear } from '../lib/dates.js';
+import { startCheckout, markPaid, verifyStripeSignature, handleStripeEvent, testCheckoutAllowed, linkTokenHash } from '../lib/payments.js';
+import { sendEmail } from '../lib/email.js';
+import { TERMS_VERSION } from '../lib/config.js';
+import { draftAuth, notifyOwner, stageLabel, deliveryLabel } from './common.js';
+
+const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, body: html`<h1>We couldn\u2019t find that order</h1><p>Please use the link from your email.</p>` }), 404);
+
+export async function afterPaid(env, S, order, kind, token = null) {
+  const link = token ? `\n\nSee your order: /order/${order.public_id}?t=${token}` : '';
+  const what = kind === 'deposit' ? 'deposit' : kind === 'balance' ? 'final payment' : 'payment';
+  const amt = kind === 'deposit' ? order.deposit_cents : kind === 'balance' ? order.balance_cents : order.total_cents;
+  if (order.email) await sendEmail(env, { to: order.email, subject: `We received your ${what} (${order.public_id})`, kind: 'receipt', orderId: order.id,
+    body: `Thank you${order.customer_name ? ', ' + order.customer_name : ''}.\n\nWe received your ${what} of ${money(amt)} for order ${order.public_id}.${kind === 'deposit' ? '\n\nNext we make your proof. Nothing is made until you approve it.' : ''}${link}\n\n${S.business_name}` });
+  await notifyOwner(env, S, { subject: `${what} received: ${order.public_id}`, body: `${order.customer_name || 'A customer'} paid the ${what} (${money(amt)}) on ${order.item_name || 'a card order'}.\nNeed by: ${order.need_by || 'n/a'}\nOpen: /admin/orders/${order.id}`, kind: 'owner-alert', orderId: order.id });
+}
+
+async function checkoutGet(ctx, pub, errMsg = null, values = {}) {
+  const { env, S } = ctx;
+  const t = ctx.url.searchParams.get('t') || values.t;
+  const o = await draftAuth(env, pub, t);
+  if (!o || o.kind !== 'custom') return notFound(ctx);
+  if (o.deposit_paid_at) return redirect(`/order/${pub}?t=${encodeURIComponent(t)}`);
+  if (!o.total_cents) return redirect(`/shop`);
+  const item = await env.DB.prepare('SELECT * FROM items WHERE id=?').bind(o.item_id).first();
+  const cfg = JSON.parse(item?.config_json || '{}');
+  const lines = JSON.parse(o.lines_json || '[]');
+  const v = { delivery: o.delivery || 'pickup', ...values };
+  const body = html`<h1>Checkout</h1>
+${errMsg ? flash('error', errMsg) : ''}
+<h2>Your order</h2>
+<div class="totalbox">
+  <div class="row"><span>Needed by</span><b>${prettyYear(o.need_by)}${o.rush ? ' (rush)' : ''}</b></div>
+  ${lines.map((l) => html`<div class="row"><span>${l.label}${l.option ? ' \u00b7 ' + l.option : ''} \u00d7 ${l.qty}</span><span>${money(l.line_cents)}</span></div>`)}
+  ${o.rush ? html`<div class="row"><span>Rush fee</span><span>${money(o.rush_fee_cents)}</span></div>` : ''}
+  <div class="row total"><span>Total</span><span>${money(o.total_cents)}</span></div>
+  <div class="row"><span>Deposit today (50%)</span><b>${money(o.deposit_cents)}</b></div>
+  <div class="row"><span>Due when it is ready</span><span>${money(o.balance_cents)}</span></div>
+</div>
+${S.prices_confirmed === '1' ? '' : html`<p class="small">Prices on this preview are samples that Brittany confirms.</p>`}
+<form method="post" action="/checkout/${pub}">
+  <input type="hidden" name="t" value="${t}">
+  <fieldset><legend>How would you like to get it?</legend>
+    <label class="check"><input type="radio" name="delivery" value="pickup" ${v.delivery === 'pickup' ? raw('checked') : ''}><span>Pickup. ${S.pickup_address}</span></label>
+    <label class="check"><input type="radio" name="delivery" value="ship" ${v.delivery === 'ship' ? raw('checked') : ''}><span>Ship to me</span></label>
+    ${cfg.funeral ? html`<label class="check"><input type="radio" name="delivery" value="funeral_home" ${v.delivery === 'funeral_home' ? raw('checked') : ''}><span>Deliver to the funeral home</span></label>` : ''}
+  </fieldset>
+  <div class="field"><label for="funeral_home_name">Funeral home (only if it is going there)</label><input id="funeral_home_name" name="funeral_home_name" type="text" value="${v.funeral_home_name || ''}">
+    <label for="funeral_home_email">Funeral home email (optional)</label><input id="funeral_home_email" name="funeral_home_email" type="email" value="${v.funeral_home_email || ''}"></div>
+  <div class="field"><label for="ship_to">Shipping address (only if shipping)</label><textarea id="ship_to" name="ship_to" maxlength="400">${v.ship_to || ''}</textarea></div>
+  <fieldset><legend>Before you pay</legend>
+    <label class="check"><input type="checkbox" name="terms" value="1" required><span>I agree to the <a href="/terms" target="_blank">Terms</a> and have read the <a href="/privacy" target="_blank">Privacy notice</a>.</span></label>
+    <label class="check"><input type="checkbox" name="refund" value="1" required><span>I have read the <a href="/refunds" target="_blank">refund policy</a>. I understand this is a made-to-order item and the deposit starts production.</span></label>
+    <label class="check"><input type="checkbox" name="photos" value="1" required><span>I took these photos or have permission to use them.</span></label>
+  </fieldset>
+  <div class="actions"><button class="btn" type="submit">Pay ${money(o.deposit_cents)} deposit</button>
+  <p class="small">You will not be charged for the rest until your proof is approved and your order is ready.</p></div>
+</form>`;
+  return htmlResponse(page(ctx, { title: 'Checkout', noindex: true, body }));
+}
+
+async function checkoutPost(ctx, pub) {
+  const { env, S } = ctx;
+  const fd = await formData(ctx.request);
+  const t = field(fd, 't', 80);
+  const o = await draftAuth(env, pub, t);
+  if (!o || o.kind !== 'custom') return notFound(ctx);
+  const values = { t, delivery: field(fd, 'delivery', 20), funeral_home_name: field(fd, 'funeral_home_name', 120), funeral_home_email: field(fd, 'funeral_home_email', 200), ship_to: field(fd, 'ship_to', 400) };
+  const again = (m) => checkoutGet({ ...ctx, url: new URL(`${ctx.url.origin}/checkout/${pub}?t=${encodeURIComponent(t)}`) }, pub, m, values).then((r) => new Response(r.body, { status: 400, headers: r.headers }));
+  if (o.deposit_paid_at) return redirect(`/order/${pub}?t=${encodeURIComponent(t)}`);
+  if (!o.total_cents || !o.need_by) return redirect('/shop');
+  const item = await env.DB.prepare('SELECT * FROM items WHERE id=?').bind(o.item_id).first();
+  const cfg = JSON.parse(item?.config_json || '{}');
+  if (!['pickup', 'ship', 'funeral_home'].includes(values.delivery)) return again('Please choose how you would like to get it.');
+  if (values.delivery === 'funeral_home' && !cfg.funeral) return again('That item can\u2019t go to a funeral home.');
+  if (values.delivery === 'funeral_home' && values.funeral_home_name.length < 2) return again('Please tell us the funeral home\u2019s name.');
+  if (values.delivery === 'ship' && values.ship_to.length < 10) return again('Please enter the address to ship to.');
+  if (fd.get('terms') !== '1' || fd.get('refund') !== '1' || fd.get('photos') !== '1') return again('Please tick all three boxes so we know you have read them.');
+  const now = nowIso();
+  await env.DB.prepare("UPDATE orders SET delivery=?, funeral_home_name=?, funeral_home_email=?, ship_json=?, stage='awaiting_deposit', terms_accepted_at=?, terms_version=?, photo_warrant_at=?, updated_at=? WHERE id=?")
+    .bind(values.delivery, values.delivery === 'funeral_home' ? values.funeral_home_name : null, values.delivery === 'funeral_home' ? values.funeral_home_email : null, values.delivery === 'ship' ? JSON.stringify({ address: values.ship_to }) : null, now, TERMS_VERSION, now, now, o.id).run();
+  const r = await startCheckout(env, ctx.url, { order: o, kind: 'deposit', amountCents: o.deposit_cents, label: `${o.item_name} deposit (${o.public_id})`, successPath: `/order/${pub}?t=${encodeURIComponent(t)}`, cancelPath: `/checkout/${pub}?t=${encodeURIComponent(t)}` });
+  if (r.error) return again(r.error);
+  return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${encodeURIComponent(t)}` : r.redirectUrl);
+}
+
+async function statusGet(ctx, pub) {
+  const { env, S } = ctx;
+  const t = ctx.url.searchParams.get('t');
+  const o = await draftAuth(env, pub, t);
+  if (!o) return notFound(ctx);
+  const lines = JSON.parse(o.lines_json || '[]');
+  const proof = await env.DB.prepare("SELECT status FROM proofs WHERE order_id=? ORDER BY version DESC LIMIT 1").bind(o.id).first();
+  let msg;
+  if (o.kind === 'quote') msg = o.stage === 'quote_requested' ? 'We got your request and will reply by email with a price and a date.' : 'We sent you a quote. Check your email.';
+  else if (o.stage === 'draft') msg = 'This order is not finished yet.';
+  else if (o.stage === 'awaiting_deposit') msg = 'We have not received your deposit yet. If you just paid, this page updates once the payment is confirmed. Nothing is charged until it says so.';
+  else if (o.stage === 'deposit_paid') msg = 'Your deposit is paid. Next we make your proof and email you a link to check the names and dates.';
+  else if (o.stage === 'proof_sent') msg = proof?.status === 'changes_requested' ? 'We got your changes and are making a new proof.' : 'Your proof is waiting for you. Please use the link in your email.';
+  else if (o.stage === 'approved') msg = 'You approved your proof. We are getting it ready to make.';
+  else if (o.stage === 'in_production') msg = 'Your order is being made.';
+  else if (o.stage === 'ready') msg = o.delivery === 'pickup' ? `It is ready for pickup. ${S.pickup_address} The remaining ${money(o.balance_cents)} is due then. We emailed you a payment link.` : 'It is ready. The remaining payment link is in your email.';
+  else if (o.stage === 'paid_in_full') msg = 'Paid in full. Thank you.';
+  else msg = stageLabel[o.stage] || o.stage;
+  const body = html`<h1>Order ${o.public_id}</h1>
+<div class="notice ${o.stage === 'draft' || o.stage === 'awaiting_deposit' ? '' : 'ok'}"><p class="status-line">${stageLabel[o.stage] || o.stage}</p><p>${msg}</p></div>
+<div class="totalbox">
+  ${o.item_name ? html`<div class="row"><span>Item</span><b>${o.item_name}</b></div>` : ''}
+  ${o.need_by ? html`<div class="row"><span>Needed by</span><b>${prettyYear(o.need_by)}</b></div>` : ''}
+  ${o.delivery ? html`<div class="row"><span>Getting it</span><b>${deliveryLabel[o.delivery]}</b></div>` : ''}
+  ${lines.map((l) => html`<div class="row"><span>${l.label} \u00d7 ${l.qty}</span><span>${money(l.line_cents)}</span></div>`)}
+  ${o.total_cents ? html`<div class="row total"><span>Total</span><span>${money(o.total_cents)}</span></div>
+  <div class="row"><span>Deposit</span><span>${o.deposit_paid_at ? 'Paid' : money(o.deposit_cents)}</span></div>
+  <div class="row"><span>Balance</span><span>${o.balance_paid_at ? 'Paid' : money(o.balance_cents)}</span></div>` : ''}
+</div>
+<p class="small">Questions? Reply to any email from us or see <a href="/contact">Contact</a>. Keep this page\u2019s link private: it opens your order.</p>`;
+  return htmlResponse(page(ctx, { title: `Order ${o.public_id}`, noindex: true, body }));
+}
+
+// The local TEST checkout. It exists only when no Stripe key is set AND the host is localhost (or ALLOW_TEST_CHECKOUT=1).
+async function testGet(ctx, sid, errored = false) {
+  if (!testCheckoutAllowed(ctx.env, ctx.url)) return new Response('Not found', { status: 404 });
+  const pay = await ctx.env.DB.prepare("SELECT p.*, o.public_id FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.provider_session_id=? AND p.provider='local-test'").bind(sid).first();
+  if (!pay) return new Response('Not found', { status: 404 });
+  const t = ctx.url.searchParams.get('t') || '';
+  const body = html`<h1>TEST payment</h1>
+<div class="notice"><p><b>This is a test.</b> No card is used and no money moves. On the real site this page is Stripe\u2019s secure payment page.</p></div>
+<div class="totalbox"><div class="row"><span>Order</span><b>${pay.public_id}</b></div><div class="row"><span>${pay.kind === 'card' ? 'Card order' : pay.kind === 'balance' ? 'Final payment' : 'Deposit'}</span><b>${money(pay.amount_cents)}</b></div></div>
+${pay.status === 'paid' ? html`<p>This TEST payment is already complete.</p>` : html`<form method="post" action="/test-checkout/${sid}"><input type="hidden" name="t" value="${t}"><div class="actions"><button class="btn" name="result" value="pay" type="submit">Complete TEST payment</button><button class="linkbtn" name="result" value="cancel" type="submit">Cancel</button></div></form>`}`;
+  return htmlResponse(page(ctx, { title: 'TEST payment', noindex: true, body }));
+}
+async function testPost(ctx, sid) {
+  if (!testCheckoutAllowed(ctx.env, ctx.url)) return new Response('Not found', { status: 404 });
+  const fd = await formData(ctx.request);
+  const t = field(fd, 't', 80);
+  const pay = await ctx.env.DB.prepare("SELECT p.*, o.public_id FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.provider_session_id=? AND p.provider='local-test'").bind(sid).first();
+  if (!pay) return new Response('Not found', { status: 404 });
+  const back = pay.kind === 'card' ? `/cards/${pay.public_id}/checkout?t=${encodeURIComponent(t)}` : pay.kind === 'balance' ? '/' : `/checkout/${pay.public_id}?t=${encodeURIComponent(t)}`;
+  if (fd.get('result') !== 'pay') return redirect(back);
+  const r = await markPaid(ctx.env, pay.id, { providerPaymentId: 'test', expectCents: pay.amount_cents });
+  if (r.ok && !r.already) await afterPaid(ctx.env, ctx.S, r.order, pay.kind === 'card' ? 'card' : pay.kind, t || null);
+  return redirect(pay.kind === 'card' ? `/cards/${pay.public_id}/done?t=${encodeURIComponent(t)}` : t ? `/order/${pay.public_id}?t=${encodeURIComponent(t)}` : '/');
+}
+
+async function webhook(ctx) {
+  const secret = ctx.env.STRIPE_WEBHOOK_SECRET;
+  const raw = await ctx.request.text();
+  if (!secret) return new Response('webhook not configured', { status: 400 });
+  if (!(await verifyStripeSignature(raw, ctx.request.headers.get('stripe-signature'), secret))) return new Response('bad signature', { status: 400 });
+  let event; try { event = JSON.parse(raw); } catch { return new Response('bad body', { status: 400 }); }
+  const r = await handleStripeEvent(ctx.env, event);
+  if (r.ok && !r.ignored && !r.already) await afterPaid(ctx.env, ctx.S, r.order, r.kind);
+  return new Response(r.ok ? 'ok' : r.reason || 'refused', { status: r.ok ? 200 : 400 });
+}
+
+// A payment link we emailed (the final balance, or a deposit on a quote). The raw token is never stored.
+async function linkGet(ctx, token) {
+  const { env } = ctx;
+  const row = await env.DB.prepare("SELECT p.*, o.public_id, o.item_name, o.customer_name, o.balance_paid_at, o.deposit_paid_at FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.link_token_hash=? AND p.status='link'").bind(await linkTokenHash(token)).first();
+  if (!row) return notFound(ctx);
+  const done = row.kind === 'balance' ? row.balance_paid_at : row.deposit_paid_at;
+  const body = html`<h1>${row.kind === 'balance' ? 'Final payment' : 'Deposit'}</h1>
+<div class="totalbox"><div class="row"><span>Order</span><b>${row.public_id}</b></div><div class="row"><span>${row.item_name || ''}</span><b>${money(row.amount_cents)}</b></div></div>
+${done ? html`<div class="notice ok"><p>This is already paid. Thank you.</p></div>` : html`<form method="post" action="/pay/${token}"><div class="actions"><button class="btn" type="submit">Pay ${money(row.amount_cents)}</button></div></form>`}`;
+  return htmlResponse(page(ctx, { title: 'Payment', noindex: true, body }));
+}
+async function linkPost(ctx, token) {
+  const { env } = ctx;
+  const row = await env.DB.prepare("SELECT * FROM payments WHERE link_token_hash=? AND status='link'").bind(await linkTokenHash(token)).first();
+  if (!row) return notFound(ctx);
+  const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(row.order_id).first();
+  if ((row.kind === 'balance' && o.balance_paid_at) || (row.kind === 'deposit' && o.deposit_paid_at)) return redirect(`/pay/${token}`);
+  const r = await startCheckout(env, ctx.url, { order: o, kind: row.kind, amountCents: row.amount_cents, label: `${o.item_name || 'Order'} ${row.kind} (${o.public_id})`, successPath: `/pay/${token}`, cancelPath: `/pay/${token}` });
+  if (r.error) return htmlResponse(page(ctx, { title: 'Payment', noindex: true, body: html`${flash('error', r.error)}<p><a href="/pay/${token}">Back</a></p>` }), 502);
+  return redirect(r.redirectUrl);
+}
+
+export const orderRoutes = [
+  ['GET', /^\/checkout\/([A-Z0-9-]+)$/, (ctx, pub) => checkoutGet(ctx, pub)],
+  ['POST', /^\/checkout\/([A-Z0-9-]+)$/, checkoutPost],
+  ['GET', /^\/order\/([A-Z0-9-]+)$/, statusGet],
+  ['GET', /^\/test-checkout\/([\w-]+)$/, testGet],
+  ['POST', /^\/test-checkout\/([\w-]+)$/, testPost],
+  ['POST', /^\/webhooks\/stripe$/, webhook],
+  ['GET', /^\/pay\/([\w-]+)$/, linkGet],
+  ['POST', /^\/pay\/([\w-]+)$/, linkPost]
+];

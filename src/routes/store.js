@@ -1,0 +1,228 @@
+import { html, raw, money, clean, isEmail, toInt, json, redirect, formData, field, nowIso, esc } from '../lib/util.js';
+import { page, htmlResponse, bannerHtml, flash } from '../lib/layout.js';
+import { needByCheck, priceLines, totals } from '../lib/pricing.js';
+import { prettyYear, addDays } from '../lib/dates.js';
+import { storeUpload } from '../lib/uploads.js';
+import { hit } from '../lib/db.js';
+import { clientIp } from '../lib/util.js';
+import { priceTag, itemBySlug, draftAuth, newDraft, notifyOwner } from './common.js';
+
+const firstPrice = (cfg) => (cfg.lines || []).filter((l) => (l.qty_min ?? 1) > 0 || l.qty_default > 0).reduce((s, l) => s + l.unit_cents * (l.qty_default ?? 1), 0);
+
+async function home(ctx) {
+  const { S } = ctx;
+  const lead = html`${bannerHtml(ctx)}
+<section class="hero"><div class="hero-in">
+  <p class="gold-line small on-band">Handmade, one order at a time</p>
+  <h1>Keepsakes made by hand, for the moments you want to keep.</h1>
+  <p>Memorial blankets, framed photos and photo magnets, plus custom gifts for graduations, weddings and milestones. Tell us the date you need it, send your photos, and approve a proof before anything is made.</p>
+  <a class="btn" href="/shop">See what we make</a>
+</div></section>`;
+  const body = html`
+<div class="grid two">
+  <a class="card" href="/shop#memorial"><h3>Memorial keepsakes</h3><p>Blankets, framed photos and magnets from the photos your family chooses. We can deliver to the funeral home.</p></a>
+  <a class="card" href="/shop#gifts"><h3>Gifts and milestones</h3><p>Handbags, wrapping paper, magnets, jewelry and lighters. Ask for a quote and we will reply by message.</p></a>
+</div>
+<a class="card" href="/cards"><h3>${S.card_line_name}</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed to them.</p></a>
+<h2>How it works</h2>
+<ol>
+  <li><b>Pick the date you need it by.</b> We tell you right away whether we can make it, and whether rush is open.</li>
+  <li><b>Send your photos and words.</b> Names and dates exactly as you want them.</li>
+  <li><b>Approve your proof.</b> Nothing is made until you check the names and dates and say yes.</li>
+</ol>
+<p class="small">A 50% deposit starts your order. The rest is due when it is ready.</p>`;
+  return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, lead, body }));
+}
+
+async function shop(ctx) {
+  const { S, env } = ctx;
+  const { results } = await env.DB.prepare('SELECT * FROM items WHERE active=1 ORDER BY sort, id').all();
+  const groups = { memorial: 'Memorial keepsakes', gifts: 'Gifts and milestones', graduation: 'Graduation', custom: 'Custom' };
+  const sec = Object.entries(groups).map(([k, label]) => {
+    const rows = results.filter((i) => i.category === k);
+    if (!rows.length) return '';
+    return html`<h2 id="${k}">${label}</h2>${rows.map((i) => {
+      const cfg = JSON.parse(i.config_json || '{}');
+      const right = i.kind === 'checkout' ? priceTag(S, firstPrice(cfg), { from: (cfg.lines || []).length > 1 }) : html`<span class="small">${i.kind === 'pickup_quote' ? 'Ask for a quote \u00b7 pickup only' : 'Ask for a quote'}</span>`;
+      return html`<a class="card" href="/shop/${i.slug}"><h3>${i.name}</h3><p>${i.blurb}</p><p>${right}</p></a>`;
+    })}`;
+  });
+  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', body: html`<h1>What we make</h1><p>Every order starts with the date you need it by.</p>${sec}` }));
+}
+
+export function itemForm(ctx, item, v = {}, error = null, files = []) {
+  const { S } = ctx; const cfg = item.config;
+  const isQuote = item.kind !== 'checkout';
+  const rushLine = S.rush_open === '1'
+    ? html`Rush is <b>open</b>: orders needed in under ${item.lead_days} days can be made for an added ${money(Number(S.rush_fee_cents))}${S.prices_confirmed === '1' ? '' : html` <span class="sample">sample fee \u2014 Brittany confirms</span>`}.`
+    : html`Rush is <b>closed</b> right now. Dates that are at least ${item.lead_days} days out are fine.`;
+  const lines = (cfg.lines || []).map((l) => {
+    const q = v['qty_' + l.key] ?? l.qty_default ?? 1;
+    return html`<div class="field"><label for="qty_${l.key}">${l.label} <span class="small">${priceTag(S, l.unit_cents)} each</span></label>
+      <input id="qty_${l.key}" name="qty_${l.key}" type="number" inputmode="numeric" min="${l.qty_min ?? 1}" max="${l.qty_max ?? 50}" value="${q}">
+      ${l.options?.length ? html`<label for="opt_${l.key}">${l.option_label || 'Option'}</label><select id="opt_${l.key}" name="opt_${l.key}">${l.options.map((o) => html`<option value="${o.id}"${v['opt_' + l.key] === o.id ? raw(' selected') : ''}>${o.label}${o.delta_cents ? ` (+${money(o.delta_cents)})` : ''}</option>`)}</select>` : ''}</div>`;
+  });
+  return html`<h1>${item.name}</h1><p>${item.blurb}</p>
+${error ? flash('error', error) : ''}
+<form method="post" action="/shop/${item.slug}" data-form novalidate>
+  <input type="hidden" name="draft" value="${v.draft || ''}"><input type="hidden" name="token" value="${v.token || ''}">
+  ${isQuote && item.kind === 'pickup_quote' ? html`<div class="notice"><p><b>Pickup only.</b> We don\u2019t ship this item. We\u2019ll tell you the pickup address when your order is ready.</p></div>` : ''}
+  <div class="datebox">
+    <label for="need_by">${isQuote ? 'Date you would like it by (optional)' : 'The date you need it by'}</label>
+    <input id="need_by" name="need_by" type="date" min="${ctx.today}" value="${v.need_by || ''}" data-needby data-item="${item.slug}" ${isQuote ? '' : raw('required')}>
+    <p class="help" data-needby-msg></p>
+    ${isQuote ? '' : html`<p class="help">${rushLine}</p>`}
+  </div>
+  <div class="field" data-upload data-item="${item.slug}" data-kind="photo">
+    <span class="label" id="ph-label">${cfg.photo_label || 'Your photos'}${cfg.photos_required ? '' : ' (optional)'}</span>
+    <label class="drop" for="photos">Choose photos<input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple aria-describedby="ph-help"></label>
+    <p class="help" id="ph-help">${cfg.photo_hint || 'Send the biggest, clearest copies you have. Up to 20 photos, 10 MB each.'}</p>
+    <div class="photos" aria-live="polite">${files.map((f) => html`<div class="ph" data-id="${f.id}"><img alt="Photo ${f.filename}" src="/api/photo/${v.draft}/${f.id}?t=${v.token}"><button type="button" aria-label="Remove photo ${f.filename}">\u00d7</button></div>`)}</div>
+    <p data-status class="help" role="status"></p>
+  </div>
+  <div class="field"><label for="words">${isQuote ? 'What would you like made?' : (cfg.text_label || 'Names, dates and words, exactly as you want them printed')}</label>
+    <textarea id="words" name="${isQuote ? 'notes' : 'words'}" maxlength="${isQuote ? 1500 : 800}">${(isQuote ? v.notes : v.words) || ''}</textarea>
+    ${isQuote ? '' : html`<p class="help">We print what you type. Please check spelling and dates twice.</p>`}</div>
+  ${isQuote ? '' : lines}
+  <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" value="${v.name || ''}" required></div>
+  <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" value="${v.email || ''}" required><p class="help">Your proof and receipts go here.</p></div>
+  <div class="field"><label for="phone">Phone or text number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" value="${v.phone || ''}"></div>
+  <div class="actions"><button class="btn" type="submit">${isQuote ? 'Ask for a quote' : 'Continue to checkout'}</button>
+  <p class="small">${isQuote ? 'No payment now. We reply with a price and a date.' : 'You pay nothing on this page. Next you see your total and the 50% deposit.'}</p></div>
+</form>`;
+}
+
+async function loadFiles(env, orderId, kind = 'photo') {
+  const { results } = await env.DB.prepare("SELECT id,filename FROM files WHERE order_id=? AND kind=? AND deleted_at IS NULL ORDER BY id").bind(orderId, kind).all();
+  return results;
+}
+
+async function itemGet(ctx, slug) {
+  const item = await itemBySlug(ctx.env, slug);
+  if (!item) return htmlResponse(page(ctx, { title: 'Not found', body: html`<h1>We couldn\u2019t find that item</h1><p><a href="/shop">Back to the shop</a></p>` }), 404);
+  const draft = ctx.url.searchParams.get('draft'), t = ctx.url.searchParams.get('t');
+  let v = {}, files = [];
+  const o = draft && t ? await draftAuth(ctx.env, draft, t) : null;
+  if (o && o.stage === 'draft') { v = { draft, token: t, name: o.customer_name, email: o.email, phone: o.phone, words: o.words, notes: o.notes, need_by: o.need_by }; files = await loadFiles(ctx.env, o.id); }
+  return htmlResponse(page(ctx, { title: item.name, current: 'shop', scripts: ['/js/upload.js', '/js/needby.js'], body: itemForm(ctx, item, v, null, files) }));
+}
+
+async function itemPost(ctx, slug) {
+  const { env, S } = ctx;
+  const item = await itemBySlug(env, slug);
+  if (!item) return htmlResponse(page(ctx, { title: 'Not found', body: html`<h1>We couldn\u2019t find that item</h1>` }), 404);
+  const fd = await formData(ctx.request);
+  const v = Object.fromEntries([...fd.entries()].filter(([, x]) => typeof x === 'string').map(([k, x]) => [k, clean(x, 1500)]));
+  const fail = async (msg, order) => htmlResponse(page(ctx, { title: item.name, current: 'shop', scripts: ['/js/upload.js', '/js/needby.js'], body: itemForm(ctx, item, v, msg, order ? await loadFiles(env, order.id) : []) }), 400);
+  const rl = await hit(env, 'order:' + clientIp(ctx.request), 40, 3600);
+  if (!rl.allowed) return htmlResponse(page(ctx, { title: 'Slow down', body: html`<h1>Too many tries</h1><p>Please wait a few minutes and try again.</p>` }), 429);
+  let order = v.draft && v.token ? await draftAuth(env, v.draft, v.token) : null;
+  if (order && order.stage !== 'draft') order = null;
+  const isQuote = item.kind !== 'checkout';
+  const name = clean(v.name, 100), email = clean(v.email, 200);
+  if (name.length < 2) return fail('Please tell us your name.', order);
+  if (!isEmail(email)) return fail('Please check your email address. We send your proof there.', order);
+  if (!order) { const d = await newDraft(env, { kind: isQuote ? 'quote' : 'custom', itemId: item.id, itemName: item.name }); v.draft = d.pub; v.token = d.token; order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(d.id).first(); }
+  else if (order.item_id !== item.id) return fail('That order belongs to a different item. Please start again.', null);
+  const phone = clean(v.phone, 40);
+  const now = nowIso();
+  if (isQuote) {
+    const nb = v.need_by && /^\d{4}-\d{2}-\d{2}$/.test(v.need_by) && v.need_by >= ctx.today ? v.need_by : null;
+    const notes = clean(v.notes, 1500);
+    if (notes.length < 5) return fail('Please tell us a little about what you would like made.', order);
+    await env.DB.prepare("UPDATE orders SET stage='quote_requested', customer_name=?, email=?, phone=?, need_by=?, notes=?, delivery=?, updated_at=? WHERE id=?")
+      .bind(name, email, phone, nb, notes, item.kind === 'pickup_quote' ? 'pickup' : null, now, order.id).run();
+    await notifyOwner(env, S, { subject: `New quote request ${order.public_id}: ${item.name}`, body: `${name} asked for a quote on ${item.name}.\nNeed by: ${nb || 'no date given'}\n\n${notes}\n\nOpen it in the admin: /admin/orders/${order.id}`, kind: 'owner-alert', orderId: order.id });
+    return redirect(`/order/${order.public_id}?t=${encodeURIComponent(v.token)}`);
+  }
+  const chk = needByCheck({ needBy: v.need_by, today: ctx.today, leadDays: item.lead_days, rushOpen: S.rush_open === '1', rushMinDays: toInt(S.rush_min_days, 2), maxDays: toInt(S.max_need_by_days, 365) });
+  if (!chk.ok) return fail(chk.error, order);
+  const chosen = {};
+  for (const l of item.config.lines || []) chosen[l.key] = { qty: v['qty_' + l.key], option: v['opt_' + l.key] };
+  const pl = priceLines(item.config, chosen);
+  if (!pl.ok) return fail(pl.error, order);
+  const files = await loadFiles(env, order.id);
+  if (item.config.photos_required && !files.length) return fail('Please add at least one photo so we can make your proof.', order);
+  const words = clean(v.words, 800);
+  if (item.config.words_required && words.length < 2) return fail('Please type the names and dates you want printed.', order);
+  const rushFee = chk.rush ? toInt(S.rush_fee_cents, 0) : 0;
+  const t = totals(pl.subtotal, rushFee);
+  await env.DB.prepare("UPDATE orders SET customer_name=?, email=?, phone=?, need_by=?, rush=?, rush_fee_cents=?, lines_json=?, words=?, subtotal_cents=?, total_cents=?, deposit_cents=?, balance_cents=?, updated_at=? WHERE id=?")
+    .bind(name, email, phone, v.need_by, chk.rush ? 1 : 0, rushFee, JSON.stringify(pl.lines), words, pl.subtotal, t.total, t.deposit, t.balance, now, order.id).run();
+  return redirect(`/checkout/${order.public_id}?t=${encodeURIComponent(v.token)}`);
+}
+
+async function apiDraft(ctx) {
+  const body = await ctx.request.json().catch(() => ({}));
+  const item = await itemBySlug(ctx.env, String(body.item || ''));
+  if (!item) return json({ error: 'unknown item' }, 404);
+  const rl = await hit(ctx.env, 'draft:' + clientIp(ctx.request), 30, 3600);
+  if (!rl.allowed) return json({ error: 'slow down' }, 429);
+  const d = await newDraft(ctx.env, { kind: item.kind === 'checkout' ? 'custom' : 'quote', itemId: item.id, itemName: item.name });
+  return json({ draft: d.pub, token: d.token });
+}
+
+async function apiUpload(ctx) {
+  const fd = await formData(ctx.request);
+  const order = await draftAuth(ctx.env, field(fd, 'draft', 20), field(fd, 'token', 80));
+  if (!order || order.stage !== 'draft') return json({ ok: false, error: 'This order can no longer take photos.' }, 403);
+  const rl = await hit(ctx.env, 'upload:' + order.id, 60, 3600);
+  if (!rl.allowed) return json({ ok: false, error: 'That is a lot of uploads. Please wait a few minutes.' }, 429);
+  const kind = field(fd, 'kind', 20) === 'card_photo' ? 'card_photo' : 'photo';
+  let cardId = null, minPx = 0;
+  if (kind === 'card_photo') {
+    cardId = toInt(fd.get('card'), 0);
+    const c = await ctx.env.DB.prepare('SELECT id FROM cards WHERE id=? AND order_id=?').bind(cardId, order.id).first();
+    if (!c) return json({ ok: false, error: 'Unknown card.' }, 403);
+    minPx = 900;
+  } else if (order.item_id) {
+    const it = await ctx.env.DB.prepare('SELECT config_json FROM items WHERE id=?').bind(order.item_id).first();
+    minPx = JSON.parse(it?.config_json || '{}').min_px || 0;
+  }
+  const res = await storeUpload(ctx.env, { orderId: order.id, cardId, kind, file: fd.get('file'), minPx });
+  return json(res, res.ok ? 200 : 400);
+}
+
+async function apiRemove(ctx) {
+  const b = await ctx.request.json().catch(() => ({}));
+  const order = await draftAuth(ctx.env, String(b.draft || ''), String(b.token || ''));
+  if (!order || order.stage !== 'draft') return json({ ok: false }, 403);
+  const f = await ctx.env.DB.prepare('SELECT * FROM files WHERE id=? AND order_id=? AND deleted_at IS NULL').bind(toInt(b.file), order.id).first();
+  if (!f) return json({ ok: false }, 404);
+  await ctx.env.R2.delete(f.r2_key);
+  await ctx.env.DB.prepare('UPDATE files SET deleted_at=? WHERE id=?').bind(nowIso(), f.id).run();
+  return json({ ok: true });
+}
+
+// A customer sees their own photo only with their order's token; anything else is a plain 404.
+async function apiPhoto(ctx, pub, fid) {
+  const order = await draftAuth(ctx.env, pub, ctx.url.searchParams.get('t'));
+  if (!order) return new Response('Not found', { status: 404 });
+  const f = await ctx.env.DB.prepare('SELECT * FROM files WHERE id=? AND order_id=? AND deleted_at IS NULL AND kind IN (\'photo\',\'card_photo\')').bind(toInt(fid), order.id).first();
+  if (!f) return new Response('Not found', { status: 404 });
+  const obj = await ctx.env.R2.get(f.r2_key);
+  if (!obj) return new Response('Not found', { status: 404 });
+  return new Response(obj.body, { headers: { 'content-type': f.content_type === 'image/heic' || f.content_type === 'image/heif' ? 'application/octet-stream' : f.content_type, 'cache-control': 'private, no-store', 'content-disposition': 'inline' } });
+}
+
+async function apiNeedBy(ctx) {
+  const item = await itemBySlug(ctx.env, ctx.url.searchParams.get('item') || '');
+  if (!item) return json({ ok: false, message: '' }, 404);
+  const { S } = ctx;
+  const c = needByCheck({ needBy: ctx.url.searchParams.get('date'), today: ctx.today, leadDays: item.lead_days, rushOpen: S.rush_open === '1', rushMinDays: toInt(S.rush_min_days, 2), maxDays: toInt(S.max_need_by_days, 365) });
+  if (item.kind !== 'checkout') return json({ ok: true, message: 'Thank you. We will reply with what is possible.' });
+  const message = !c.ok ? c.error : c.rush ? `We can make ${prettyYear(ctx.url.searchParams.get('date'))} as a rush order (extra fee shown at checkout).` : `Good news: ${prettyYear(ctx.url.searchParams.get('date'))} works.`;
+  return json({ ok: c.ok, rush: c.rush, message });
+}
+
+export const storeRoutes = [
+  ['GET', /^\/$/, home],
+  ['GET', /^\/shop$/, shop],
+  ['GET', /^\/shop\/([a-z0-9-]+)$/, itemGet],
+  ['POST', /^\/shop\/([a-z0-9-]+)$/, itemPost],
+  ['POST', /^\/api\/draft$/, apiDraft],
+  ['POST', /^\/api\/upload$/, apiUpload],
+  ['POST', /^\/api\/upload\/remove$/, apiRemove],
+  ['GET', /^\/api\/photo\/([A-Z0-9-]+)\/(\d+)$/, apiPhoto],
+  ['GET', /^\/api\/needby$/, apiNeedBy]
+];

@@ -1,0 +1,340 @@
+import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp } from '../lib/util.js';
+import { page, htmlResponse, bannerHtml, flash } from '../lib/layout.js';
+import { occasionStatus, pretty } from '../lib/dates.js';
+import { cardPrice } from '../lib/pricing.js';
+import { generateDraft, AiUnavailable } from '../lib/ai.js';
+import { startCheckout, isLocalHost, testCheckoutAllowed } from '../lib/payments.js';
+import { hit } from '../lib/db.js';
+import { MAX_DRAFTS_PER_CARD, MAX_CARDS_PER_ORDER, TERMS_VERSION } from '../lib/config.js';
+import { draftAuth, newDraft, priceTag } from './common.js';
+
+const HEAVEN = { heaven: true, current: 'cards' };
+const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, ...HEAVEN, body: html`<h1>We couldn\u2019t find that card</h1><p><a href="/cards">Start a card</a></p>` }), 404);
+const sampleOk = (ctx) => isLocalHost(ctx.url) || ctx.env.ALLOW_TEST_CHECKOUT === '1';
+
+async function turnstileOk(ctx, fd) {
+  if (!ctx.env.TURNSTILE_SECRET_KEY) return true;
+  try {
+    const p = new URLSearchParams({ secret: ctx.env.TURNSTILE_SECRET_KEY, response: String(fd.get('cf-turnstile-response') || ''), remoteip: clientIp(ctx.request) });
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: p });
+    return (await r.json()).success === true;
+  } catch { return false; } // cannot check = refused
+}
+const tsWidget = (ctx) => ctx.env.TURNSTILE_SITE_KEY ? html`<div class="cf-turnstile" data-sitekey="${ctx.env.TURNSTILE_SITE_KEY}"></div>` : '';
+const tsScripts = (ctx) => ctx.env.TURNSTILE_SITE_KEY ? ['https://challenges.cloudflare.com/turnstile/v0/api.js'] : [];
+
+const steps = (n) => html`<ol class="progress" aria-label="Step ${n} of 4">${[1, 2, 3, 4].map((i) => html`<li class="${i <= n ? 'on' : ''}"></li>`)}</ol>`;
+const q = (t) => encodeURIComponent(t);
+
+async function ownedCard(ctx, pub, cid) {
+  const t = ctx.url.searchParams.get('t') || '';
+  const o = await draftAuth(ctx.env, pub, t);
+  if (!o || o.kind !== 'card') return {};
+  const c = cid ? await ctx.env.DB.prepare('SELECT * FROM cards WHERE id=? AND order_id=?').bind(toInt(cid), o.id).first() : null;
+  return { o, c, t };
+}
+
+async function picker(ctx) {
+  const { S, occasions, today } = ctx;
+  const list = occasions.filter((o) => o.active);
+  const tile = (o) => {
+    const st = occasionStatus(o, today);
+    const sub = !st.holiday ? 'Any day of the year' : st.pastCutoff ? `${pretty(st.date)} \u00b7 may arrive after` : `${pretty(st.date)} \u00b7 order by ${pretty(st.orderBy)}`;
+    return html`<a class="tile" href="/cards/new?o=${o.slug}">${o.name}<small>${sub}</small></a>`;
+  };
+  const lead = bannerHtml(ctx);
+  const body = html`<h1>${S.card_line_name}</h1>
+<p>A keepsake card for someone you love, written from your own memories of someone you miss. You tell us the memories. We draft the words with AI, you edit every line, and we print and mail the card to them.</p>
+<p class="small">The card is a gift from you. It is not their real words, and the card never says it is.</p>
+<h2>Choose the occasion</h2>
+<div class="tiles">${list.map(tile)}</div>
+<h2>Price</h2>
+<p>${priceTag(S, Number(S.card_price_1))} for one card, ${money(Number(S.card_price_2))} for two, ${money(Number(S.card_price_3))} for three. Printed on thick card stock and mailed in the United States.</p>
+<p class="small">The words are drafted with AI from the memories you share, and you can edit them. The AI is told to use only what you give it.</p>`;
+  return htmlResponse(page(ctx, { title: S.card_line_name, lead, body, ...HEAVEN, desc: 'Keepsake cards written from your memories.' }));
+}
+
+function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {
+  const st = occasionStatus(occ, ctx.today);
+  return html`${err ? flash('error', err) : ''}
+<form method="post" action="${action}" novalidate>
+  <input type="hidden" name="o" value="${occ.slug}">
+  <fieldset><legend>Who is it from, and for?</legend>
+    <div class="field"><label for="loved_one">The person you miss</label><input id="loved_one" name="loved_one" type="text" value="${v.loved_one || ''}" required><p class="help">Their first name, as you want it on the card.</p></div>
+    <div class="field"><label for="recipient_calls_them">What the card\u2019s reader called them</label><input id="recipient_calls_them" name="recipient_calls_them" type="text" value="${v.recipient_calls_them || ''}"><p class="help">For example Mom, Papa, Aunt Jo.</p></div>
+    <div class="field"><label for="recipient">Who will get the card</label><input id="recipient" name="recipient" type="text" value="${v.recipient || ''}" required></div>
+    <div class="field"><label for="they_call_recipient">What your loved one called them</label><input id="they_call_recipient" name="they_call_recipient" type="text" value="${v.they_call_recipient || ''}"><p class="help">A nickname, if there was one.</p></div>
+    <div class="field"><label for="relationship">How are they related?</label><input id="relationship" name="relationship" type="text" value="${v.relationship || ''}" placeholder="Their granddaughter"></div>
+    <label class="check"><input type="checkbox" name="minor" value="1" ${v.minor ? raw('checked') : ''}><span>The person who will get this card is under 18.</span></label>
+  </fieldset>
+  <fieldset><legend>Your memories</legend>
+    <p class="help">Only what you write here is used. Nothing is invented about them.</p>
+    <div class="field"><label for="m1">A memory you shared</label><textarea id="m1" name="m1" maxlength="700">${v.m1 || ''}</textarea></div>
+    <div class="field"><label for="m2">Something they always said or did</label><textarea id="m2" name="m2" maxlength="700">${v.m2 || ''}</textarea></div>
+    <div class="field"><label for="m3">What you wish you could tell them</label><textarea id="m3" name="m3" maxlength="700">${v.m3 || ''}</textarea></div>
+    <div class="field"><label for="how_they_talked">How they talked (optional)</label><input id="how_they_talked" name="how_they_talked" type="text" maxlength="200" value="${v.how_they_talked || ''}" placeholder="Short sentences, teased a lot, called everyone honey"></div>
+    <div class="field"><label for="tone">Tone</label><select id="tone" name="tone"><option value="warm"${v.tone === 'warm' || !v.tone ? raw(' selected') : ''}>Warm and light</option><option value="faith"${v.tone === 'faith' ? raw(' selected') : ''}>Faith-filled</option><option value="gentle"${v.tone === 'gentle' ? raw(' selected') : ''}>Gentle and quiet</option></select></div>
+  </fieldset>
+  ${first ? html`<div class="field"><label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" value="${v.email || ''}" required><p class="help">We send your receipt here.</p></div>` : ''}
+  ${st.pastCutoff ? html`<label class="check"><input type="checkbox" name="late" value="1" required><span>I understand ${occ.name} is ${pretty(st.date)} and this card may arrive after it.</span></label>` : ''}
+  ${tsWidget(ctx)}
+  <div class="actions"><button class="btn" type="submit">Write my first draft</button></div>
+</form>`;
+}
+
+async function newGet(ctx) {
+  const occ = ctx.occasions.find((o) => o.slug === ctx.url.searchParams.get('o') && o.active);
+  if (!occ) return redirect('/cards');
+  return htmlResponse(page(ctx, { title: `${occ.name} card`, ...HEAVEN, scripts: tsScripts(ctx), body: html`${steps(1)}<p class="stepname">Step 1 of 4</p><h1>${occ.name}</h1>${memoryForm(ctx, occ, {}, null, '/cards/new')}` }));
+}
+
+async function readMemoryForm(fd) {
+  const v = Object.fromEntries([...fd.entries()].filter(([, x]) => typeof x === 'string').map(([k, x]) => [k, clean(x, 700)]));
+  const memories = ['m1', 'm2', 'm3'].map((k) => v[k]).filter(Boolean);
+  return { v, memories };
+}
+
+async function createCard(ctx, order, occ, v, memories) {
+  const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(order.id).first();
+  const r = await ctx.env.DB.prepare("INSERT INTO cards(order_id,position,occasion_id,occasion_name,loved_one,recipient_calls_them,recipient,they_call_recipient,relationship,memories_json,tone,how_they_talked,recipient_minor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .bind(order.id, n.n + 1, occ.id, occ.name, v.loved_one, v.recipient_calls_them || null, v.recipient, v.they_call_recipient || null, v.relationship || null, JSON.stringify(memories), ['warm', 'faith', 'gentle'].includes(v.tone) ? v.tone : 'warm', v.how_they_talked || null, v.minor === '1' ? 1 : 0, nowIso()).run();
+  return r.meta.last_row_id;
+}
+
+function validateMemories(ctx, occ, v, memories) {
+  if (v.loved_one.length < 2) return 'Please tell us the name of the person you miss.';
+  if (v.recipient.length < 2) return 'Please tell us who will get the card.';
+  if (memories.join(' ').length < 25) return 'Please share a little more. Even two sentences about a memory help the card sound like them.';
+  if (occasionStatus(occ, ctx.today).pastCutoff && v.late !== '1') return 'Please tick the box to say you understand it may arrive after the date.';
+  return null;
+}
+
+async function newPost(ctx) {
+  const { env } = ctx;
+  const fd = await formData(ctx.request);
+  const { v, memories } = await readMemoryForm(fd);
+  const occ = ctx.occasions.find((o) => o.slug === v.o && o.active);
+  if (!occ) return redirect('/cards');
+  const again = (m) => htmlResponse(page(ctx, { title: `${occ.name} card`, ...HEAVEN, scripts: tsScripts(ctx), body: html`${steps(1)}<h1>${occ.name}</h1>${memoryForm(ctx, occ, v, m, '/cards/new')}` }), 400);
+  const rl = await hit(env, 'cardnew:' + clientIp(ctx.request), 15, 3600);
+  if (!rl.allowed) return again('That is a lot of cards in a short time. Please wait a few minutes.');
+  if (!(await turnstileOk(ctx, fd))) return again('We couldn\u2019t confirm you are a person. Please try again.');
+  if (!isEmail(v.email || '')) return again('Please check your email address.');
+  const bad = validateMemories(ctx, occ, v, memories); if (bad) return again(bad);
+  const d = await newDraft(env, { kind: 'card', itemName: `${ctx.S.card_line_name} card` });
+  await env.DB.prepare('UPDATE orders SET email=? WHERE id=?').bind(v.email, d.id).run();
+  const cid = await createCard(ctx, { id: d.id }, occ, v, memories);
+  return redirect(`/cards/${d.pub}/${cid}/draft?t=${q(d.token)}`);
+}
+
+async function addGet(ctx, pub) {
+  const { o, t } = await ownedCard(ctx, pub, null);
+  if (!o || o.stage === 'paid_in_full') return notFound(ctx);
+  const occ = ctx.occasions.find((x) => x.slug === ctx.url.searchParams.get('o') && x.active) || ctx.occasions.find((x) => x.active);
+  const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(o.id).first();
+  if (n.n >= MAX_CARDS_PER_ORDER) return htmlResponse(page(ctx, { title: 'Card limit', ...HEAVEN, body: html`<h1>Three cards is the most in one order</h1><p><a href="/cards/${pub}/checkout?t=${q(t)}">Back to checkout</a>. You can start a second order for more.</p>` }), 400);
+  const occSel = html`<div class="field"><label for="osel">Occasion</label><select id="osel" name="o_pick" disabled><option>${occ.name}</option></select></div>`;
+  return htmlResponse(page(ctx, { title: 'Add a card', ...HEAVEN, body: html`${steps(1)}<h1>Another card</h1><p class="small">Each card is written separately, for one person.</p>${memoryForm(ctx, occ, {}, null, `/cards/${pub}/add?t=${q(t)}`, false)}` }));
+}
+async function addPost(ctx, pub) {
+  const { env } = ctx;
+  const { o, t } = await ownedCard(ctx, pub, null);
+  if (!o || o.stage === 'paid_in_full') return notFound(ctx);
+  const fd = await formData(ctx.request);
+  const { v, memories } = await readMemoryForm(fd);
+  const occ = ctx.occasions.find((x) => x.slug === v.o && x.active);
+  if (!occ) return redirect(`/cards/${pub}/checkout?t=${q(t)}`);
+  const n = await env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(o.id).first();
+  const again = (m) => htmlResponse(page(ctx, { title: 'Add a card', ...HEAVEN, body: html`<h1>Another card</h1>${memoryForm(ctx, occ, v, m, `/cards/${pub}/add?t=${q(t)}`, false)}` }), 400);
+  if (n.n >= MAX_CARDS_PER_ORDER) return again('Three cards is the most in one order.');
+  if (!(await turnstileOk(ctx, fd))) return again('We couldn\u2019t confirm you are a person. Please try again.');
+  const bad = validateMemories(ctx, occ, v, memories); if (bad) return again(bad);
+  await env.DB.prepare("UPDATE payments SET status='superseded' WHERE order_id=? AND status='pending'").bind(o.id).run();
+  const cid = await createCard(ctx, o, occ, v, memories);
+  return redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}`);
+}
+
+const bubbles = (turns, editable) => html`<div class="bubbles">${turns.map((t, i) => html`<div class="bubble ${t.voice}"><span class="who">${t.voice === 'loved_one' ? 'In their voice' : 'In your voice'}</span>${editable
+  ? html`<input type="hidden" name="voice_${i}" value="${t.voice}"><label class="sr" for="turn_${i}">Line ${i + 1}</label><textarea id="turn_${i}" name="turn_${i}" maxlength="500">${t.text}</textarea>` : t.text}</div>`)}</div>`;
+
+async function draftGet(ctx, pub, cid, msg = null) {
+  const { o, c, t } = await ownedCard(ctx, pub, cid);
+  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  const left = MAX_DRAFTS_PER_CARD - c.draft_count;
+  const turns = c.turns_json ? JSON.parse(c.turns_json) : null;
+  const body = !turns
+    ? html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Your first draft</h1>${msg ? flash('error', msg) : ''}
+<p>We write a short back-and-forth between ${c.loved_one} and ${c.recipient}, using only your memories. You can edit every line next.</p>
+<form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="btn" type="submit">Write the draft</button><p class="small">You can make up to ${MAX_DRAFTS_PER_CARD} drafts for each card.</p></div></form>`
+    : html`${steps(2)}<p class="stepname">Step 2 of 4</p><h1>Make it yours</h1>${msg ? flash('error', msg) : ''}
+<p>These words were drafted with AI from your memories. Change anything that doesn\u2019t sound right. You are the author of the card.</p>
+<form method="post" action="/cards/${pub}/${c.id}/save?t=${q(t)}">${bubbles(turns, true)}
+<div class="actions"><button class="btn" type="submit">Save and continue</button></div></form>
+${left > 0 ? html`<form method="post" action="/cards/${pub}/${c.id}/generate?t=${q(t)}">${tsWidget(ctx)}<div class="actions"><button class="linkbtn" type="submit">Try another version (${left} of ${MAX_DRAFTS_PER_CARD} left)</button></div></form>` : html`<p class="small">You have used all ${MAX_DRAFTS_PER_CARD} drafts for this card. You can still edit every line above.</p>`}`;
+  return htmlResponse(page(ctx, { title: 'Your draft', ...HEAVEN, scripts: tsScripts(ctx), body }), msg ? 400 : 200);
+}
+
+async function generate(ctx, pub, cid) {
+  const { env } = ctx;
+  const { o, c, t } = await ownedCard(ctx, pub, cid);
+  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  const fd = await formData(ctx.request);
+  const back = (m) => draftGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/draft?t=${q(t)}`) }, pub, cid, m);
+  const rl = await hit(env, 'ai:' + clientIp(ctx.request), 20, 3600);
+  if (!rl.allowed) return back('That is a lot of drafts in a short time. Please wait a few minutes.');
+  if (!(await turnstileOk(ctx, fd))) return back('We couldn\u2019t confirm you are a person. Please try again.');
+  // Atomic: the cap holds even if two requests arrive together. Rolled back below if the AI fails.
+  const take = await env.DB.prepare('UPDATE cards SET draft_count=draft_count+1 WHERE id=? AND draft_count<?').bind(c.id, MAX_DRAFTS_PER_CARD).run();
+  if (!take.meta.changes) return back(`You have used all ${MAX_DRAFTS_PER_CARD} drafts for this card. You can still edit it.`);
+  try {
+    const card = { ...c, memories: JSON.parse(c.memories_json || '[]').join('\n') };
+    const r = await generateDraft(env, card, c.occasion_name, c.draft_count, sampleOk(ctx));
+    // appended inside SQL so two drafts finishing together both stay on the record
+    await env.DB.prepare("UPDATE cards SET drafts_json=json_insert(COALESCE(drafts_json,'[]'),'$[#]',json(?)), turns_json=? WHERE id=?").bind(JSON.stringify(r.turns), JSON.stringify(r.turns), c.id).run();
+  } catch (e) {
+    await env.DB.prepare('UPDATE cards SET draft_count=draft_count-1 WHERE id=? AND draft_count>0').bind(c.id).run();
+    const m = e instanceof AiUnavailable ? 'Drafting isn\u2019t available right now. That didn\u2019t use one of your drafts. Please try again in a few minutes.' : 'Something went wrong while writing. That didn\u2019t use one of your drafts.';
+    return back(m);
+  }
+  return redirect(`/cards/${pub}/${c.id}/draft?t=${q(t)}`);
+}
+
+async function save(ctx, pub, cid) {
+  const { o, c, t } = await ownedCard(ctx, pub, cid);
+  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  const fd = await formData(ctx.request);
+  const turns = [];
+  for (let i = 0; i < 6; i++) {
+    const text = field(fd, 'turn_' + i, 500); const voice = field(fd, 'voice_' + i, 12);
+    if (!fd.has('turn_' + i)) break;
+    if (!['living', 'loved_one'].includes(voice)) continue;
+    if (text) turns.push({ voice, text });
+  }
+  if (turns.length < 2) return draftGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/draft?t=${q(t)}`) }, pub, cid, 'A card needs at least two lines. Please fill in the empty ones.');
+  await ctx.env.DB.prepare('UPDATE cards SET turns_json=? WHERE id=?').bind(JSON.stringify(turns), c.id).run();
+  return redirect(`/cards/${pub}/${c.id}/finish?t=${q(t)}`);
+}
+
+async function finishGet(ctx, pub, cid, msg = null, v = null) {
+  const { o, c, t } = await ownedCard(ctx, pub, cid);
+  if (!c || c.status !== 'draft' || !c.turns_json || o.stage === 'paid_in_full') return c && !c.turns_json ? redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}`) : notFound(ctx);
+  const turns = JSON.parse(c.turns_json);
+  const a = v || { ...JSON.parse(c.address_json || '{}'), sender_name: c.sender_name || '', back_line: c.back_line || '', attest_family: c.attest_family, attest_welcome: c.attest_welcome, attest_read: c.attest_read };
+  const photo = await ctx.env.DB.prepare("SELECT id,filename FROM files WHERE card_id=? AND kind='card_photo' AND deleted_at IS NULL").bind(c.id).first();
+  const body = html`${steps(3)}<p class="stepname">Step 3 of 4</p><h1>Finish your card</h1>${msg ? flash('error', msg) : ''}
+<div class="mock">
+  <div class="panel"><p class="cap">Front</p>${photo ? html`<img alt="Your photo" src="/api/photo/${pub}/${photo.id}?t=${q(t)}">` : ''}<p class="front-title">${c.occasion_name}</p></div>
+  <div class="panel"><p class="cap">Inside</p>${bubbles(turns, false)}</div>
+  <div class="panel"><p class="cap">Back</p><p class="backline">${a.back_line || '\u00a0'}</p><p class="small">From ${a.sender_name || '\u2026'}</p><p class="small">${ctx.S.card_line_name} \u00b7 ${ctx.S.card_line_domain}</p></div>
+</div>
+<form method="post" action="/cards/${pub}/${c.id}/finish?t=${q(t)}" novalidate>
+  <input type="hidden" name="draft" value="${pub}"><input type="hidden" name="token" value="${t}">
+  <div class="field" data-upload data-kind="card_photo" data-card="${c.id}"><span class="label">A photo for the front (optional)</span>
+    <label class="drop" for="photos">Choose a photo<input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
+    <p class="help">One photo, up to 10 MB. Use the clearest copy you have.</p>
+    <div class="photos">${photo ? html`<div class="ph" data-id="${photo.id}"><img alt="Your photo" src="/api/photo/${pub}/${photo.id}?t=${q(t)}"><button type="button" aria-label="Remove photo">\u00d7</button></div>` : ''}</div><p data-status class="help" role="status"></p></div>
+  <div class="field"><label for="sender_name">Signed</label><input id="sender_name" name="sender_name" type="text" maxlength="60" value="${a.sender_name || ''}" required><p class="help">How you want to sign it, for example \u201cWith love, Katie\u201d.</p></div>
+  <div class="field"><label for="back_line">A line for the back of the card</label><input id="back_line" name="back_line" type="text" maxlength="120" value="${a.back_line || ''}"></div>
+  <fieldset><legend>Where should we mail it?</legend>
+    <div class="field"><label for="a_name">Name</label><input id="a_name" name="a_name" type="text" autocomplete="name" value="${a.a_name || c.recipient || ''}" required></div>
+    <div class="field"><label for="a_line1">Street address</label><input id="a_line1" name="a_line1" type="text" autocomplete="address-line1" value="${a.a_line1 || ''}" required></div>
+    <div class="field"><label for="a_line2">Apt or unit (optional)</label><input id="a_line2" name="a_line2" type="text" autocomplete="address-line2" value="${a.a_line2 || ''}"></div>
+    <div class="field"><label for="a_city">City</label><input id="a_city" name="a_city" type="text" autocomplete="address-level2" value="${a.a_city || ''}" required></div>
+    <div class="field"><label for="a_state">State</label><input id="a_state" name="a_state" type="text" autocomplete="address-level1" maxlength="2" value="${a.a_state || ''}" required></div>
+    <div class="field"><label for="a_zip">ZIP code</label><input id="a_zip" name="a_zip" type="text" inputmode="numeric" autocomplete="postal-code" value="${a.a_zip || ''}" required></div>
+  </fieldset>
+  <fieldset><legend>Please confirm</legend>
+    <label class="check"><input type="checkbox" name="attest_family" value="1" ${a.attest_family ? raw('checked') : ''}><span>I am family or close to ${c.loved_one}, and these are my own memories.</span></label>
+    <label class="check"><input type="checkbox" name="attest_welcome" value="1" ${a.attest_welcome ? raw('checked') : ''}><span>${c.recipient} would welcome getting this card.</span></label>
+    <label class="check"><input type="checkbox" name="attest_read" value="1" ${a.attest_read ? raw('checked') : ''}><span>I have read every word, and I am happy to send it as my own.</span></label>
+  </fieldset>
+  <div class="actions"><button class="btn" type="submit">Continue to checkout</button></div>
+</form>`;
+  return htmlResponse(page(ctx, { title: 'Finish your card', ...HEAVEN, scripts: ['/js/upload.js'], body }), msg ? 400 : 200);
+}
+
+async function finishPost(ctx, pub, cid) {
+  const { o, c, t } = await ownedCard(ctx, pub, cid);
+  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  const fd = await formData(ctx.request);
+  const v = { sender_name: field(fd, 'sender_name', 60), back_line: field(fd, 'back_line', 120), a_name: field(fd, 'a_name', 80), a_line1: field(fd, 'a_line1', 100), a_line2: field(fd, 'a_line2', 100), a_city: field(fd, 'a_city', 60), a_state: field(fd, 'a_state', 2).toUpperCase(), a_zip: field(fd, 'a_zip', 10),
+    attest_family: fd.get('attest_family') === '1' ? 1 : 0, attest_welcome: fd.get('attest_welcome') === '1' ? 1 : 0, attest_read: fd.get('attest_read') === '1' ? 1 : 0 };
+  const again = (m) => finishGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/finish?t=${q(t)}`) }, pub, cid, m, v);
+  if (v.sender_name.length < 2) return again('Please sign the card.');
+  if (!v.a_name || !v.a_line1 || !v.a_city || !/^[A-Z]{2}$/.test(v.a_state) || !/^\d{5}(-\d{4})?$/.test(v.a_zip)) return again('Please check the mailing address: street, city, 2-letter state and a 5-digit ZIP.');
+  if (!v.attest_family || !v.attest_welcome || !v.attest_read) return again('Please tick all three boxes. They keep these cards kind.');
+  const { sender_name, back_line, attest_family, attest_welcome, attest_read, ...addr } = v;
+  await ctx.env.DB.prepare('UPDATE cards SET sender_name=?, back_line=?, address_json=?, attest_family=1, attest_welcome=1, attest_read=1 WHERE id=?').bind(sender_name, back_line || null, JSON.stringify(addr), c.id).run();
+  return redirect(`/cards/${pub}/checkout?t=${q(t)}`);
+}
+
+const cardReady = (c) => c.turns_json && c.sender_name && c.address_json && c.attest_family && c.attest_welcome && c.attest_read;
+
+async function checkoutGet(ctx, pub, msg = null) {
+  const { o, t } = await ownedCard(ctx, pub, null);
+  if (!o || o.stage === 'paid_in_full') return o ? redirect(`/cards/${pub}/done?t=${q(t)}`) : notFound(ctx);
+  const { results: cards } = await ctx.env.DB.prepare("SELECT * FROM cards WHERE order_id=? AND status='draft' ORDER BY position").bind(o.id).all();
+  if (!cards.length) return redirect('/cards');
+  const price = cardPrice(cards.length, ctx.S);
+  const allReady = cards.every(cardReady);
+  const body = html`${steps(4)}<p class="stepname">Step 4 of 4</p><h1>Checkout</h1>${msg ? flash('error', msg) : ''}
+<div class="totalbox">${cards.map((c) => html`<div class="row"><span>Card ${c.position}: ${c.occasion_name} for ${c.recipient}</span>${cardReady(c) ? html`<span class="chip ok">Ready</span>` : html`<a href="/cards/${pub}/${c.id}/${c.turns_json ? 'finish' : 'draft'}?t=${q(t)}">Finish this card</a>`}</div>`)}
+  <div class="row total"><span>${cards.length} card${cards.length > 1 ? 's' : ''}</span><span>${money(price)}</span></div></div>
+${ctx.S.prices_confirmed === '1' ? '' : html`<p class="small">Sample price \u2014 Brittany confirms.</p>`}
+${cards.length < MAX_CARDS_PER_ORDER ? html`<p><a href="/cards/${pub}/add?t=${q(t)}">Add another card</a> (up to ${MAX_CARDS_PER_ORDER} in one order)</p>` : ''}
+<form method="post" action="/cards/${pub}/checkout">
+  <input type="hidden" name="t" value="${t}">
+  <fieldset><legend>Before you pay</legend>
+    <label class="check"><input type="checkbox" name="ai" value="1" required><span>I understand the words on my card were drafted with AI from the memories I shared, and that I edited and approved them. The card itself does not say this, and it is not ${cards[0].loved_one}\u2019s real words.</span></label>
+    <label class="check"><input type="checkbox" name="terms" value="1" required><span>I agree to the <a href="/terms" target="_blank">Terms</a> and have read the <a href="/privacy" target="_blank">Privacy notice</a>.</span></label>
+    <label class="check"><input type="checkbox" name="refund" value="1" required><span>I have read the <a href="/refunds" target="_blank">refund policy</a>. I understand a card is printed just for me once I pay.</span></label>
+  </fieldset>
+  <div class="actions"><button class="btn" type="submit" ${allReady ? '' : raw('disabled')}>Pay ${money(price)}</button>${allReady ? '' : html`<p class="err">Finish every card above first.</p>`}</div>
+</form>`;
+  return htmlResponse(page(ctx, { title: 'Checkout', ...HEAVEN, noindex: true, body }), msg ? 400 : 200);
+}
+
+async function checkoutPost(ctx, pub) {
+  const { env, S } = ctx;
+  const fd = await formData(ctx.request);
+  const t = field(fd, 't', 80);
+  const o = await draftAuth(env, pub, t);
+  if (!o || o.kind !== 'card' || o.stage === 'paid_in_full') return notFound(ctx);
+  const again = (m) => checkoutGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/checkout?t=${q(t)}`) }, pub, m);
+  const { results: cards } = await env.DB.prepare("SELECT * FROM cards WHERE order_id=? AND status='draft' ORDER BY position").bind(o.id).all();
+  if (!cards.length || !cards.every(cardReady)) return again('Please finish every card first.');
+  if (fd.get('ai') !== '1' || fd.get('terms') !== '1' || fd.get('refund') !== '1') return again('Please tick all three boxes.');
+  const price = cardPrice(cards.length, S);
+  if (!price || price < 50) return again('This price is not set up yet. Please contact us.');
+  const now = nowIso();
+  await env.DB.prepare("UPDATE orders SET stage='awaiting_deposit', total_cents=?, deposit_cents=?, balance_cents=0, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, price, now, TERMS_VERSION, now, now, o.id).run();
+  const r = await startCheckout(env, ctx.url, { order: { ...o, email: o.email }, kind: 'card', amountCents: price, label: `${S.card_line_name}: ${cards.length} card${cards.length > 1 ? 's' : ''}`, successPath: `/cards/${pub}/done?t=${q(t)}`, cancelPath: `/cards/${pub}/checkout?t=${q(t)}` });
+  if (r.error) return again(r.error);
+  return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${q(t)}` : r.redirectUrl);
+}
+
+async function done(ctx, pub) {
+  const { o } = await ownedCard(ctx, pub, null);
+  if (!o) return notFound(ctx);
+  const paid = o.stage === 'paid_in_full';
+  const body = paid
+    ? html`<h1>Thank you</h1><div class="notice ok"><p>We received your payment. We print your card and mail it, and we email you when it goes out.</p></div><p class="small">Order ${o.public_id}. Questions? <a href="/contact">Contact us</a>.</p>`
+    : html`<h1>We are confirming your payment</h1><div class="notice"><p>Nothing is final until the payment is confirmed. Refresh this page in a minute. If you were not charged, <a href="/cards/${pub}/checkout?t=${q(ctx.url.searchParams.get('t') || '')}">go back to checkout</a>.</p></div>`;
+  return htmlResponse(page(ctx, { title: 'Your card order', ...HEAVEN, noindex: true, body }));
+}
+
+export const cardRoutes = [
+  ['GET', /^\/cards$/, picker],
+  ['GET', /^\/cards\/new$/, newGet],
+  ['POST', /^\/cards\/new$/, newPost],
+  ['GET', /^\/cards\/([A-Z0-9-]+)\/add$/, addGet],
+  ['POST', /^\/cards\/([A-Z0-9-]+)\/add$/, addPost],
+  ['GET', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/draft$/, (ctx, p, c) => draftGet(ctx, p, c)],
+  ['POST', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/generate$/, generate],
+  ['POST', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/save$/, save],
+  ['GET', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/finish$/, (ctx, p, c) => finishGet(ctx, p, c)],
+  ['POST', /^\/cards\/([A-Z0-9-]+)\/(\d+)\/finish$/, finishPost],
+  ['GET', /^\/cards\/([A-Z0-9-]+)\/checkout$/, (ctx, p) => checkoutGet(ctx, p)],
+  ['POST', /^\/cards\/([A-Z0-9-]+)\/checkout$/, checkoutPost],
+  ['GET', /^\/cards\/([A-Z0-9-]+)\/done$/, done]
+];

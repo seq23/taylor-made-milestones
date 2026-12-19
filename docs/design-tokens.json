@@ -1,0 +1,37 @@
+{"name":"Taylor-Made Milestones","version":1,
+"color":{"themes":[{"id":"light","name":"Light"},{"id":"dark","name":"Dark"}],
+"tokens":[
+{"name":"ground","value":{"light":"#ffffff","dark":"#17121a"},"usage":"Page background."},
+{"name":"surface","value":{"light":"#f7f3ee","dark":"#221a24"},"usage":"Cards, upload boxes, admin rows on ground."},
+{"name":"ink","value":{"light":"#1d1720","dark":"#f4eef3"},"usage":"All body text and headings on ground or surface."},
+{"name":"ink-soft","value":{"light":"#5e5560","dark":"#c4b8c3"},"usage":"Secondary text, captions, help lines."},
+{"name":"rule","value":{"light":"#e3dbe0","dark":"#3a2f3c"},"usage":"Hairlines, input borders (control borders use ink-soft)."},
+{"name":"plum","value":{"light":"#3e2235","dark":"#d9b8cc"},"usage":"Brand identity: header band, headings accent, the ONE button fill (white text, 12.9:1). In dark the button is plum with ground text."},
+{"name":"plum-deep","value":{"light":"#2a1624","dark":"#2a1624"},"usage":"Full-bleed plum bands (hero, footer) in both themes; text on it is on-plum."},
+{"name":"on-plum","value":{"light":"#ffffff","dark":"#f4eef3"},"usage":"Text and inverted button fill on plum-deep bands."},
+{"name":"gold","value":{"light":"#9a6b2a","dark":"#d8ac67"},"usage":"Accent only: the monogram ring, price figures, hairline ornaments. Text in gold only at 18px+ (4.6:1 light)."},
+{"name":"heaven","value":{"light":"#efe7f1","dark":"#2e2333"},"usage":"Conversations from Heaven tint: card-builder background, the two-voice bubbles."},
+{"name":"ok","value":{"light":"#1f5c3a","dark":"#7cc79a"},"usage":"Paid, approved, shipped."},
+{"name":"alert","value":{"light":"#9b2c2c","dark":"#f08a8a"},"usage":"Errors and admin red flags only; never decoration, never on customer grief copy."}]},
+"type":{"fonts":[],
+"families":{"display":"\"Cormorant Garamond\", Georgia, serif","sans":"\"Plus Jakarta Sans\", system-ui, sans-serif"},
+"groups":[
+{"name":"Display","family":"display","styles":[
+{"name":"hero","fontSize":"48px","lineHeight":"1.05","fontWeight":600},
+{"name":"h2","fontSize":"34px","lineHeight":"1.1","fontWeight":600},
+{"name":"h3","fontSize":"24px","lineHeight":"1.2","fontWeight":600},
+{"name":"quote","fontSize":"22px","lineHeight":"1.4","fontWeight":500}]},
+{"name":"Text","family":"sans","styles":[
+{"name":"body","fontSize":"17px","lineHeight":"1.6","fontWeight":400},
+{"name":"label","fontSize":"15px","lineHeight":"1.4","fontWeight":600},
+{"name":"small","fontSize":"14px","lineHeight":"1.5","fontWeight":400},
+{"name":"button","fontSize":"17px","lineHeight":"1","fontWeight":600}]}]},
+"spacing":{"tokens":[
+{"name":"space-2","value":"8px","usage":"Icon gaps, tight stacks."},
+{"name":"space-4","value":"16px","usage":"Phone gutters, card padding."},
+{"name":"space-6","value":"24px","usage":"Between form groups."},
+{"name":"space-12","value":"48px","usage":"Between page sections."}]},
+"radius":{"tokens":[
+{"name":"radius-sm","value":"6px","usage":"Inputs, chips."},
+{"name":"radius-md","value":"12px","usage":"Cards, photo tiles, buttons."},
+{"name":"radius-pill","value":"999px","usage":"Occasion chips, status pills."}]}}

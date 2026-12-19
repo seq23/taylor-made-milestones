@@ -1,0 +1,5 @@
+/* THE ONE PLACE fonts are declared. To swap the heading font: change the file below and --font-display in tokens.css.
+   Self-hosted (our strict CSP allows no outside font host). Sources: Google Fonts, DM Serif Display and Figtree (both SIL OFL).
+   DM Serif Display ships ONE weight (400) and is already heavy: never set font-weight 700 on it, browsers fake-bold it. */
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-serif-display-400.woff2) format('woff2');}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/figtree-var.woff2) format('woff2');}

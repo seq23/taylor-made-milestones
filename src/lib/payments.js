@@ -1,0 +1,100 @@
+// Payment adapter. "Paid" is only ever written by markPaid(), and markPaid() is only reached from
+// (a) the verified Stripe webhook or (b) the local TEST checkout, which is refused unless we are on localhost
+// (or ALLOW_TEST_CHECKOUT=1). The browser never says "I paid".
+// Docs: https://docs.stripe.com/payments/checkout , https://docs.stripe.com/webhooks
+import { nowIso, safeEqual, randomToken, sha256Hex } from './util.js';
+
+export const stripeConfigured = (env) => Boolean(env.STRIPE_SECRET_KEY);
+export function isLocalHost(url) { return ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.hostname.endsWith('.localhost'); }
+export function testCheckoutAllowed(env, url) { return !stripeConfigured(env) && (isLocalHost(url) || env.ALLOW_TEST_CHECKOUT === '1'); }
+
+// Create a pending payment row and a hosted checkout. Returns { redirectUrl } or { error }.
+export async function startCheckout(env, url, { order, kind, amountCents, label, successPath, cancelPath }) {
+  const created = nowIso();
+  const ins = await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,created_at) VALUES(?,?,?,'pending',?)").bind(order.id, kind, amountCents, created).run();
+  const paymentId = ins.meta.last_row_id;
+  if (!stripeConfigured(env)) {
+    if (!testCheckoutAllowed(env, url)) {
+      await env.DB.prepare("UPDATE payments SET status='failed' WHERE id=?").bind(paymentId).run();
+      return { error: 'Payments are not switched on yet. Your order is saved and nothing was charged.' };
+    }
+    const sid = 'test_' + randomToken(12);
+    await env.DB.prepare("UPDATE payments SET provider='local-test', provider_session_id=? WHERE id=?").bind(sid, paymentId).run();
+    return { redirectUrl: `/test-checkout/${sid}` };
+  }
+  try {
+    const p = new URLSearchParams();
+    p.set('mode', 'payment');
+    p.set('line_items[0][quantity]', '1');
+    p.set('line_items[0][price_data][currency]', 'usd');
+    p.set('line_items[0][price_data][unit_amount]', String(amountCents));
+    p.set('line_items[0][price_data][product_data][name]', label);
+    p.set('success_url', url.origin + successPath);
+    p.set('cancel_url', url.origin + cancelPath);
+    p.set('client_reference_id', String(order.id));
+    p.set('metadata[order_id]', String(order.id));
+    p.set('metadata[payment_id]', String(paymentId));
+    p.set('metadata[kind]', kind);
+    if (order.email) p.set('customer_email', order.email);
+    const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' },
+      body: p
+    });
+    const data = await res.json();
+    if (!res.ok || !data.url) throw new Error('stripe ' + res.status);
+    await env.DB.prepare("UPDATE payments SET provider='stripe', provider_session_id=? WHERE id=?").bind(data.id, paymentId).run();
+    return { redirectUrl: data.url };
+  } catch {
+    await env.DB.prepare("UPDATE payments SET status='failed' WHERE id=?").bind(paymentId).run();
+    return { error: 'We couldn\u2019t reach the payment page just now. Your order is saved and nothing was charged. Please try again in a minute.' };
+  }
+}
+
+// The single place an order becomes paid.
+export async function markPaid(env, paymentId, { providerPaymentId = null, expectCents = null } = {}) {
+  const pay = await env.DB.prepare('SELECT * FROM payments WHERE id=?').bind(paymentId).first();
+  if (!pay) return { ok: false, reason: 'unknown-payment' };
+  if (pay.status === 'paid') return { ok: true, already: true, pay };
+  if (pay.status !== 'pending') return { ok: false, reason: 'not-pending' }; // superseded, failed or a link row: never silently swallowed
+  if (expectCents !== null && expectCents !== pay.amount_cents) return { ok: false, reason: 'amount-mismatch' };
+  const now = nowIso();
+  const up = await env.DB.prepare("UPDATE payments SET status='paid', paid_at=?, provider_payment_id=? WHERE id=? AND status='pending'").bind(now, providerPaymentId, paymentId).run();
+  if (!up.meta.changes) return { ok: true, already: true, pay };
+  const order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(pay.order_id).first();
+  if (pay.kind === 'deposit') {
+    await env.DB.prepare("UPDATE orders SET deposit_paid_at=?, stage=CASE WHEN stage IN ('awaiting_deposit','quote_sent') THEN 'deposit_paid' ELSE stage END, updated_at=? WHERE id=?").bind(now, now, order.id).run();
+  } else if (pay.kind === 'balance') {
+    await env.DB.prepare("UPDATE orders SET balance_paid_at=?, stage='paid_in_full', completed_at=COALESCE(completed_at,?), updated_at=? WHERE id=?").bind(now, now, now, order.id).run();
+  } else if (pay.kind === 'card') {
+    await env.DB.prepare("UPDATE orders SET deposit_paid_at=?, balance_paid_at=?, stage='paid_in_full', updated_at=? WHERE id=?").bind(now, now, now, order.id).run();
+    // The words that get printed are frozen HERE, at payment time, from what the buyer last saved; the print page reads only this snapshot.
+    const { results: cs } = await env.DB.prepare("SELECT id, turns_json FROM cards WHERE order_id=? AND status='draft' AND turns_json IS NOT NULL").bind(order.id).all();
+    for (const c of cs) await env.DB.prepare("UPDATE cards SET status='paid', approved_turns_json=?, approved_hash=?, approved_at=? WHERE id=?").bind(c.turns_json, await sha256Hex(c.turns_json), now, c.id).run();
+  }
+  return { ok: true, pay, order, kind: pay.kind };
+}
+
+// Stripe signature: header "t=<unix>,v1=<hex hmac of `${t}.${rawBody}`>". Reject anything older than 5 minutes.
+export async function verifyStripeSignature(rawBody, header, secret, now = Date.now()) {
+  if (!secret || !header) return false;
+  const kv = Object.fromEntries(header.split(',').map((s) => s.split('=')));
+  const t = kv.t; const sigs = header.split(',').filter((s) => s.startsWith('v1=')).map((s) => s.slice(3));
+  if (!t || !sigs.length || Math.abs(now / 1000 - Number(t)) > 300) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${t}.${rawBody}`));
+  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return sigs.some((s) => safeEqual(s, hex));
+}
+
+// Handle a verified event. Only checkout.session.completed with payment_status "paid", matching our own row and amount, counts.
+export async function handleStripeEvent(env, event) {
+  if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') return { ok: true, ignored: true };
+  const s = event.data?.object || {};
+  if (s.payment_status !== 'paid') return { ok: true, ignored: true };
+  const pay = await env.DB.prepare('SELECT * FROM payments WHERE provider_session_id=? AND provider=?').bind(s.id, 'stripe').first();
+  if (!pay) return { ok: false, reason: 'unknown-session' };
+  if (String(s.metadata?.order_id) !== String(pay.order_id)) return { ok: false, reason: 'order-mismatch' };
+  return await markPaid(env, pay.id, { providerPaymentId: s.payment_intent || null, expectCents: s.amount_total });
+}
+export async function linkTokenHash(token) { return sha256Hex('pay:' + token); }

@@ -1,0 +1,23 @@
+{
+  "name": "taylor-made-milestones",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Taylor-Made Milestones storefront, passcode admin and card builder (Still Talking) (Cloudflare Worker + D1 + R2).",
+  "scripts": {
+    "setup": "wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file=seed/seed.sql && wrangler d1 execute DB --local --file=seed/demo.sql",
+    "dev": "wrangler dev --test-scheduled",
+    "test": "node --test --test-concurrency=1 test/",
+    "eval:ai": "node scripts/eval-ai.mjs",
+    "screens": "node scripts/screens.mjs",
+    "gitleaks": "gitleaks detect --no-banner --redact"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "fflate": "^0.8.2",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

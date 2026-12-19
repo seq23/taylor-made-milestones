@@ -1,0 +1,15 @@
+# Copy to .dev.vars (gitignored). Everything but ADMIN_SESSION_KEY is optional: the site runs keyless on localhost.
+ADMIN_SESSION_KEY=change-me-to-a-long-random-string
+ADMIN_PASSCODE=local-demo-passcode
+# Payments: leave STRIPE_SECRET_KEY unset locally and the TEST checkout page is used (localhost only).
+# STRIPE_SECRET_KEY=sk_test_...
+# STRIPE_WEBHOOK_SECRET=whsec_...
+# Card drafts: unset = deterministic sample drafts. Set to Brittany's own key for real drafts.
+# ANTHROPIC_API_KEY=
+# Email: unset = messages wait in /admin/outbox.
+# RESEND_API_KEY=
+# EMAIL_FROM="Taylor-Made Milestones <hello@example.com>"
+# Optional bot check on the card builder:
+# TURNSTILE_SITE_KEY=
+# TURNSTILE_SECRET_KEY=
+# Production only, and only for a preview with no Stripe key: ALLOW_TEST_CHECKOUT=1
