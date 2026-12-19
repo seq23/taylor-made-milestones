@@ -6,7 +6,7 @@ import { html, raw, redirect, formData, field, toInt, nowIso } from '../lib/util
 import { flash } from '../lib/layout.js';
 import { view, guard } from './admin.js';
 import { LIB_STYLES, OCC_EXTRA, occasionLabel, previewKey } from '../lib/library.js';
-import { STYLES, STATUS_LABEL, FULL_W, FULL_H, checkArt, galleryOrder, occasionList, addDesign } from '../lib/designs.js';
+import { STYLES, STATUS_LABEL, FULL_W, FULL_H, prepareArt, galleryOrder, occasionList, addDesign } from '../lib/designs.js';
 import { parseSetup, isSetUp, SHEET } from '../lib/printsetup.js';
 import { loadDesignArt } from '../lib/designart.js';
 import { renderCard } from '../lib/cardrender.js';
@@ -80,9 +80,8 @@ async function upload(ctx) {
   const grab = async (k, label, need) => {
     const f = fd.get(k);
     if (!f || typeof f === 'string' || !(f.size > 0)) return need ? { error: `Choose the ${label} picture.` } : null;
-    const buf = await f.arrayBuffer();
-    const c = checkArt(buf, `The ${label} picture`);
-    return c.error ? c : { ...c, buf };
+    const c = await prepareArt(env, await f.arrayBuffer(), `The ${label} picture`);
+    return c.error ? { error: c.error } : c;
   };
   const front = await grab('front', 'front', true); if (front.error) return bad(front.error);
   const back = await grab('back', 'back', false); if (back?.error) return bad(back.error);
