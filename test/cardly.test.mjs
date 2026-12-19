@@ -223,7 +223,7 @@ test('sync: lodged = printing, shipped = mailed + one customer email, even when 
   const c = await seed(); await runCardPrints(env, later(5));
   mock.order = () => J({ data: { items: [{ timings: { lodged: '2026-12-20T10:00:00Z' } }] } });
   await syncPlaced(env, await S()); assert.equal((await printOf(c.id)).status, 'printed');
-  mock.order = () => J({ data: { items: [{ timings: { lodged: '2026-12-20T10:00:00Z', shipped: '2026-12-21T10:00:00Z' } }] } });
+  mock.order = async () => { await new Promise((r) => setTimeout(r, 20)); return J({ data: { items: [{ timings: { lodged: '2026-12-20T10:00:00Z', shipped: '2026-12-21T10:00:00Z' } }] } }); };
   await Promise.all([syncPlaced(env, await S()), syncPlaced(env, await S())]);
   assert.equal((await printOf(c.id)).status, 'mailed'); assert.equal((await cardsRow(c.id)).status, 'mailed');
   assert.equal((await outbox(env)).filter((m) => /in the mail/.test(m.subject)).length, 1);
@@ -315,4 +315,10 @@ test('hand-marking a card from the old Mark mailed path also stops Cardly from o
   const c = await seed(); await queueNow(env, c.id);
   await req(env, 'POST', `/admin/cards/${c.id}/mailed`, { cookie });
   await runCardPrints(env, later(5)); assert.equal(mock.of('/orders/place').length, 0); assert.equal((await printOf(c.id)).status, 'hand_mailed');
+});
+test('the old "Mark mailed" button is refused for a card Cardly already has (no double mailing)', async () => {
+  const cookie = await login(env);
+  const c = await seed(); await runCardPrints(env, later(5));
+  await req(env, 'POST', `/admin/cards/${c.id}/mailed`, { cookie });
+  assert.equal((await cardsRow(c.id)).status, 'printed'); assert.equal((await printOf(c.id)).status, 'placed');
 });

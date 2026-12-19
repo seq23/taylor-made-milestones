@@ -19,7 +19,7 @@ for (const m of list) {
   if (mutated === null) continue;
   try {
     writeFileSync(path, mutated);
-    const r = spawnSync('node', ['--test', '--test-concurrency=1', '--test-timeout=60000', '--test-reporter=dot', '--test-name-pattern=' + m.test, 'test/'], { cwd: new URL('../', import.meta.url).pathname, encoding: 'utf8', timeout: 120000 });
+    const r = spawnSync('node', ['--test', '--test-concurrency=1', '--test-timeout=60000', '--test-reporter=dot', '--test-name-pattern=' + m.test, m.files || 'test/'], { cwd: new URL('../', import.meta.url).pathname, encoding: 'utf8', timeout: 120000 });
     const red = r.status !== 0;
     if (!red) bad++;
     rows.push([m.id, red ? 'RED (good)' : 'GREEN (the test proves nothing)', m.fix]);
