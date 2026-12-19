@@ -79,7 +79,7 @@ async function img(ctx, ref, side) {
   let key = null, type = 'image/png';
   const loaded = await libraryLoaded(ctx.env);
   if (/^u\d+$/.test(ref) && loaded !== null) {
-    const d = await ctx.env.DB.prepare("SELECT front_key,back_key,front_type,back_type FROM card_designs WHERE id=? AND source='upload' AND status='live'").bind(Number(ref.slice(1))).first().catch(() => null);
+    const d = await ctx.env.DB.prepare("SELECT front_key,back_key,front_type,back_type FROM card_designs WHERE id=? AND source IN ('upload','ai') AND status='live'").bind(Number(ref.slice(1))).first().catch(() => null);
     key = d && (side === 'back' ? d.back_key : d.front_key); type = d && (side === 'back' ? d.back_type : d.front_type);
   } else if (CATALOG_ID.test(ref)) {
     if (loaded) {

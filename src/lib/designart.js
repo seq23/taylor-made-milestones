@@ -29,7 +29,7 @@ export async function loadDesignArt(env, c) {
   const note = (what) => logEvent(env, { orderId: c.order_id, cardId: c.id, event: 'design_art_fallback', detail: { ref, what } }).catch(() => {});
   let fk = null, bk = null, spec, upload = false;
   if (/^u\d+$/.test(ref)) {
-    const d = await env.DB.prepare("SELECT front_key,back_key,print_json FROM card_designs WHERE id=? AND source='upload'").bind(Number(ref.slice(1))).first().catch(() => null);
+    const d = await env.DB.prepare("SELECT front_key,back_key,print_json FROM card_designs WHERE id=? AND source IN ('upload','ai')").bind(Number(ref.slice(1))).first().catch(() => null);
     if (d) { fk = d.front_key; bk = d.back_key; spec = uploadSpec(parseSetup(d.print_json)); upload = true; }
   } else if (CATALOG_ID.test(ref) && Object.hasOwn(DESIGN_SPEC, ref)) {
     const k = artKeys(ref), es = c.lang === 'es';

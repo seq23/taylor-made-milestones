@@ -27,15 +27,22 @@ export function promptFor({ occasionName, style, words }) {
     'No text, no letters, no words, no numbers, no logos, no people\u2019s faces. Print quality, full bleed, rich detail at the edges.';
 }
 
+// The prompt asks for a clear oval in the upper middle, so a new AI design starts with that photo spot marked; she can move it in Print setup.
+export const AI_SETUP = JSON.stringify({ photo: { x: 30, y: 24, w: 75, h: 92 }, shape: 'oval' });
+export const REDO_PER_DAY = 16;
+
 export class AiNotConnected extends Error {}
 export class AiLimit extends Error {}
 
 // -> { made: [ids], failed: n } ; throws AiNotConnected (no key), AiLimit (daily ceiling), or Error (Runware refused, in plain words).
+// n = 1 is a Redo: it has its own small daily ceiling, so redos never use up her presses (and a stuck Redo cannot spend more than REDO_PER_DAY).
 export async function makeDesigns(env, { occasion, occasionName, style, words = '', n = PER_PRESS, name = '' }) {
   const key = env.RUNWARE_API_KEY;
   if (!key) throw new AiNotConnected('Runware is not connected yet.');
-  const lim = await hit(env, 'ai-designs:' + new Date().toISOString().slice(0, 10), Math.floor(PER_DAY / PER_PRESS), 86400);
-  if (!lim.allowed) throw new AiLimit(`That is ${PER_DAY} designs today already. Try again tomorrow.`);
+  const day = new Date().toISOString().slice(0, 10);
+  const redo = n === 1;
+  const lim = await hit(env, (redo ? 'ai-redo:' : 'ai-designs:') + day, redo ? REDO_PER_DAY : Math.floor(PER_DAY / PER_PRESS), 86400);
+  if (!lim.allowed) throw new AiLimit(redo ? `That is ${REDO_PER_DAY} redos today already. Try again tomorrow.` : `That is ${PER_DAY} designs today already. Try again tomorrow.`);
   const prompt = promptFor({ occasionName, style, words });
   const tasks = Array.from({ length: n }, () => ({ taskType: 'imageInference', taskUUID: crypto.randomUUID(), model: AI_MODEL, positivePrompt: prompt, width: AI_W, height: AI_H, outputType: 'URL', outputFormat: 'PNG', numberResults: 1 }));
   let j;
@@ -54,7 +61,7 @@ export async function makeDesigns(env, { occasion, occasionName, style, words = 
       const fitted = await fitToCard(env, buf, 'image/png');
       const art = fitted || (() => { const c = checkArt(buf, 'The AI picture'); return c.error ? null : { ...c, buf }; })();
       if (!art) { failed++; continue; }
-      const { id } = await addDesign(env, { name: `${name || occasionName} AI ${i + 1}`, style, occasions: [occasion], front: art, back: null, source: 'ai', prompt });
+      const { id } = await addDesign(env, { name: `${name || occasionName} AI ${i + 1}`, style, occasions: [occasion], front: art, back: null, source: 'ai', printJson: AI_SETUP });
       made.push(id);
     } catch { failed++; }
   }
