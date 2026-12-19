@@ -1,0 +1,36 @@
+{
+  "_read_me": "Taylor-Made Milestones and Heavenly Hello: what a customer comes to do, walked in a real browser on every PR (seq-bin journeys.yml). Locally both sites are one server; /cards and /card-designs are the Heavenly Hello pages. A journey never presses pay: it ends at stop_before.",
+  "sites": { "shop": "http://localhost:8787" },
+  "buy_paths": ["/shop", "/cards", "/card-designs"],
+  "journeys": [
+    {
+      "id": "hh-card-from-design",
+      "site": "shop",
+      "who": "A granddaughter on her phone the week before Valentine's Day, picking a Heavenly Hello card from her late grandmother",
+      "must": true,
+      "steps": [
+        { "go": "/card-designs" },
+        { "see": "Our card designs" },
+        { "go": "/card-designs/valentines-signature-01" },
+        { "see": "Crimson Garden Roses" },
+        { "tap": "Start a card with this design" },
+        { "see": "Who will get the card" },
+        { "fill": { "Who will get the card": "Mom" } },
+        { "select": { "Card language": "Español (Spanish)" } },
+        { "stop_before": "Write my first draft" }
+      ]
+    },
+    {
+      "id": "tmm-product-to-checkout",
+      "site": "shop",
+      "who": "A daughter planning her father's celebration of life, ordering a memorial blanket from the shop",
+      "must": true,
+      "steps": [
+        { "go": "/shop" },
+        { "see": "Memorial" },
+        { "go": "/shop/memorial-blanket" },
+        { "stop_before": "Continue to checkout" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Customer journeys (rule customer-journeys, her yes 19 Dec 2026): journeys.json walked in a real browser on every PR, plus the dead-end crawl.
+# Local server only: no secrets, never presses pay.
+name: journeys
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  journeys:
+    uses: seq23/seq-bin/.github/workflows/journeys.yml@v1
+    with:
+      server_command: "npm ci && npx wrangler d1 migrations apply DB --local && npx wrangler d1 execute DB --local --file seed/seed.sql && npx wrangler dev --port 8787"
+      server_url: "http://localhost:8787"
+      base: "shop=http://localhost:8787"
+      dead_ends: true
+      strict: false
