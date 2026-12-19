@@ -3,7 +3,7 @@ import { page, htmlResponse, bannerHtml, flash, hostLinks, siteOrigin } from '..
 import { needByCheck, priceLines, totals, rushFee, addonLines } from '../lib/pricing.js';
 import { prettyYear, addDays } from '../lib/dates.js';
 import { storeUpload } from '../lib/uploads.js';
-import { UPLOAD, CUSTOM_INVITE } from '../lib/config.js';
+import { UPLOAD } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
 import { stripeCheckoutProbe } from '../lib/payments.js';
@@ -20,6 +20,8 @@ function productLd(ctx, item) {
   const cfg = item.config;
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: item.name, description: item.blurb, url: `${siteOrigin(ctx)}/shop/${item.slug}`, brand: { '@type': 'Brand', name: ctx.S.store_name } };
   if (item.photo_key) ld.image = `${siteOrigin(ctx)}/img/product/${item.slug}`;
+  const qf = item.kind !== 'checkout' && !cfg.addon ? quoteFrom(cfg) : null;
+  if (qf) ld.offers = { '@type': 'AggregateOffer', lowPrice: (qf.cents / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/MadeToOrder', url: ld.url };
   if (item.kind === 'checkout' && !cfg.addon) {
     const price = (firstPrice(cfg) / 100).toFixed(2);
     const offer = { priceCurrency: 'USD', availability: 'https://schema.org/MadeToOrder', url: ld.url };
@@ -27,6 +29,8 @@ function productLd(ctx, item) {
   }
   return ld;
 }
+// A quote-only item can carry a "from" price Brittny sets in Products (config.from = { cents, note }). It is shown and put in the search data, but the item stays a request: the exact price is quoted.
+export const quoteFrom = (cfg) => { const f = cfg?.from; return f && Number.isInteger(f.cents) && f.cents > 0 ? { cents: f.cents, note: typeof f.note === 'string' ? f.note : '' } : null; };
 const isFrom = (cfg) => (cfg.lines || []).some((l) => l.tiers?.length > 1 || l.options?.some((o) => o.delta_cents)) || (cfg.lines || []).length > 1;
 // A picture is a computer-made sample unless it is the photo Brittny herself uploaded (items.real_photo_key). A key a script loaded never matches, so it stays a sample.
 export const isSample = (it) => !!it.photo_key && it.photo_key !== it.real_photo_key;
@@ -115,7 +119,8 @@ async function shop(ctx) {
 // One catalogue tile: photo, name, two-line blurb, price (or "Ask for a quote").
 export function tile(S, i) {
   const cfg = JSON.parse(i.config_json || '{}');
-  const right = i.kind === 'checkout' ? priceTag(S, firstPrice(cfg), { from: isFrom(cfg) }) : html`<span class="small">${i.kind === 'pickup_quote' ? 'Ask for a quote \u00b7 pickup only' : 'Ask for a quote'}</span>`;
+  const qf = i.kind === 'checkout' ? null : quoteFrom(cfg);
+  const right = i.kind === 'checkout' ? priceTag(S, firstPrice(cfg), { from: isFrom(cfg) }) : qf ? html`${priceTag(S, qf.cents, { from: true })} <span class="small">\u00b7 quoted for your date and count</span>` : html`<span class="small">${i.kind === 'pickup_quote' ? 'Ask for a quote \u00b7 pickup only' : 'Ask for a quote'}</span>`;
   return html`<a class="card product" href="/shop/${i.slug}">${thumb(i)}<div class="pbody"><h3>${i.name}</h3><p class="blurb">${i.blurb}</p><p class="pprice">${right}</p></div></a>`;
 }
 
@@ -149,8 +154,10 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
       <input id="qty_${l.key}" name="qty_${l.key}" type="number" inputmode="numeric" min="${l.qty_min ?? 1}" max="${l.qty_max ?? 50}" value="${q}">
       ${l.options?.length ? html`<label for="opt_${l.key}">${l.option_label || 'Option'}</label><select id="opt_${l.key}" name="opt_${l.key}">${l.options.map((o) => html`<option value="${o.id}"${v['opt_' + l.key] === o.id ? raw(' selected') : ''}>${o.label}${o.delta_cents ? ` (+${money(o.delta_cents)})` : ''}</option>`)}</select>` : ''}</div>`;
   });
+  const qf = isQuote ? quoteFrom(cfg) : null;
+  const fromLine = qf ? html`<p class="from-line"><b>${priceTag(S, qf.cents, { from: true })}</b>${qf.note ? html` \u00b7 ${qf.note}` : ''}</p><p class="small">Ask for a quote below: we reply with the exact price and a date. Nothing is charged until you agree.</p>` : '';
   const bnpl = !isQuote && firstPrice(cfg) >= toInt(S.bnpl_note_min_cents, 5000) ? html`<p class="small bnpl">Pay in 4 with Klarna, Afterpay or Affirm at checkout, where eligible.</p>` : '';
-  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${bnpl}${shipHint}${item.customizable ? html`<div class="invite"><p>${CUSTOM_INVITE}</p><p><a class="btn ghost" href="/custom?item=${item.slug}">Customize this</a></p></div>` : ''}</div></div>
+  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${fromLine}${bnpl}${shipHint}${item.customizable && !isQuote ? html`<p class="small invite">Order it below as shown, with your photos and words. Want something different? <a href="/custom?item=${item.slug}">Ask us to customize it</a>.</p>` : ''}</div></div>
 ${error ? flash('error', error) : ''}
 <form method="post" action="/shop/${item.slug}" data-form data-clarity-mask="true" novalidate>
   <input type="hidden" name="draft" value="${v.draft || ''}"><input type="hidden" name="token" value="${v.token || ''}">

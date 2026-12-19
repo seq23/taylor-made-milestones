@@ -70,11 +70,11 @@ export async function itemFacts(env, slugs) {
     if (!it) continue;
     let cfg = {}; try { cfg = JSON.parse(it.config_json || '{}'); } catch { cfg = {}; }
     const line = (cfg.lines || [])[0] || {};
-    out[slug] = { slug, name: it.name, kind: it.kind, lead: it.lead_days, unit: line.unit_cents || 0, tiers: line.tiers || [], deltas: (line.options || []).map((o) => o.delta_cents || 0) };
+    out[slug] = { slug, name: it.name, kind: it.kind, lead: it.lead_days, from: Number.isInteger(cfg.from?.cents) && cfg.from.cents > 0 ? cfg.from.cents : 0, unit: line.unit_cents || 0, tiers: line.tiers || [], deltas: (line.options || []).map((o) => o.delta_cents || 0) };
   }
   return out;
 }
-const priceWords = (f) => (!f ? '' : f.kind === 'quote' ? 'quoted for your date and count' : f.tiers.length ? f.tiers.map((t) => `${t.qty} for ${money(t.cents)}`).join(', ') : `${money(f.unit)}${f.deltas.some((d) => d > 0) ? ' and up' : ''}`);
+const priceWords = (f) => (!f ? '' : f.kind === 'quote' ? (f.from ? `from ${money(f.from)}, exact price quoted for your date and count` : 'quoted for your date and count') : f.tiers.length ? f.tiers.map((t) => `${t.qty} for ${money(t.cents)}`).join(', ') : `${money(f.unit)}${f.deltas.some((d) => d > 0) ? ' and up' : ''}`);
 
 function jsonld(ctx, p, o, url, facts) {
   const S = ctx.S;

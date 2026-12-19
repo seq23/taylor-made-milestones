@@ -3,6 +3,7 @@ import { page, htmlResponse, flash } from '../lib/layout.js';
 import { prettyYear } from '../lib/dates.js';
 import { startCheckout, markPaid, verifyStripeSignature, handleStripeEvent, testCheckoutAllowed, linkTokenHash } from '../lib/payments.js';
 import { sendEmail } from '../lib/email.js';
+import { CARRIERS, trackingUrl } from '../lib/fulfil.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { shipFee, shipMayBeLate } from '../lib/pricing.js';
 import { invoiceView, invoiceText } from '../lib/invoice.js';
@@ -161,7 +162,7 @@ async function statusGet(ctx, pub) {
   const lines = JSON.parse(o.lines_json || '[]');
   const proof = await env.DB.prepare("SELECT status FROM proofs WHERE order_id=? ORDER BY version DESC LIMIT 1").bind(o.id).first();
   let msg;
-  if (o.kind === 'quote') msg = o.stage === 'quote_requested' ? 'We got your request and will reply by email with a price and a date.' : 'We sent you a quote. Check your email.';
+  if (o.kind === 'quote' && ['quote_requested', 'quote_sent'].includes(o.stage)) msg = o.stage === 'quote_requested' ? 'We got your request and will reply by email with a price and a date.' : 'We sent you a quote. Check your email.';
   else if (o.stage === 'draft') msg = 'This order is not finished yet.';
   else if (o.stage === 'awaiting_payment') msg = 'We have not received your payment yet. If you just paid, this page updates once the payment is confirmed. Nothing is charged until it says so.';
   else if (o.stage === 'paid') msg = 'Your payment is received. Next we make your proof and email you a link to check the names and dates.';
@@ -169,7 +170,9 @@ async function statusGet(ctx, pub) {
   else if (o.stage === 'approved') msg = 'You approved your proof. We are getting it ready to make.';
   else if (o.stage === 'in_production') msg = 'Your order is being made.';
   else if (o.stage === 'ready') msg = o.delivery === 'pickup' ? 'It is ready for pickup. Watch for our text with your pickup time.' : 'It is ready. We will be in touch about delivery.';
+  else if (o.stage === 'shipped') msg = o.tracking_number ? html`It is on its way by ${CARRIERS[o.carrier] || o.carrier}. Tracking number <a href="${trackingUrl(o.carrier, o.tracking_number)}" target="_blank" rel="noopener">${o.tracking_number}</a>.` : 'It is on its way.';
   else if (o.stage === 'completed') msg = 'All done. Thank you.';
+  else if (o.stage === 'cancelled') msg = o.refunded_cents ? `This order is cancelled and ${money(o.refunded_cents)} was refunded to your card.` : 'This order is cancelled.';
   else msg = stageLabel[o.stage] || o.stage;
   const body = html`<h1>Order ${o.public_id}</h1>
 <div class="notice ${o.stage === 'draft' || o.stage === 'awaiting_payment' ? '' : 'ok'}"><p class="status-line">${stageLabel[o.stage] || o.stage}</p><p>${msg}</p></div>
