@@ -28,7 +28,7 @@ export function toHtml(text) {
 }
 
 function card(ch) {
-  if (ch.kind === 'text' || ch.kind === 'photo') return changeCard(ch, '/admin/ask/changes');
+  if (ch.kind === 'text' || ch.kind === 'photo' || ch.kind === 'homepick') return changeCard(ch, '/admin/ask/changes');
   const st = ch.status;
   const act = (a, label, cls = 'btn small') => html`<form method="post" action="/admin/ask/changes/${ch.id}/${a}"><button class="${cls}">${label}</button></form>`;
   const status = { pending: '', applied: 'Applied.', discarded: 'Discarded. Nothing changed.', undone: 'Undone.', stale: 'Not applied: it was changed since.' }[st] || '';

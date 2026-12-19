@@ -172,6 +172,9 @@ async function photoTarget(env, S, spotId) {
   if (!item) return { error: 'There is no product in that spot to put a photo on.' };
   return { spot, item };
 }
+// The home page "Show this one" picks live in ONE settings row (home_photos): spot id -> product slug. A pick is a suggestion like any other.
+const picksOf = (raw) => { try { const p = JSON.parse(raw || '{}'); return p && typeof p === 'object' && !Array.isArray(p) ? p : {}; } catch { return {}; } };
+const pickOf = (raw, spotId) => { const v = picksOf(raw)[spotId]; return typeof v === 'string' ? v : ''; };
 const photoPair = (it) => JSON.stringify({ photo_key: it.photo_key ?? null, real_photo_key: it.real_photo_key ?? null });
 
 async function propose(env, S, convo, name, input) {
@@ -191,6 +194,18 @@ async function propose(env, S, convo, name, input) {
     if (!PHOTO_KEY.test(st.r2_key) || !(await env.R2.head(st.r2_key))) return { error: 'That photo is no longer stored. Ask Brittny to attach it again.' };
     const t = await photoTarget(env, S, input.spot); if (t.error) return { error: t.error };
     return add('photo', t.item.id, 'photo', `${t.spot.label}: new photo for ${t.item.name}`, photoPair(t.item), JSON.stringify({ photo_key: st.r2_key, real_photo_key: st.r2_key }), input.reason);
+  }
+  if (name === 'propose_home_pick') {
+    const spot = HOME_SPOTS.find((x) => x.id === String(input.spot || ''));
+    if (!spot) return { error: 'That spot is not on the home page.' };
+    const slug = String(input.slug || '');
+    const items = new Map((await env.DB.prepare('SELECT * FROM items WHERE active=1').all()).results.map((i) => [i.slug, i]));
+    const nameOf = (sl) => (sl ? items.get(sl)?.name || sl : 'the standard picture');
+    // the server decides: only an active product with a photo can be shown
+    if (slug && !(items.get(slug)?.photo_key)) return { error: 'That product can\u2019t be shown right now (it is retired or has no photo).' };
+    const old = pickOf(S[HOME_SETTING], spot.id);
+    if (old === slug) return { error: 'That spot already shows that.' };
+    return add('homepick', spot.id, 'pick', `${spot.label}: ${nameOf(old)} \u2192 ${nameOf(slug)}`, old, slug, input.reason);
   }
   if (name === 'propose_setting_change') {
     const c = checkSetting(S, input.key, input.new_value); if (c.error) return { error: c.error };
@@ -238,6 +253,7 @@ async function currentValue(env, S, ch) {
     return String(ch.field === 'active' ? it.active : ch.field === 'lead_days' ? it.lead_days : it[ch.field] ?? '');
   }
   if (ch.kind === 'policy') { const r = await getPolicy(env, ch.target); return r ? r.body_md : null; }
+  if (ch.kind === 'homepick') return pickOf((await env.DB.prepare('SELECT value FROM settings WHERE key=?').bind(HOME_SETTING).first())?.value, ch.target);
   if (ch.kind === 'text') return (await env.DB.prepare('SELECT value FROM site_text WHERE key=?').bind(ch.target).first())?.value ?? '';
   if (ch.kind === 'photo') { const it = await env.DB.prepare('SELECT photo_key, real_photo_key FROM items WHERE id=?').bind(Number(ch.target)).first(); return it ? photoPair(it) : null; }
   return null;
@@ -259,6 +275,19 @@ async function writeValue(env, S, ch, value, note, undo = false) {
     if (!undo && (!PHOTO_KEY.test(v.photo_key || '') || v.real_photo_key !== v.photo_key)) return 'That is not a photo this site stored, so nothing was changed.';
     for (const k of new Set([v.photo_key, v.real_photo_key])) if (k && !(await env.R2.head(k))) return undo ? 'The earlier photo file is no longer stored, so it cannot be put back. Nothing was changed.' : 'The new photo file is no longer stored, so nothing was changed.';
     await env.DB.prepare('UPDATE items SET photo_key=?, real_photo_key=? WHERE id=?').bind(v.photo_key, v.real_photo_key, Number(ch.target)).run();
+    return null;
+  }
+  if (ch.kind === 'homepick') {
+    if (!HOME_SPOTS.some((x) => x.id === ch.target)) return 'That spot is not on the home page, so nothing was changed.';
+    // Applying re-checks the product; Undo puts the old pick back even if that product has since been retired (the page then falls back).
+    if (!undo && value !== '') { const it = await env.DB.prepare('SELECT photo_key FROM items WHERE slug=? AND active=1').bind(value).first(); if (!it?.photo_key) return 'That product can\u2019t be shown right now (it is retired or has no photo), so nothing was changed.'; }
+    const row = (await env.DB.prepare('SELECT value FROM settings WHERE key=?').bind(HOME_SETTING).first())?.value;
+    const picks = Object.fromEntries(Object.entries(picksOf(row)).filter(([k, v]) => HOME_SPOTS.some((x) => x.id === k) && typeof v === 'string'));
+    if (value) picks[ch.target] = value; else delete picks[ch.target];
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO settings_log(key,old_value,new_value,changed_at) VALUES(?,?,?,?)').bind(HOME_SETTING, String(row ?? ''), JSON.stringify(picks), nowIso()),
+      env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(HOME_SETTING, JSON.stringify(picks))
+    ]);
     return null;
   }
   if (ch.kind === 'setting') {
