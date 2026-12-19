@@ -39,6 +39,8 @@ export const DEFAULT_SETTINGS = {
   tn_tax_pct: '9.75',              // Tennessee sales tax (Memphis/Shelby County combined rate), added to pickup and Tennessee addresses
   card_mail_days: '3',             // cards are mailed within this many business days of payment
   ship_small_cents: '1500', ship_medium_cents: '1500', ship_large_cents: '1500',   // ONE flat shipping rate (19 Dec 2026): ship_small_cents is the one that is read and edited; the other two keys are kept (no migration) and ignored. Pickup is free; tables and trays are quote-only
+  ship_origin_zip3: '381',         // first 3 digits of the ZIP parcels leave from (381 = the Bartlett pickup area); only 380 or 381 have a stored zone chart. Never her home ZIP.
+  ship_boxes: '',                  // her saved boxes as JSON (name, size, packed weight); empty until she adds them
   labor_rate_cents: '2000', margin_single_pct: '50', margin_bulk_pct: '40', fee_pct: '2.9', fee_fixed_cents: '30', bulk_min_qty: '10',   // quote helper
   design_fee_custom_cents: '3500', design_fee_program_cents: '7500',
   orderby_christmas_heavy: '12-01', orderby_christmas_ship: '12-10', orderby_christmas_pickup: '12-15',   // month-day; tables, trays, blankets and bundles are "heavy"
