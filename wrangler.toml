@@ -3,6 +3,10 @@
 # database_id is Brittany's production D1 (created 18 Dec 2026).
 name = "taylor-made-milestones"
 main = "src/index.js"
+routes = [
+  { pattern = "taylormademilestones.com", custom_domain = true },
+  { pattern = "heavenlyhello.co", custom_domain = true },
+]
 compatibility_date = "2026-12-01"
 
 [assets]
@@ -29,4 +33,4 @@ crons = ["0 12 * * *", "0 13 * * *", "15 8 * * *"]
 # Non-secret. Secrets (ADMIN_SESSION_KEY, STRIPE_SECRET_KEY, ...) go in .dev.vars locally and `wrangler secret put` in production.
 CARDS_HOST = "heavenlyhello.co"
 # The main shop's own domain, used for links back to the shop from the card line's address. Fill in once the shop domain is bought; empty keeps links on the current host.
-MAIN_HOST = ""
+MAIN_HOST = "taylormademilestones.com"
