@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generate one clean product photo per catalog item on Brittany's own Cloudflare Workers AI (free tier, FLUX.1 schnell).
+// Generate one clean product photo per catalog item on Brittny's own Cloudflare Workers AI (free tier, FLUX.1 schnell).
 // Each prompt = one house style + a plain description of the product that matches the catalog name and blurb.
 //
 //   node scripts/gen-photos.mjs                  # every item; skips files that already exist
@@ -8,8 +8,8 @@
 //
 // Images go OUTSIDE the repo (default ../photos/ai next to this site folder), as <slug>.jpg. A failed item is logged and
 // left without a file (the shop then shows its plain tile), never a placeholder or a broken image.
-// Auth: reads Brittany's wrangler OAuth token from ../.cf-brittany in-process (never printed, never sent anywhere but
-// api.cloudflare.com). If it is about to expire, `wrangler whoami` (via $CFB, the Brittany-only wrapper) refreshes it.
+// Auth: reads Brittny's wrangler OAuth token from ../.cf-brittany in-process (never printed, never sent anywhere but
+// api.cloudflare.com). If it is about to expire, `wrangler whoami` (via $CFB, the Brittny-only wrapper) refreshes it.
 import { writeFile, mkdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -102,9 +102,9 @@ function readToken() {
 }
 function token() {
   let { tok, exp } = readToken();
-  if (!tok) die('no OAuth token in the wrangler config (sign in as Brittany first).');
+  if (!tok) die('no OAuth token in the wrangler config (sign in as Brittny first).');
   if (!(exp > Date.now() + 120000)) {
-    const cfb = process.env.CFB || die('the token is expired or about to expire; set CFB to the Brittany-only wrangler wrapper so it can refresh.');
+    const cfb = process.env.CFB || die('the token is expired or about to expire; set CFB to the Brittny-only wrangler wrapper so it can refresh.');
     execFileSync(cfb, ['whoami'], { stdio: 'ignore' });
     ({ tok, exp } = readToken());
     if (!(exp > Date.now() + 60000)) die('the token could not be refreshed; stopping.');

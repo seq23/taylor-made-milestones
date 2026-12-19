@@ -3,7 +3,7 @@ ADMIN_SESSION_KEY=change-me-to-a-long-random-string
 # Payments: leave STRIPE_SECRET_KEY unset locally and the TEST checkout page is used (localhost only).
 # STRIPE_SECRET_KEY=sk_test_...
 # STRIPE_WEBHOOK_SECRET=whsec_...
-# Card drafts: unset = deterministic sample drafts. Set to Brittany's own key for real drafts.
+# Card drafts: unset = deterministic sample drafts. Set to Brittny's own key for real drafts.
 # ANTHROPIC_API_KEY=
 # Email: unset = messages wait in /admin/outbox.
 # RESEND_API_KEY=

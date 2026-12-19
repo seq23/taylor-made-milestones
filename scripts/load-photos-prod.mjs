@@ -1,12 +1,12 @@
 // Put the AI product photos on the LIVE shop: each image goes into the R2 bucket under the app's own key scheme
 // (product/<12 random bytes, base64url>.jpg, as src/routes/products.js does) and the item row's photo_key is set.
 //
-//   CFB=<Brittany-only wrangler wrapper> node scripts/load-photos-prod.mjs            dry run (reads remote D1 only)
+//   CFB=<Brittny-only wrangler wrapper> node scripts/load-photos-prod.mjs            dry run (reads remote D1 only)
 //   CFB=... node scripts/load-photos-prod.mjs --go                                     write
 //   flags: --dir <photos dir> (default ../photos/ai)   --only <slug>   --replace-existing
 //
 // What it touches: the R2 objects it creates, and `items.photo_key` for one slug at a time. Never orders, customers,
-// settings or any other table. An item that already has a photo (Brittany's own upload) is skipped unless
+// settings or any other table. An item that already has a photo (Brittny's own upload) is skipped unless
 // --replace-existing. If the remote read fails the run stops (nothing is guessed); if the row update fails the object it
 // just wrote is deleted again. No token or secret is read or printed here: all Cloudflare calls go through $CFB.
 import { execFileSync } from 'node:child_process';
@@ -32,7 +32,7 @@ const ONLY = opt('--only');
 const DIR = resolve(opt('--dir') || join(here, '..', '..', 'photos', 'ai'));
 const die = (m) => { console.error('STOP: ' + m); process.exit(1); };
 
-const CFB = process.env.CFB || die('set CFB to the Brittany-only wrangler wrapper (never the global wrangler).');
+const CFB = process.env.CFB || die('set CFB to the Brittny-only wrangler wrapper (never the global wrangler).');
 const cf = (a) => execFileSync(CFB, a, { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 // D1 results come back as JSON, possibly after wrangler banner lines.
 function d1(sql) {

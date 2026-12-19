@@ -1,4 +1,4 @@
-// Runs the 10 sample orders through the real prompt. Needs ANTHROPIC_API_KEY (Brittany's own key, in your shell). Prints each draft for a human to read.
+// Runs the 10 sample orders through the real prompt. Needs ANTHROPIC_API_KEY (Brittny's own key, in your shell). Prints each draft for a human to read.
 import { readFileSync } from 'node:fs';
 import { generateDraft } from '../src/lib/ai.js';
 if (!process.env.ANTHROPIC_API_KEY) { console.log('No ANTHROPIC_API_KEY set: nothing was sent anywhere. Set it for one run to read real drafts.'); process.exit(0); }
