@@ -47,8 +47,8 @@ export async function retention(env, S, now = new Date()) {
 
   // 3. Abandoned: a draft nobody paid for after 7 days, an unpaid order after 30. Only orders with no money and no proof ever.
   const draftCut = isoDaysAgo(now, 7), unpaidCut = isoDaysAgo(now, unpaid);
-  const { results: stale } = await env.DB.prepare(`SELECT o.id, o.stage FROM orders o WHERE o.deposit_paid_at IS NULL AND o.balance_paid_at IS NULL
-    AND ((o.stage='draft' AND o.created_at < ?) OR (o.stage IN ('awaiting_deposit','quote_requested','quote_sent') AND o.created_at < ?))
+  const { results: stale } = await env.DB.prepare(`SELECT o.id, o.stage FROM orders o WHERE o.paid_at IS NULL
+    AND ((o.stage='draft' AND o.created_at < ?) OR (o.stage IN ('awaiting_payment','quote_requested','quote_sent') AND o.created_at < ?))
     AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id=o.id AND p.status='paid')
     AND NOT EXISTS (SELECT 1 FROM proofs pr WHERE pr.order_id=o.id)`).bind(draftCut, unpaidCut).all();
   for (const o of stale) {
@@ -79,7 +79,7 @@ export async function dailyBrief(env, S, now = new Date(), { force = false } = {
     return { skipped: 'no-owner-email' };
   }
   const q = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).all()).results;
-  const open = await q("SELECT public_id,item_name,customer_name,need_by,stage,rush,deposit_paid_at FROM orders WHERE kind IN ('custom','quote') AND stage IN ('deposit_paid','proof_sent','approved','in_production','ready','quote_requested','quote_sent') ORDER BY COALESCE(need_by,'9999-12-31'), id");
+  const open = await q("SELECT public_id,item_name,customer_name,need_by,stage,rush,paid_at FROM orders WHERE kind IN ('custom','quote') AND stage IN ('paid','proof_sent','approved','in_production','ready','quote_requested','quote_sent') ORDER BY COALESCE(need_by,'9999-12-31'), id");
   const newPaid = await q("SELECT COUNT(*) n FROM payments WHERE status='paid' AND paid_at >= ?", isoDaysAgo(now, 1));
   const waiting = await q("SELECT o.public_id FROM orders o JOIN proofs p ON p.order_id=o.id WHERE p.status='sent' AND p.sent_at < ?", isoDaysAgo(now, 2));
   const toMail = await q("SELECT COUNT(*) n FROM cards WHERE status IN ('paid','printed')");

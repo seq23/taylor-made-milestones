@@ -41,10 +41,10 @@ export async function notifyOwner(env, S, { subject, body, kind, orderId }) {
 }
 
 export const stageLabel = {
-  draft: 'Not finished', awaiting_deposit: 'Waiting for the deposit', deposit_paid: 'Deposit paid',
+  draft: 'Not finished', awaiting_payment: 'Waiting for payment', paid: 'Paid',
   proof_sent: 'Proof sent', approved: 'Proof approved', in_production: 'Being made', ready: 'Ready',
-  paid_in_full: 'Paid in full', quote_requested: 'Quote requested', quote_sent: 'Quote sent', cancelled: 'Cancelled'
+  completed: 'Done', quote_requested: 'Quote requested', quote_sent: 'Quote sent', cancelled: 'Cancelled'
 };
-export const STAGES = ['deposit_paid', 'proof_sent', 'approved', 'in_production', 'ready', 'paid_in_full'];
+export const STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'completed'];
 export const deliveryLabel = { pickup: 'Pickup', ship: 'Shipped', funeral_home: 'Delivered to the funeral home' };
 export { json };

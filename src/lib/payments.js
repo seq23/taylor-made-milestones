@@ -62,12 +62,10 @@ export async function markPaid(env, paymentId, { providerPaymentId = null, expec
   const up = await env.DB.prepare("UPDATE payments SET status='paid', paid_at=?, provider_payment_id=? WHERE id=? AND status='pending'").bind(now, providerPaymentId, paymentId).run();
   if (!up.meta.changes) return { ok: true, already: true, pay };
   const order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(pay.order_id).first();
-  if (pay.kind === 'deposit') {
-    await env.DB.prepare("UPDATE orders SET deposit_paid_at=?, stage=CASE WHEN stage IN ('awaiting_deposit','quote_sent') THEN 'deposit_paid' ELSE stage END, updated_at=? WHERE id=?").bind(now, now, order.id).run();
-  } else if (pay.kind === 'balance') {
-    await env.DB.prepare("UPDATE orders SET balance_paid_at=?, stage='paid_in_full', completed_at=COALESCE(completed_at,?), updated_at=? WHERE id=?").bind(now, now, now, order.id).run();
+  if (pay.kind === 'order') {
+    await env.DB.prepare("UPDATE orders SET paid_at=?, stage=CASE WHEN stage IN ('awaiting_payment','quote_sent') THEN 'paid' ELSE stage END, updated_at=? WHERE id=?").bind(now, now, order.id).run();
   } else if (pay.kind === 'card') {
-    await env.DB.prepare("UPDATE orders SET deposit_paid_at=?, balance_paid_at=?, stage='paid_in_full', updated_at=? WHERE id=?").bind(now, now, now, order.id).run();
+    await env.DB.prepare("UPDATE orders SET paid_at=?, stage='paid', updated_at=? WHERE id=?").bind(now, now, order.id).run();
     // The words that get printed are frozen HERE, at payment time, from what the buyer last saved; the print page reads only this snapshot.
     const { results: cs } = await env.DB.prepare("SELECT id, turns_json FROM cards WHERE order_id=? AND status='draft' AND turns_json IS NOT NULL").bind(order.id).all();
     for (const c of cs) await env.DB.prepare("UPDATE cards SET status='paid', approved_turns_json=?, approved_hash=?, approved_at=? WHERE id=?").bind(c.turns_json, await sha256Hex(c.turns_json), now, c.id).run();

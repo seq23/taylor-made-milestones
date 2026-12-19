@@ -15,7 +15,7 @@ export async function createProof(env, S, order, fileIds, origin) {
   await env.DB.prepare("UPDATE proofs SET status='superseded' WHERE order_id=? AND status IN ('sent','changes_requested')").bind(order.id).run();
   const r = await env.DB.prepare("INSERT INTO proofs(order_id,version,token_hash,view_token_hash,file_ids,status,sent_at) VALUES(?,?,?,?,?,'sent',?)")
     .bind(order.id, version, await proofHash(token), await proofHash('view:' + view), JSON.stringify(fileIds), nowIso()).run();
-  await env.DB.prepare("UPDATE orders SET stage=CASE WHEN stage IN ('deposit_paid','proof_sent','approved') THEN 'proof_sent' ELSE stage END, updated_at=? WHERE id=?").bind(nowIso(), order.id).run();
+  await env.DB.prepare("UPDATE orders SET stage=CASE WHEN stage IN ('paid','proof_sent','approved') THEN 'proof_sent' ELSE stage END, updated_at=? WHERE id=?").bind(nowIso(), order.id).run();
   await logEvent(env, { orderId: order.id, proofId: r.meta.last_row_id, event: 'proof_sent', detail: { version } });
   if (order.email) await sendEmail(env, { to: order.email, kind: 'proof', orderId: order.id, subject: `Your proof is ready to check (${order.public_id})`,
     body: `Hello ${order.customer_name || ''},\n\nYour proof is ready. Please look at every name and date, then approve it or tell us what to change:\n\n${origin}/proof/${token}\n\nNothing is made until you approve it.\n\n${S.business_name}` });

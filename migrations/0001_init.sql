@@ -32,7 +32,7 @@ CREATE TABLE orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   public_id TEXT NOT NULL UNIQUE,    -- short human reference, e.g. TMM-4F7K2Q
   kind TEXT NOT NULL,                -- custom | quote | card
-  stage TEXT NOT NULL,               -- draft | awaiting_deposit | deposit_paid | proof_sent | approved | in_production | ready | paid_in_full | quote_requested | quote_sent | cancelled
+  stage TEXT NOT NULL,               -- draft | awaiting_payment | paid | proof_sent | approved | in_production | ready | completed | quote_requested | quote_sent | cancelled
   draft_token_hash TEXT,
   delete_token_hash TEXT,
   customer_name TEXT, email TEXT, phone TEXT,
@@ -47,9 +47,7 @@ CREATE TABLE orders (
   words TEXT, notes TEXT,
   subtotal_cents INTEGER NOT NULL DEFAULT 0,
   total_cents INTEGER NOT NULL DEFAULT 0,
-  deposit_cents INTEGER NOT NULL DEFAULT 0,
-  balance_cents INTEGER NOT NULL DEFAULT 0,
-  deposit_paid_at TEXT, balance_paid_at TEXT,
+  paid_at TEXT,                      -- full payment received (always the whole total)
   terms_accepted_at TEXT, terms_version TEXT, photo_warrant_at TEXT,
   late_notice_accepted INTEGER NOT NULL DEFAULT 0,
   ai_disclosure_at TEXT,
@@ -97,7 +95,7 @@ CREATE INDEX approval_order ON approval_log(order_id);
 CREATE TABLE payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   order_id INTEGER NOT NULL,
-  kind TEXT NOT NULL,                -- deposit | balance | card
+  kind TEXT NOT NULL,                -- order | card (always the full amount)
   amount_cents INTEGER NOT NULL,
   status TEXT NOT NULL,              -- pending | paid | failed
   provider TEXT,                     -- stripe | local-test

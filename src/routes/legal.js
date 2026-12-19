@@ -10,7 +10,7 @@ function terms(ctx) {
 <p class="small">Version ${TERMS_VERSION}. ${S.business_name}, ${S.business_state}.</p>
 <h2>Custom orders</h2>
 <p>Each custom item is made for you. You give us a need-by date, photos and wording. We send a proof. Nothing is printed until you approve the proof by typing your name. Your approval, with its date and time, is kept as our record.</p>
-<p>You pay a 50% deposit to start and the balance before pickup or delivery. Prices on this site marked \u201csample price\u201d are not final until the shop owner confirms them.</p>
+<p>You pay the full price at checkout, before we start. For a quoted custom order, we email you the quote and you pay it in full before work starts. Prices on this site marked \u201csample price\u201d are not final until the shop owner confirms them.</p>
 <h2>Need-by dates and rush</h2>
 <p>We check your need-by date before you pay. If a rush option is open you see its fee before you pay. If a date cannot be met we say so before you pay.</p>
 <h2>Photos you send</h2>
@@ -64,7 +64,7 @@ function refunds(ctx) {
   return htmlResponse(page(ctx, { title: 'Refund policy', current: 'refunds', desc: 'Refund policy', body: html`<h1>Refund policy</h1>
 <h2>Custom orders (blankets, frames, magnets and the funeral package)</h2>
 <ul>
-<li>Your deposit is <b>refunded in full until we send you the proof</b>. After we send the proof it is non-refundable, because the design work is done.</li>
+<li>Your payment is <b>refunded in full until we send you the proof</b>. After we send the proof it is non-refundable, because the design work is done.</li>
 <li>If we miss the need-by date we confirmed with you, <b>we refund you in full</b>.</li>
 <li>If the mistake is ours, <b>we reprint it for free</b>.</li>
 <li>If the mistake is in wording you approved, we reprint it at cost.</li>

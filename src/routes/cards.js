@@ -129,7 +129,7 @@ async function newPost(ctx) {
 
 async function addGet(ctx, pub) {
   const { o, t } = await ownedCard(ctx, pub, null);
-  if (!o || o.stage === 'paid_in_full') return notFound(ctx);
+  if (!o || o.stage === 'completed') return notFound(ctx);
   const occ = ctx.occasions.find((x) => x.slug === ctx.url.searchParams.get('o') && x.active) || ctx.occasions.find((x) => x.active);
   const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(o.id).first();
   if (n.n >= MAX_CARDS_PER_ORDER) return htmlResponse(page(ctx, { title: 'Card limit', ...HEAVEN, body: html`<h1>Three cards is the most in one order</h1><p><a href="/cards/${pub}/checkout?t=${q(t)}">Back to checkout</a>. You can start a second order for more.</p>` }), 400);
@@ -139,7 +139,7 @@ async function addGet(ctx, pub) {
 async function addPost(ctx, pub) {
   const { env } = ctx;
   const { o, t } = await ownedCard(ctx, pub, null);
-  if (!o || o.stage === 'paid_in_full') return notFound(ctx);
+  if (!o || o.stage === 'completed') return notFound(ctx);
   const fd = await formData(ctx.request);
   const { v, memories } = await readMemoryForm(fd);
   const occ = ctx.occasions.find((x) => x.slug === v.o && x.active);
@@ -159,7 +159,7 @@ const bubbles = (turns, editable) => html`<div class="bubbles">${turns.map((t, i
 
 async function draftGet(ctx, pub, cid, msg = null) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
   const left = MAX_DRAFTS_PER_CARD - c.draft_count;
   const turns = c.turns_json ? JSON.parse(c.turns_json) : null;
   const body = !turns
@@ -177,7 +177,7 @@ ${left > 0 ? html`<form method="post" action="/cards/${pub}/${c.id}/generate?t=$
 async function generate(ctx, pub, cid) {
   const { env } = ctx;
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
   const fd = await formData(ctx.request);
   const back = (m) => draftGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/${cid}/draft?t=${q(t)}`) }, pub, cid, m);
   const rl = await hit(env, 'ai:' + clientIp(ctx.request), 20, 3600);
@@ -201,7 +201,7 @@ async function generate(ctx, pub, cid) {
 
 async function save(ctx, pub, cid) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
   const fd = await formData(ctx.request);
   const turns = [];
   for (let i = 0; i < 6; i++) {
@@ -217,7 +217,7 @@ async function save(ctx, pub, cid) {
 
 async function finishGet(ctx, pub, cid, msg = null, v = null) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || !c.turns_json || o.stage === 'paid_in_full') return c && !c.turns_json ? redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}`) : notFound(ctx);
+  if (!c || c.status !== 'draft' || !c.turns_json || o.stage === 'completed') return c && !c.turns_json ? redirect(`/cards/${pub}/${cid}/draft?t=${q(t)}`) : notFound(ctx);
   const turns = JSON.parse(c.turns_json);
   const a = v || { ...JSON.parse(c.address_json || '{}'), sender_name: c.sender_name || '', back_line: c.back_line || '', attest_family: c.attest_family, attest_welcome: c.attest_welcome, attest_read: c.attest_read };
   const photo = await ctx.env.DB.prepare("SELECT id,filename FROM files WHERE card_id=? AND kind='card_photo' AND deleted_at IS NULL").bind(c.id).first();
@@ -255,7 +255,7 @@ async function finishGet(ctx, pub, cid, msg = null, v = null) {
 
 async function finishPost(ctx, pub, cid) {
   const { o, c, t } = await ownedCard(ctx, pub, cid);
-  if (!c || c.status !== 'draft' || o.stage === 'paid_in_full') return notFound(ctx);
+  if (!c || c.status !== 'draft' || o.stage === 'completed') return notFound(ctx);
   const fd = await formData(ctx.request);
   const v = { sender_name: field(fd, 'sender_name', 60), back_line: field(fd, 'back_line', 120), a_name: field(fd, 'a_name', 80), a_line1: field(fd, 'a_line1', 100), a_line2: field(fd, 'a_line2', 100), a_city: field(fd, 'a_city', 60), a_state: field(fd, 'a_state', 2).toUpperCase(), a_zip: field(fd, 'a_zip', 10),
     attest_family: fd.get('attest_family') === '1' ? 1 : 0, attest_welcome: fd.get('attest_welcome') === '1' ? 1 : 0, attest_read: fd.get('attest_read') === '1' ? 1 : 0 };
@@ -272,7 +272,7 @@ const cardReady = (c) => c.turns_json && c.sender_name && c.address_json && c.at
 
 async function checkoutGet(ctx, pub, msg = null) {
   const { o, t } = await ownedCard(ctx, pub, null);
-  if (!o || o.stage === 'paid_in_full') return o ? redirect(`/cards/${pub}/done?t=${q(t)}`) : notFound(ctx);
+  if (!o || o.stage === 'completed') return o ? redirect(`/cards/${pub}/done?t=${q(t)}`) : notFound(ctx);
   const { results: cards } = await ctx.env.DB.prepare("SELECT * FROM cards WHERE order_id=? AND status='draft' ORDER BY position").bind(o.id).all();
   if (!cards.length) return redirect('/cards');
   const price = cardPrice(cards.length, ctx.S);
@@ -299,7 +299,7 @@ async function checkoutPost(ctx, pub) {
   const fd = await formData(ctx.request);
   const t = field(fd, 't', 80);
   const o = await draftAuth(env, pub, t);
-  if (!o || o.kind !== 'card' || o.stage === 'paid_in_full') return notFound(ctx);
+  if (!o || o.kind !== 'card' || o.stage === 'completed') return notFound(ctx);
   const again = (m) => checkoutGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/checkout?t=${q(t)}`) }, pub, m);
   const { results: cards } = await env.DB.prepare("SELECT * FROM cards WHERE order_id=? AND status='draft' ORDER BY position").bind(o.id).all();
   if (!cards.length || !cards.every(cardReady)) return again('Please finish every card first.');
@@ -307,7 +307,7 @@ async function checkoutPost(ctx, pub) {
   const price = cardPrice(cards.length, S);
   if (!price || price < 50) return again('This price is not set up yet. Please contact us.');
   const now = nowIso();
-  await env.DB.prepare("UPDATE orders SET stage='awaiting_deposit', total_cents=?, deposit_cents=?, balance_cents=0, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, price, now, TERMS_VERSION, now, now, o.id).run();
+  await env.DB.prepare("UPDATE orders SET stage='awaiting_payment', total_cents=?, deposit_cents=?, balance_cents=0, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, price, now, TERMS_VERSION, now, now, o.id).run();
   const r = await startCheckout(env, ctx.url, { order: { ...o, email: o.email }, kind: 'card', amountCents: price, label: `${S.card_line_name}: ${cards.length} card${cards.length > 1 ? 's' : ''}`, successPath: `/cards/${pub}/done?t=${q(t)}`, cancelPath: `/cards/${pub}/checkout?t=${q(t)}` });
   if (r.error) return again(r.error);
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${q(t)}` : r.redirectUrl);
@@ -316,7 +316,7 @@ async function checkoutPost(ctx, pub) {
 async function done(ctx, pub) {
   const { o } = await ownedCard(ctx, pub, null);
   if (!o) return notFound(ctx);
-  const paid = o.stage === 'paid_in_full';
+  const paid = o.stage === 'completed';
   const body = paid
     ? html`<h1>Thank you</h1><div class="notice ok"><p>We received your payment. We print your card and mail it, and we email you when it goes out.</p></div><p class="small">Order ${o.public_id}. Questions? <a href="/contact">Contact us</a>.</p>`
     : html`<h1>We are confirming your payment</h1><div class="notice"><p>Nothing is final until the payment is confirmed. Refresh this page in a minute. If you were not charged, <a href="/cards/${pub}/checkout?t=${q(ctx.url.searchParams.get('t') || '')}">go back to checkout</a>.</p></div>`;

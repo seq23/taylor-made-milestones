@@ -41,7 +41,7 @@ const logout = async () => redirect('/admin/login', 303, { 'set-cookie': clearCo
 // ---- queue
 async function queue(ctx) {
   const { env, today } = ctx;
-  const { results } = await env.DB.prepare("SELECT * FROM orders WHERE kind IN ('custom','quote') AND stage NOT IN ('draft','awaiting_deposit','cancelled','paid_in_full') ORDER BY COALESCE(need_by,'9999-12-31'), id").all();
+  const { results } = await env.DB.prepare("SELECT * FROM orders WHERE kind IN ('custom','quote') AND stage NOT IN ('draft','awaiting_payment','cancelled','completed') ORDER BY COALESCE(need_by,'9999-12-31'), id").all();
   const { results: waiting } = await env.DB.prepare("SELECT COUNT(*) n FROM cards WHERE status IN ('paid','printed')").all();
   const row = (o) => {
     const left = o.need_by ? diffDays(o.need_by, today) : null;
@@ -67,7 +67,7 @@ async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const photos = files.filter((f) => f.kind === 'photo'), proofFiles = files.filter((f) => f.kind === 'proof');
   const left = o.need_by ? diffDays(o.need_by, today) : null;
   const ship = o.ship_json ? JSON.parse(o.ship_json) : null;
-  const canProof = Boolean(o.deposit_paid_at) && o.stage !== 'cancelled';
+  const canProof = Boolean(o.paid_at) && o.stage !== 'cancelled';
   const body = html`<p><a href="/admin">\u2190 Queue</a></p><h1>${o.item_name || 'Order'} <small>${o.public_id}</small></h1>
 ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <div class="cols">
@@ -80,42 +80,41 @@ ${o.funeral_home_name ? html`<p><b>Funeral home</b> ${o.funeral_home_name}${o.fu
 ${ship ? html`<p><b>Ship to</b> ${Object.values(ship).filter(Boolean).join(', ')}</p>` : ''}
 ${o.words ? html`<p><b>Words, exactly as typed</b></p><pre class="words">${o.words}</pre>` : ''}${o.notes ? html`<p><b>Request</b></p><pre class="words">${o.notes}</pre>` : ''}
 ${lines.map((l) => html`<p>${l.label}${l.option ? ' (' + l.option + ')' : ''} \u00d7 ${l.qty} \u00b7 ${money(l.line_cents)}</p>`)}
-${o.total_cents ? html`<p><b>Total</b> ${money(o.total_cents)} \u00b7 deposit ${money(o.deposit_cents)} ${o.deposit_paid_at ? '(paid)' : '(unpaid)'} \u00b7 balance ${money(o.balance_cents)} ${o.balance_paid_at ? '(paid)' : '(unpaid)'}</p>` : ''}
+${o.total_cents ? html`<p><b>Total</b> ${money(o.total_cents)} \u00b7 ${o.paid_at ? 'paid in full' : 'not paid yet'}</p>` : ''}
 </div></section>
 <section class="panel"><h2>Photos (${photos.length})</h2>
 <div class="proofimgs">${photos.map((f) => html`<a href="/admin/file/${f.id}" target="_blank"><img alt="${f.filename}" src="/admin/file/${f.id}">${f.low_res ? html`<small class="err">low resolution</small>` : ''}</a>`)}</div>
 ${photos.length ? html`<p><a class="btn" href="/admin/orders/${o.id}/zip">Download all photos (zip)</a></p>` : html`<p>No photos.</p>`}</section></div>
 <section class="panel"><h2>Stage</h2>
 <form method="post" action="/admin/orders/${o.id}/stage" class="stagebtns">
-${['in_production', 'ready'].map((s) => html`<button class="btn" name="stage" value="${s}" type="submit" ${o.stage === s ? raw('disabled') : ''}>${stageLabel[s]}</button>`)}
+${['in_production', 'ready', 'completed'].map((s) => html`<button class="btn" name="stage" value="${s}" type="submit" ${o.stage === s ? raw('disabled') : ''}>${stageLabel[s]}</button>`)}
 <button class="linkbtn" name="stage" value="cancelled" type="submit">Cancel this order</button></form>
-<p class="small">The deposit and balance are marked paid only by the payment itself, never by a button here.</p></section>
+<p class="small">Payment is marked paid only by the payment itself, never by a button here.</p></section>
 <section class="panel"><h2>Proof</h2>
 ${proofs.map((p) => html`<p><b>Version ${p.version}</b> \u00b7 ${p.status}${p.approved_name ? ` \u00b7 approved by ${p.approved_name} ${p.approved_at}` : ''}${p.changes_text ? html`<br>Changes asked: ${p.changes_text}` : ''}</p>`)}
 ${canProof ? html`<form method="post" action="/admin/orders/${o.id}/proof" enctype="multipart/form-data">
 <div class="field"><label for="pf">Proof images or PDF (up to 6)</label><input id="pf" name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple></div>
-<div class="actions"><button class="btn" type="submit">Send proof to the customer</button></div></form>` : html`<p class="small">A proof can be sent once the deposit is paid.</p>`}
+<div class="actions"><button class="btn" type="submit">Send proof to the customer</button></div></form>` : html`<p class="small">A proof can be sent once the payment is received.</p>`}
 ${proofFiles.length ? html`<p class="small">${proofFiles.length} proof file${proofFiles.length === 1 ? '' : 's'} stored.</p>` : ''}</section>
 ${o.kind === 'quote' || o.stage === 'quote_requested' || o.stage === 'quote_sent' ? html`<section class="panel"><h2>Quote</h2>
 <form method="post" action="/admin/orders/${o.id}/quote"><div class="field"><label for="qt">Total price in dollars</label><input id="qt" name="total" inputmode="decimal" value="${o.total_cents ? (o.total_cents / 100).toFixed(2) : ''}" required></div>
 <div class="field"><label for="qn">Note to the customer</label><textarea id="qn" name="note" maxlength="600"></textarea></div>
-<div class="actions"><button class="btn" type="submit">Email the quote and deposit link (50%)</button></div></form></section>` : ''}
-<section class="panel"><h2>Final payment link</h2>
-${o.deposit_paid_at && !o.balance_paid_at && o.balance_cents > 0 ? html`<form method="post" action="/admin/orders/${o.id}/balance"><div class="actions"><button class="btn" type="submit">Email the balance link (${money(o.balance_cents)})</button></div></form>` : html`<p class="small">${o.balance_paid_at ? 'The balance is paid.' : 'Available once the deposit is paid.'}</p>`}</section>
+<div class="actions"><button class="btn" type="submit">Email the quote and payment link</button></div></form></section>` : ''}
 <section class="panel"><h2>Notes (only you see these)</h2><form method="post" action="/admin/orders/${o.id}/notes"><div class="field"><label for="an" class="sr">Notes</label><textarea id="an" name="notes" maxlength="2000">${o.admin_notes || ''}</textarea></div><div class="actions"><button class="btn" type="submit">Save notes</button></div></form></section>
 <section class="panel"><h2>Approval log</h2>${log.length ? log.map((l) => html`<p class="small">${l.at} \u00b7 ${l.event}${l.name ? ' \u00b7 ' + l.name : ''}</p>`) : html`<p class="small">Nothing yet.</p>`}</section>`;
   return view(ctx, 'queue', `Order ${o.public_id}`, body, msg && kind !== 'ok' ? 400 : 200);
 }
 
-const TRANSITIONS = { in_production: ['approved'], ready: ['in_production', 'approved'], cancelled: ['deposit_paid', 'proof_sent', 'approved', 'in_production', 'ready', 'quote_requested', 'quote_sent', 'awaiting_deposit'] };
+const TRANSITIONS = { in_production: ['approved'], ready: ['in_production', 'approved'], completed: ['ready'], cancelled: ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'quote_requested', 'quote_sent', 'awaiting_payment'] };
 async function stagePost(ctx, id) {
   const o = await ctx.env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(toInt(id)).first();
   if (!o) return notFound(ctx);
   const want = String((await formData(ctx.request)).get('stage') || '');
-  // Never 'paid_in_full' or a deposit/balance stage from here: money states change only through a payment.
+  // Never a money stage from here: paid states change only through a payment.
   if (!TRANSITIONS[want]) return orderGet(ctx, id, 'That stage can\u2019t be set by hand.', 'err');
   if (!TRANSITIONS[want].includes(o.stage)) return orderGet(ctx, id, want === 'in_production' ? 'The customer has not approved a proof yet.' : `Can\u2019t move from \u201c${stageLabel[o.stage] || o.stage}\u201d to \u201c${stageLabel[want]}\u201d.`, 'err');
-  await ctx.env.DB.prepare('UPDATE orders SET stage=?, updated_at=? WHERE id=?').bind(want, nowIso(), o.id).run();
+  const now = nowIso();
+  await ctx.env.DB.prepare("UPDATE orders SET stage=?, completed_at=CASE WHEN ?='completed' THEN COALESCE(completed_at, ?) ELSE completed_at END, updated_at=? WHERE id=?").bind(want, want, now, now, o.id).run();
   return redirect(`/admin/orders/${o.id}`);
 }
 async function notesPost(ctx, id) {
@@ -127,7 +126,7 @@ async function proofPost(ctx, id) {
   const { env, S } = ctx;
   const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
   if (!o) return notFound(ctx);
-  if (!o.deposit_paid_at) return orderGet(ctx, id, 'The deposit is not paid yet, so a proof can\u2019t be sent.', 'err');
+  if (!o.paid_at) return orderGet(ctx, id, 'The payment is not received yet, so a proof can\u2019t be sent.', 'err');
   if (!o.email) return orderGet(ctx, id, 'This order has no email address.', 'err');
   const fd = await formData(ctx.request);
   const fs = fd.getAll('proof').filter((f) => f && typeof f !== 'string' && f.size > 0).slice(0, 6);
@@ -151,23 +150,15 @@ async function payLink(env, order, kind, amount, label, origin, S, extra = '') {
     body: `Hello ${order.customer_name || ''},\n\n${extra}${extra ? '\n\n' : ''}You can pay ${money(amount)} here:\n\n${url}\n\n${S.business_name}` });
   return url;
 }
-async function balancePost(ctx, id) {
-  const o = await ctx.env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(toInt(id)).first();
-  if (!o) return notFound(ctx);
-  if (!o.deposit_paid_at || o.balance_paid_at || !(o.balance_cents > 0)) return orderGet(ctx, id, 'There is no balance to collect.', 'err');
-  await payLink(ctx.env, o, 'balance', o.balance_cents, 'Your final payment', ctx.url.origin, ctx.S, 'Your order is ready or nearly ready.');
-  return orderGet(ctx, id, 'Balance link emailed (see Outbox).');
-}
 async function quotePost(ctx, id) {
   const o = await ctx.env.DB.prepare("SELECT * FROM orders WHERE id=? AND stage IN ('quote_requested','quote_sent')").bind(toInt(id)).first();
   if (!o) return orderGet(ctx, id, 'This order is not waiting for a quote.', 'err');
   const fd = await formData(ctx.request);
   const total = dollarsToCents(fd.get('total'));
   if (!total || total < 100) return orderGet(ctx, id, 'Enter a price in dollars.', 'err');
-  const dep = Math.ceil(total / 2);
-  await ctx.env.DB.prepare("UPDATE orders SET total_cents=?, subtotal_cents=?, deposit_cents=?, balance_cents=?, stage='quote_sent', updated_at=? WHERE id=?").bind(total, total, dep, total - dep, nowIso(), o.id).run();
-  await payLink(ctx.env, { ...o, total_cents: total }, 'deposit', dep, 'Your quote', ctx.url.origin, ctx.S, `Your quote is ${money(total)}. A 50% deposit of ${money(dep)} starts the order.${field(fd, 'note', 600) ? '\n\n' + field(fd, 'note', 600) : ''}`);
-  return orderGet(ctx, id, 'Quote emailed with a deposit link.');
+  await ctx.env.DB.prepare("UPDATE orders SET total_cents=?, subtotal_cents=?, stage='quote_sent', updated_at=? WHERE id=?").bind(total, total, nowIso(), o.id).run();
+  await payLink(ctx.env, { ...o, total_cents: total }, 'order', total, 'Your quote', ctx.url.origin, ctx.S, `Your quote is ${money(total)}. Pay it in full with the link below and we start your order.${field(fd, 'note', 600) ? '\n\n' + field(fd, 'note', 600) : ''}`);
+  return orderGet(ctx, id, 'Quote emailed with a payment link.');
 }
 
 async function zip(ctx, id) {
@@ -319,7 +310,6 @@ export const adminRoutes = [
   ['POST', /^\/admin\/orders\/(\d+)\/stage$/, guard(stagePost)],
   ['POST', /^\/admin\/orders\/(\d+)\/notes$/, guard(notesPost)],
   ['POST', /^\/admin\/orders\/(\d+)\/proof$/, guard(proofPost)],
-  ['POST', /^\/admin\/orders\/(\d+)\/balance$/, guard(balancePost)],
   ['POST', /^\/admin\/orders\/(\d+)\/quote$/, guard(quotePost)],
   ['GET', /^\/admin\/orders\/(\d+)\/zip$/, guard(zip)],
   ['GET', /^\/admin\/file\/(\d+)$/, guard(adminFile)],

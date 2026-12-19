@@ -39,8 +39,7 @@ export function priceLines(config, chosen) {
 
 export function totals(subtotal, rushFee = 0) {
   const total = subtotal + rushFee;
-  const deposit = Math.ceil(total / 2); // 50% deposit; the odd cent goes to the deposit
-  return { total, deposit, balance: total - deposit };
+  return { total }; // full payment at checkout; there is no deposit or balance
 }
 export function cardPrice(n, s) {
   const v = { 1: Number(s.card_price_1), 2: Number(s.card_price_2), 3: Number(s.card_price_3) }[n];

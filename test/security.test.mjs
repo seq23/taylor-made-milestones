@@ -2,7 +2,7 @@
 // (break the fix, this test goes red) and `npm run mutation-proof` re-runs that table.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeEnv, req, login, png, pdf, fileOf, buildOrder, payDeposit, outbox, text, loc, signedWebhook, disposeAll, ORIGIN, PASS } from './helper.mjs';
+import { makeEnv, req, login, png, pdf, fileOf, buildOrder, payNow, outbox, text, loc, signedWebhook, disposeAll, ORIGIN, PASS } from './helper.mjs';
 import { handle } from '../src/index.js';
 import { retention } from '../src/jobs.js';
 import { adminRoutes } from '../src/routes/admin.js';
@@ -12,8 +12,8 @@ const WH = 'whsec_test_secret';
 const stripeEnv = () => makeEnv({ STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_WEBHOOK_SECRET: WH });
 const orderRow = (env, pub) => env.DB.prepare('SELECT * FROM orders WHERE public_id=?').bind(pub).first();
 
-// Start a real-Stripe-mode deposit checkout with api.stripe.com mocked. Returns the payment row.
-async function stripeDeposit(env, sessionId = 'cs_test_1') {
+// Start a real-Stripe-mode checkout with api.stripe.com mocked. Returns the payment row.
+async function stripeOrder(env, sessionId = 'cs_test_1') {
   const real = globalThis.fetch;
   globalThis.fetch = async (url) => {
     assert.equal(String(url), 'https://api.stripe.com/v1/checkout/sessions');
@@ -33,9 +33,9 @@ const completed = (pay, order, over = {}) => ({ type: 'checkout.session.complete
 
 test('paid only by a verified webhook: bad signature, stale time, wrong amount, wrong order, unpaid status, unknown session all leave it unpaid', async () => {
   const env = await stripeEnv();
-  const { o, order, pay } = await stripeDeposit(env);
+  const { o, order, pay } = await stripeOrder(env);
   assert.equal(pay.provider, 'stripe');
-  const unpaid = async (why) => assert.equal((await orderRow(env, o.pub)).deposit_paid_at, null, why);
+  const unpaid = async (why) => assert.equal((await orderRow(env, o.pub)).paid_at, null, why);
   assert.equal((await signedWebhook(env, WH, completed(pay, order), { badSig: true })).status, 400); await unpaid('bad signature');
   assert.equal((await signedWebhook(env, 'a-different-secret', completed(pay, order))).status, 400); await unpaid('signed with another secret');
   assert.equal((await signedWebhook(env, WH, completed(pay, order), { t: Math.floor(Date.now() / 1000) - 3600 })).status, 400); await unpaid('replayed old signature');
@@ -50,9 +50,9 @@ test('paid only by a verified webhook: bad signature, stale time, wrong amount, 
 
 test('a verified webhook pays once; a replay does not pay or email twice; no webhook secret refuses everything', async () => {
   const env = await stripeEnv();
-  const { o, order, pay } = await stripeDeposit(env);
+  const { o, order, pay } = await stripeOrder(env);
   const first = await signedWebhook(env, WH, completed(pay, order)); assert.equal(first.status, 200);
-  const row = await orderRow(env, o.pub); assert.ok(row.deposit_paid_at); assert.equal(row.stage, 'deposit_paid');
+  const row = await orderRow(env, o.pub); assert.ok(row.paid_at); assert.equal(row.stage, 'paid');
   const mails = (await outbox(env)).length;
   assert.equal((await signedWebhook(env, WH, completed(pay, order))).status, 200);
   assert.equal((await outbox(env)).length, mails, 'replay sends no second email');
@@ -68,19 +68,19 @@ test('the TEST checkout exists only with no Stripe key AND localhost (or the exp
   const sid = loc(r).split('?')[0].split('/').pop();
   const at = (host, e = env) => handle(new Request(`https://${host}/test-checkout/${sid}`, { method: 'POST', headers: { origin: `https://${host}`, 'content-type': 'application/x-www-form-urlencoded' }, body: `t=${o.t}&result=pay` }), e, {});
   assert.equal((await at('shop.example.com')).status, 404, 'a real hostname cannot use the TEST page');
-  assert.equal((await orderRow(env, o.pub)).deposit_paid_at, null);
+  assert.equal((await orderRow(env, o.pub)).paid_at, null);
   const withFlag = await makeEnv({ ALLOW_TEST_CHECKOUT: '1' });
   const o2 = await buildOrder(withFlag); const r2 = await req(withFlag, 'POST', `/checkout/${o2.pub}`, { form: { t: o2.t, delivery: 'pickup', terms: '1', refund: '1', photos: '1' } });
   assert.match(loc(r2), /^\/test-checkout\//, 'the explicit flag opens it on a preview host');
   const keyed = await makeEnv({ STRIPE_SECRET_KEY: 'sk_test_fake' });
   const sid3 = 'test_forged'; const o3 = await buildOrder(keyed);
   const ord3 = await orderRow(keyed, o3.pub);
-  await keyed.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,provider,provider_session_id,created_at) VALUES(?,?,?,?,?,?,?)").bind(ord3.id, 'deposit', 100, 'pending', 'local-test', sid3, new Date().toISOString()).run();
+  await keyed.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,provider,provider_session_id,created_at) VALUES(?,?,?,?,?,?,?)").bind(ord3.id, 'order', 100, 'pending', 'local-test', sid3, new Date().toISOString()).run();
   assert.equal((await req(keyed, 'POST', `/test-checkout/${sid3}`, { form: { t: o3.t, result: 'pay' } })).status, 404, 'with a Stripe key, even a planted TEST row cannot be paid');
-  assert.equal((await orderRow(keyed, o3.pub)).deposit_paid_at, null);
+  assert.equal((await orderRow(keyed, o3.pub)).paid_at, null);
 });
 
-test('no payment without the three boxes; stage "paid_in_full" cannot be set from admin', async () => {
+test('no payment without the three boxes; stage "completed" cannot be set from admin', async () => {
   const env = await makeEnv();
   const o = await buildOrder(env);
   for (const missing of ['terms', 'refund', 'photos']) {
@@ -91,20 +91,20 @@ test('no payment without the three boxes; stage "paid_in_full" cannot be set fro
   }
   const cookie = await login(env);
   const id = (await orderRow(env, o.pub)).id;
-  for (const stage of ['paid_in_full', 'approved', 'deposit_paid', 'bogus']) {
+  for (const stage of ['completed', 'approved', 'paid', 'bogus']) {
     const r = await req(env, 'POST', `/admin/orders/${id}/stage`, { cookie, form: { stage } });
     assert.ok(r.status >= 300, 'answered');
     assert.notEqual((await orderRow(env, o.pub)).stage, stage, `${stage} not settable`);
   }
 });
 
-test('the server decides price and rush: forged totals, deposit, rush flag and stage in the form are ignored', async () => {
+test('the server decides price and rush: forged totals, rush flag and stage in the form are ignored', async () => {
   const env = await makeEnv();
-  const forged = { total_cents: '1', deposit_cents: '1', subtotal_cents: '1', rush: '1', rush_fee_cents: '0', stage: 'approved', deposit_paid_at: '2020-01-01' };
+  const forged = { total_cents: '1', subtotal_cents: '1', rush: '1', rush_fee_cents: '0', stage: 'approved', paid_at: '2020-01-01' };
   const a = await buildOrder(env, { needInDays: 40, extra: forged }); assert.equal(a.res.status, 303);
   const ra = await orderRow(env, a.pub);
-  assert.ok(ra.total_cents > 1000, 'total comes from the price list'); assert.equal(ra.deposit_cents, Math.ceil(ra.total_cents / 2));
-  assert.equal(ra.rush, 0); assert.equal(ra.rush_fee_cents, 0); assert.equal(ra.deposit_paid_at, null); assert.notEqual(ra.stage, 'approved');
+  assert.ok(ra.total_cents > 1000, 'total comes from the price list');
+  assert.equal(ra.rush, 0); assert.equal(ra.rush_fee_cents, 0); assert.equal(ra.paid_at, null); assert.notEqual(ra.stage, 'approved');
   // a short lead time with rush OPEN costs the settings fee, whatever the form says
   const b = await buildOrder(env, { needInDays: 3, extra: forged }); assert.equal(b.res.status, 303);
   const rb = await orderRow(env, b.pub); assert.equal(rb.rush, 1); assert.equal(rb.rush_fee_cents, 2500);
@@ -203,11 +203,11 @@ test('retention: memorial files go a year after completion but the order row and
   const done = await buildOrder(env), recent = await buildOrder(env), paid = await buildOrder(env), proofed = await buildOrder(env), stale = await buildOrder(env);
   const idOf = async (o) => (await orderRow(env, o.pub)).id;
   const [dId, rId, pId, prId, sId] = [await idOf(done), await idOf(recent), await idOf(paid), await idOf(proofed), await idOf(stale)];
-  await env.DB.prepare("UPDATE orders SET kind='custom', stage='paid_in_full', completed_at=? WHERE id=?").bind(ago(366), dId).run();
-  await env.DB.prepare("UPDATE orders SET kind='custom', stage='paid_in_full', completed_at=? WHERE id=?").bind(ago(100), rId).run();
+  await env.DB.prepare("UPDATE orders SET kind='custom', stage='completed', completed_at=? WHERE id=?").bind(ago(366), dId).run();
+  await env.DB.prepare("UPDATE orders SET kind='custom', stage='completed', completed_at=? WHERE id=?").bind(ago(100), rId).run();
   await env.DB.prepare("INSERT INTO approval_log(order_id,event,at) VALUES(?,?,?)").bind(dId, 'proof_approved', ago(400)).run();
-  await env.DB.prepare("UPDATE orders SET created_at=?, stage='awaiting_deposit' WHERE id IN (?,?,?)").bind(ago(60), pId, prId, sId).run();
-  await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,created_at) VALUES(?,?,?,?,?)").bind(pId, 'deposit', 5000, 'paid', ago(59)).run();
+  await env.DB.prepare("UPDATE orders SET created_at=?, stage='awaiting_payment' WHERE id IN (?,?,?)").bind(ago(60), pId, prId, sId).run();
+  await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,created_at) VALUES(?,?,?,?,?)").bind(pId, 'order', 5000, 'paid', ago(59)).run();
   await env.DB.prepare("INSERT INTO proofs(order_id,version,token_hash,view_token_hash,file_ids,status,sent_at) VALUES(?,?,?,?,?,?,?)").bind(prId, 1, 'h1', 'h2', '[]', 'sent', ago(59)).run();
   const keys = {}; for (const [n, id] of Object.entries({ done: dId, recent: rId, paid: pId, proofed: prId, stale: sId })) keys[n] = (await env.DB.prepare('SELECT r2_key FROM files WHERE order_id=?').bind(id).first()).r2_key;
   await env.R2.put('photo/unlisted/never-in-the-files-table.png', png(8, 8));
@@ -276,7 +276,7 @@ test('with no AI key on a real hostname the builder says it is unavailable; it n
 test('proof approval: two at once give one 303 and one 409; a superseded proof, a view-only link and another order\u2019s file are refused', async () => {
   const env = await makeEnv();
   const cookie = await login(env);
-  const o = await buildOrder(env); const paid = await payDeposit(env, o); assert.ok(paid.paid);
+  const o = await buildOrder(env); const paid = await payNow(env, o); assert.ok(paid.paid);
   const id = (await orderRow(env, o.pub)).id;
   const send = async (name) => { const fd = new FormData(); fd.append('proof', fileOf(png(1200, 1200), name)); const r = await req(env, 'POST', `/admin/orders/${id}/proof`, { cookie, form: fd }); assert.equal(r.status, 200, await text(r)); const m = (await outbox(env)).filter((x) => x.kind === 'proof').pop(); return { token: m.body.match(/\/proof\/([\w-]+)/)[1], view: (m.body.match(/\/proof\/view\/([\w-]+)/) || [])[1] }; };
   const v1 = await send('v1.png'); const v2 = await send('v2.png');
@@ -287,7 +287,7 @@ test('proof approval: two at once give one 303 and one 409; a superseded proof, 
   assert.deepEqual([a.status, b.status].sort(), [303, 409]);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM approval_log WHERE order_id=? AND event='proof_approved'").bind(id).first()).n, 1, 'one approval on the record');
   // the other order's proof file is not served through this proof
-  const o2 = await buildOrder(env); await payDeposit(env, o2); const id2 = (await orderRow(env, o2.pub)).id;
+  const o2 = await buildOrder(env); await payNow(env, o2); const id2 = (await orderRow(env, o2.pub)).id;
   const fd = new FormData(); fd.append('proof', fileOf(png(1200, 1200), 'other.png')); await req(env, 'POST', `/admin/orders/${id2}/proof`, { cookie, form: fd });
   const otherFile = (await env.DB.prepare("SELECT id FROM files WHERE order_id=? AND kind='proof'").bind(id2).first()).id;
   assert.equal((await req(env, 'GET', `/proof/${v2.token}/file/${otherFile}`)).status, 404);

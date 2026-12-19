@@ -56,7 +56,7 @@ export const pdf = () => new Uint8Array([...'%PDF-1.4\n1 0 obj<<>>endobj\n'].map
 const tokenIn = (s, re) => (s.match(re) || [])[1];
 export async function outbox(env) { return (await env.DB.prepare('SELECT * FROM outbox ORDER BY id').all()).results; }
 
-// Build a custom order up to "deposit unpaid" through the real routes. Returns { pub, t, cookieless }.
+// Build a custom order up to "payment pending" through the real routes. Returns { pub, t, cookieless }.
 export async function buildOrder(env, { slug = 'memorial-blanket', needInDays = 14, delivery = 'pickup', extra = {} } = {}) {
   const draftRes = await handle(new Request(ORIGIN + '/api/draft', { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify({ item: slug }) }), env, {});
   const { draft, token } = await draftRes.json();
@@ -66,7 +66,7 @@ export async function buildOrder(env, { slug = 'memorial-blanket', needInDays = 
   const r = await req(env, 'POST', `/shop/${slug}`, { form: { draft, token, name: 'Pat Example', email: 'pat@example.com', need_by: need, words: 'In loving memory of Sam Example', qty_blanket: '1', qty_frame: '1', qty_magnets: '1', ...extra } });
   return { pub: draft, t: token, need, upload: await up.json(), res: r };
 }
-export async function payDeposit(env, { pub, t }, delivery = 'pickup') {
+export async function payNow(env, { pub, t }, delivery = 'pickup') {
   const r = await req(env, 'POST', `/checkout/${pub}`, { form: { t, delivery, terms: '1', refund: '1', photos: '1' } });
   const sess = loc(r);
   if (!sess || !sess.startsWith('/test-checkout/')) return { r, paid: false };

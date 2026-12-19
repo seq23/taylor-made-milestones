@@ -30,7 +30,7 @@ async function home(ctx) {
   <li><b>Send your photos and words.</b> Names and dates exactly as you want them.</li>
   <li><b>Approve your proof.</b> Nothing is made until you check the names and dates and say yes.</li>
 </ol>
-<p class="small">A 50% deposit starts your order. The rest is due when it is ready.</p>`;
+<p class="small">You pay the full price at checkout, before we start. Nothing is made until you approve your proof.</p>`;
   return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, lead, body }));
 }
 
@@ -88,7 +88,7 @@ ${error ? flash('error', error) : ''}
   <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" value="${v.email || ''}" required><p class="help">Your proof and receipts go here.</p></div>
   <div class="field"><label for="phone">Phone or text number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" value="${v.phone || ''}"></div>
   <div class="actions"><button class="btn" type="submit">${isQuote ? 'Ask for a quote' : 'Continue to checkout'}</button>
-  <p class="small">${isQuote ? 'No payment now. We reply with a price and a date.' : 'You pay nothing on this page. Next you see your total and the 50% deposit.'}</p></div>
+  <p class="small">${isQuote ? 'No payment now. We reply with a price and a date.' : 'You pay nothing on this page. Next you see your total.'}</p></div>
 </form>`;
 }
 
@@ -147,8 +147,8 @@ async function itemPost(ctx, slug) {
   if (item.config.words_required && words.length < 2) return fail('Please type the names and dates you want printed.', order);
   const rushFee = chk.rush ? toInt(S.rush_fee_cents, 0) : 0;
   const t = totals(pl.subtotal, rushFee);
-  await env.DB.prepare("UPDATE orders SET customer_name=?, email=?, phone=?, need_by=?, rush=?, rush_fee_cents=?, lines_json=?, words=?, subtotal_cents=?, total_cents=?, deposit_cents=?, balance_cents=?, updated_at=? WHERE id=?")
-    .bind(name, email, phone, v.need_by, chk.rush ? 1 : 0, rushFee, JSON.stringify(pl.lines), words, pl.subtotal, t.total, t.deposit, t.balance, now, order.id).run();
+  await env.DB.prepare("UPDATE orders SET customer_name=?, email=?, phone=?, need_by=?, rush=?, rush_fee_cents=?, lines_json=?, words=?, subtotal_cents=?, total_cents=?, updated_at=? WHERE id=?")
+    .bind(name, email, phone, v.need_by, chk.rush ? 1 : 0, rushFee, JSON.stringify(pl.lines), words, pl.subtotal, t.total, now, order.id).run();
   return redirect(`/checkout/${order.public_id}?t=${encodeURIComponent(v.token)}`);
 }
 
