@@ -1,5 +1,5 @@
 // "Make 8 designs" on the Designs screen (card-designer-panel.md, Admin generator): Brittny picks an occasion and a style, adds a few words if she
-// likes, and presses the button. Eight card fronts are made by Runware on HER OWN Runware account (the RUNWARE_API_KEY secret, set from her
+// likes, and presses the button. Eight card fronts are made by Runware on Sequoia's Runware account (her ruling 19 Dec 2026: "she can keep my key") (the RUNWARE_API_KEY secret, set from her
 // Cloudflare login) with the same model that made the 100 library designs, and land on the Waiting tab: Keep it makes one live, Redo swaps one for a
 // fresh try. Her press is the only thing that ever spends: nothing here runs on a schedule, nothing retries on its own, and a daily ceiling stops a
 // stuck button from spending twice (rate_limits). Tests stub the network; no agent ever presses it.
