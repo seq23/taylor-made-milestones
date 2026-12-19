@@ -107,7 +107,7 @@
     ]
   },
   "gsc": {
-    "site_url_env": "GSC_SITE_URL_HH"
+    "site_url": "sc-domain:heavenlyhello.co"
   },
   "indexnow": {
     "key": "5b1e7c0d93a24f68b2d0c4a7e91f3d56",
