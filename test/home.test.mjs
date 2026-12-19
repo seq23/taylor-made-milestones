@@ -112,11 +112,18 @@ test('admin Home page: login needed, lists every spot with a picture, upload cle
   assert.equal((h.match(/<li class="hp-spot">/g) || []).length, HOME_SPOTS.length);
   assert.match(h, /<img src="\/img\/product\/senior-banner/);
   const put = await req(env, 'POST', '/admin/homepage/photo', { cookie, form: upload('party', png()) });
-  assert.equal(put.status, 200); assert.match(await text(put), /senior-banner|Senior|now shows your photo/i);
-  const row = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='senior-banner'").first();
+  assert.equal(put.status, 303); assert.equal(loc(put), '/admin/text#waiting');
+  // a suggestion only: the product and the public page are unchanged until Apply
+  let row = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='senior-banner'").first();
+  assert.equal(row.real_photo_key, null, 'not applied yet');
+  let [, p] = await get(env, '/shop/senior-banner'); assert.ok(p.includes(SAMPLE_LINE), 'still the sample caption before Apply');
+  const ch = await env.DB.prepare("SELECT id FROM ask_changes WHERE kind='photo' AND status='pending'").first();
+  const ok = await req(env, 'POST', `/admin/text/changes/${ch.id}/apply`, { cookie });
+  assert.equal(ok.status, 200);
+  row = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='senior-banner'").first();
   assert.ok(/^product\/[A-Za-z0-9_-]{16}\.png$/.test(row.photo_key) && row.real_photo_key === row.photo_key);
   assert.ok(await env.R2.get(row.photo_key), 'object stored');
-  const [, p] = await get(env, '/shop/senior-banner'); assert.ok(!p.includes(SAMPLE_LINE));
+  [, p] = await get(env, '/shop/senior-banner'); assert.ok(!p.includes(SAMPLE_LINE));
 });
 
 test('admin Home page: uploads are checked on the real bytes (type, size), unknown spots refused, nothing stored', async () => {

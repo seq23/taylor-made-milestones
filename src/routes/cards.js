@@ -1,3 +1,4 @@
+import { loadSiteText } from '../lib/sitetext.js';
 import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp } from '../lib/util.js';
 import { page, htmlResponse, bannerHtml, flash, hostLinks, siteOrigin } from '../lib/layout.js';
 import { HH_PAGES } from '../lib/landing-content.js';
@@ -39,6 +40,7 @@ async function ownedCard(ctx, pub, cid) {
 
 async function picker(ctx) {
   const { S, occasions, today } = ctx;
+  const T = await loadSiteText(ctx.env);
   const list = occasions.filter((o) => o.active);
   const tile = (o) => {
     const st = occasionStatus(o, today);
@@ -49,7 +51,7 @@ async function picker(ctx) {
   const lead = html`${bannerHtml(ctx)}<section class="hh-hero"><div class="hh-hero-in">
   <p class="hh-kicker">Keepsake cards</p>
   <h1>${S.card_line_name}</h1>
-  <p class="hh-lede">A card for someone you love, written from your memories of someone you miss.</p>
+  <p class="hh-lede">${T('hh_lede')}</p>
   <p><a class="btn" href="#occasions">Start a card</a></p>
   <p class="small">The card is a gift from you. It is not their real words, and the card never says it is.</p>
 </div></section>`;

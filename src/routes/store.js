@@ -6,6 +6,7 @@ import { storeUpload } from '../lib/uploads.js';
 import { UPLOAD, CUSTOM_INVITE } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
+import { loadSiteText } from '../lib/sitetext.js';
 import { pickupLine } from '../lib/delivery.js';
 import { GROUPS, LEGACY_ANCHORS, HOME_SETTING, resolveSpots } from '../lib/catalog-layout.js';
 import { priceTag, itemBySlug, draftAuth, newDraft, notifyOwner, requestReceived } from './common.js';
@@ -43,6 +44,7 @@ function occasionTile(g, count, spots) {
 }
 async function home(ctx) {
   const { S, env } = ctx;
+  const T = await loadSiteText(env);
   const L = hostLinks(ctx);
   const { results: items } = await env.DB.prepare('SELECT * FROM items WHERE active=1').all();
   const { results: cats } = await env.DB.prepare('SELECT * FROM categories WHERE active=1 ORDER BY sort, id').all();
@@ -58,9 +60,9 @@ async function home(ctx) {
   const sms = smsHref(S.contact_phone);
   const lead = html`${bannerHtml(ctx)}
 <section class="hero"><div class="hero-in">
-  <p class="gold-line small on-band">Handmade in Tennessee, one order at a time</p>
+  <p class="gold-line small on-band">${T('home_kicker')}</p>
   <h1>Custom memorial and celebration keepsakes, made in Bartlett, TN</h1>
-  <p>Keepsakes made by hand, for the moments you want to keep. Pick the date you need it, send your photos, and approve a proof before anything is made.</p>
+  <p>${T('home_hero')}</p>
   <a class="btn" href="/shop">Shop everything</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a>
   <p class="small on-band">Pickup in Bartlett, TN or shipped anywhere in the US.${sms ? html` <a class="link" href="${sms}">Service coming up? Text Brittny at ${S.contact_phone}</a>` : ''}</p>
 </div></section>`;
@@ -68,7 +70,7 @@ async function home(ctx) {
 ${occasions.length ? html`<h2 class="home-h">Shop by occasion</h2><div class="occ-grid">${occasions}</div>` : ''}
 ${picks.length ? html`<h2>Popular right now</h2><div class="catalog">${picks.map((i) => tile(S, i))}</div><p class="see-all"><a class="btn ghost" href="/shop">See everything we make</a></p>` : ''}
 <div class="grid two">
-  <a class="card" href="/custom"><h3>Something else in mind?</h3><p>Weddings, birthdays, team colors, church events. Tell us what you are picturing and we will design it.</p></a>
+  <a class="card" href="/custom"><h3>Something else in mind?</h3><p>${T('home_custom')}</p></a>
   <a class="card card-line" href="${L.cards}"><p class="small card-line-k">Our card line ${raw('&#8599;')}</p><h3>${S.card_line_name} cards</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed for you.</p></a>
 </div>
 <h2>How it works</h2>
