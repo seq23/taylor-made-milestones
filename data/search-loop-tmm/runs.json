@@ -1,28 +1,33 @@
 {
   "last_check": "2026-12-19",
   "history": [],
-  "no_free_model": {
-    "since": "2026-12-19T07:06:58.803Z",
-    "runs": 2,
-    "last_at": "2026-12-19T08:04:27.572Z"
-  },
   "zero_published": {
     "since": "2026-12-19T07:06:58.803Z",
-    "runs": 2,
-    "last_at": "2026-12-19T08:04:27.572Z",
+    "runs": 3,
+    "last_at": "2026-12-19T08:26:33.258Z",
     "quota": 3,
     "drop_reasons": {
       "the answer was not the JSON object asked for, with every key filled": 1,
-      "no answer from the free model": 3
+      "no answer from the free model": 3,
+      "b2 meta description is 51 chars": 1,
+      "b9 434 words of visible text": 1,
+      "b4 direct answer under the H1 is N words": 6,
+      "b5 FAQ answer is N words": 17,
+      "facts: needs at least 2 distinct sources whose URLs answered 200": 6,
+      "the run time budget was used before a model answered": 1
     },
     "reasons": [
       {
-        "reason": "no answer from the free model",
-        "count": 3
+        "reason": "b5 FAQ answer is N words",
+        "count": 17
       },
       {
-        "reason": "the answer was not the JSON object asked for, with every key filled",
-        "count": 1
+        "reason": "b4 direct answer under the H1 is N words",
+        "count": 6
+      },
+      {
+        "reason": "facts: needs at least 2 distinct sources whose URLs answered 200",
+        "count": 6
       }
     ]
   }

@@ -9,6 +9,75 @@
       "reason": [
         "the answer was not the JSON object asked for, with every key filled"
       ]
+    },
+    {
+      "query": "how to make a memorial video for a funeral",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 24 words (aim 40-60)",
+        "b5 FAQ answer is 19 words (aim 40-60): \"What is a memorial video\"",
+        "b5 FAQ answer is 9 words (aim 40-60): \"How long should a memorial video be\"",
+        "b5 FAQ answer is 14 words (aim 40-60): \"What should I include in a memorial video\"",
+        "b5 FAQ answer is 22 words (aim 40-60): \"How can I share a memorial video\""
+      ]
+    },
+    {
+      "query": "how to set up a memorial table at a funeral",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 28 words (aim 40-60)",
+        "b5 FAQ answer is 29 words (aim 40-60): \"What is the purpose of a memorial table\"",
+        "b5 FAQ answer is 26 words (aim 40-60): \"What items should I include on the memorial table\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"Can I customize the memorial table\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.ftc.gov/ (HTTP 403: this site refuses automated checks, so cite a different publisher)"
+      ]
+    },
+    {
+      "query": "how to conduct a funeral memorial service",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 17 words (aim 40-60)",
+        "b5 FAQ answer is 28 words (aim 40-60): \"What is the typical order of events for a funeral \"",
+        "b5 FAQ answer is 29 words (aim 40-60): \"How long does a funeral memorial service typically\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.tn.gov/health/health-program-areas/vital-records.html (HTTP 403: this site refuses automated checks, so cite a different publisher); https://www.ssa.gov/planners/survivors/ifyou.html (HTTP 403: this site refuses automated checks, so cite a different publisher)"
+      ]
+    },
+    {
+      "query": "is a memorial service a funeral",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 51 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 28 words (aim 40-60)",
+        "b5 FAQ answer is 12 words (aim 40-60): \"What is the purpose of a memorial service?\"",
+        "b5 FAQ answer is 14 words (aim 40-60): \"Can I hold a memorial service at a funeral home?\"",
+        "b5 FAQ answer is 18 words (aim 40-60): \"What is the difference between a funeral and a mem\""
+      ]
+    },
+    {
+      "query": "what to put on a memory table at a funeral",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 21 words (aim 40-60)",
+        "b5 FAQ answer is 26 words (aim 40-60): \"How do I choose the right items for the memory tab\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.ftc.gov/ (HTTP 403: this site refuses automated checks, so cite a different publisher)"
+      ]
+    },
+    {
+      "query": "what to put on a memorial table",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 20 words (aim 40-60)",
+        "b5 FAQ answer is 28 words (aim 40-60): \"What is the difference between a memorial table an\"",
+        "b5 FAQ answer is 21 words (aim 40-60): \"Can I include personal items on a memorial table?\"",
+        "b5 FAQ answer is 24 words (aim 40-60): \"How long should a memorial table be left up?\"",
+        "b5 FAQ answer is 21 words (aim 40-60): \"Can I create a memorial table at home?\""
+      ]
     }
   ],
   "redirected": []

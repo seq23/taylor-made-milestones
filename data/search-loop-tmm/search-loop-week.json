@@ -3,7 +3,7 @@
   "week": "2026-W51",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-19T08:04:27.572Z",
+  "generated_at": "2026-12-19T08:26:33.258Z",
   "state": "slow",
   "published": 0,
   "indexed": 0,
@@ -25,11 +25,10 @@
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD stopped early: the free model route failed twice in a row",
-    "BUILD published 0 of quota 3: 0 draft(s) failed the gate and were dropped; 1 got no answer from the free model and stay queued",
+    "NAMED NOTE [RUN_TIME_BUDGET] the run's time budget is used; no new model call starts (the search stays queued)",
+    "BUILD published 0 of quota 3: 6 draft(s) failed the gate and were dropped; 1 got no answer from the free model and stay queued",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19",
-    "NAMED NOTE [NO_FREE_MODEL] every free model lane is out; 0 of 3 page(s) published, the searches stay queued for the next run (run 2 in a row since 2026-12-19T07:06:58.803Z) — every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set; openrouter_free:nvidia/nemotron-3-ultra-550b-a55b:free: timed out after 90s (skipped this run) (openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried",
-    "NAMED STOP [ZERO_PUBLISHED] taylormademilestones.com: 0 of quota 3 published, run 2 in a row since 2026-12-19; top drop reasons: \"no answer from the free model\" x3, \"the answer was not the JSON object asked for, with every key filled\" x1; NO_FREE_MODEL also applies (every free model lane was out). Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
+    "NAMED STOP [ZERO_PUBLISHED] taylormademilestones.com: 0 of quota 3 published, run 3 in a row since 2026-12-19; top drop reasons: \"b5 FAQ answer is N words\" x17, \"b4 direct answer under the H1 is N words\" x6, \"facts: needs at least 2 distinct sources whose URLs answered 200\" x6. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
   ],
   "lanes": {
     "ratio": {
@@ -65,7 +64,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 2
+    "could_not_tell": 3
   },
   "comparison": {
     "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
@@ -74,21 +73,25 @@
     "queued": []
   },
   "zero_published": {
-    "runs": 2,
+    "runs": 3,
     "since": "2026-12-19T07:06:58.803Z",
     "quota": 3,
     "reasons": [
       {
-        "reason": "no answer from the free model",
-        "count": 3
+        "reason": "b5 FAQ answer is N words",
+        "count": 17
       },
       {
-        "reason": "the answer was not the JSON object asked for, with every key filled",
-        "count": 1
+        "reason": "b4 direct answer under the H1 is N words",
+        "count": 6
+      },
+      {
+        "reason": "facts: needs at least 2 distinct sources whose URLs answered 200",
+        "count": 6
       }
     ],
     "red": true
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50463131727"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50465181981"
 }
