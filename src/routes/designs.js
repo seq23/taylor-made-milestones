@@ -5,9 +5,11 @@
 import { html, raw, redirect, formData, field, toInt, nowIso } from '../lib/util.js';
 import { flash } from '../lib/layout.js';
 import { view, guard } from './admin.js';
+import { LIB_STYLES, OCC_EXTRA, occasionLabel, previewKey } from '../lib/library.js';
 import { STYLES, STATUS_LABEL, FULL_W, FULL_H, checkArt, galleryOrder, occasionList, addDesign } from '../lib/designs.js';
 
 const PAGE = 24;
+const ALL_STYLES = { ...Object.fromEntries(Object.entries(STYLES).map(([k, l]) => [k, l.split(' (')[0]])), ...LIB_STYLES };
 const TABS = ['waiting', 'live', 'retired'];
 const TAB_STATUS = { waiting: 'draft', live: 'live', retired: 'retired' };
 
@@ -21,8 +23,9 @@ async function screen(ctx, { msg = null, kind = 'ok', show = null, status = 200,
   const { env, url, occasions } = ctx;
   const n = await counts(env);
   const tab = TABS.includes(show) ? show : TABS.includes(url.searchParams.get('show')) ? url.searchParams.get('show') : n.draft ? 'waiting' : 'live';
-  const occ = occasions.find((o) => o.slug === url.searchParams.get('occ'))?.slug || '';
-  const sty = STYLES[url.searchParams.get('style')] ? url.searchParams.get('style') : '';
+  const occKnown = [...occasions.map((o) => o.slug), ...Object.keys(OCC_EXTRA)];
+  const occ = occKnown.find((s) => s === url.searchParams.get('occ')) || '';
+  const sty = ALL_STYLES[url.searchParams.get('style')] ? url.searchParams.get('style') : '';
   const pg = Math.max(1, toInt(url.searchParams.get('p'), 1));
   const all = (await env.DB.prepare('SELECT * FROM card_designs WHERE status=?').bind(TAB_STATUS[tab]).all()).results;
   let rows = tab === 'live' ? galleryOrder(all) : all.slice().sort((a, b) => b.id - a.id);
@@ -32,9 +35,9 @@ async function screen(ctx, { msg = null, kind = 'ok', show = null, status = 200,
   const names = Object.fromEntries(occasions.map((o) => [o.slug, o.name]));
   const qs = (o) => '?' + new URLSearchParams({ show: tab, ...(occ ? { occ } : {}), ...(sty ? { style: sty } : {}), ...o }).toString();
   const act = (d, a, label, cls = 'btn small ghost') => html`<form method="post" action="/admin/designs/${d.id}/${a}"><button class="${cls}">${label}</button></form>`;
-  const card = (d) => html`<li class="dz-card" id="d${d.id}"><a class="dz-pic" href="/admin/designs/art/${d.id}/front" target="_blank" rel="noopener"><img src="/admin/designs/art/${d.id}/front" alt="${d.name}, front of the card" loading="lazy" width="120" height="164"></a>
+  const card = (d) => html`<li class="dz-card" id="d${d.id}"><a class="dz-pic" href="/admin/designs/art/${d.id}/front" target="_blank" rel="noopener"><img src="/admin/designs/art/${d.id}/front?size=preview" alt="${d.name}, front of the card" loading="lazy" width="120" height="164"></a>
 <div class="dz-main"><h3>${d.name}</h3>
-<p class="small">${d.source === 'upload' ? 'Your upload' : d.source === 'ai' ? 'AI picture' : 'Library design'} \u00b7 ${STYLES[d.style]?.split(' (')[0] || d.style} \u00b7 ${occasionList(d.occasions).map((s) => names[s] || s).join(', ') || 'no occasion'}${d.pinned ? ' \u00b7 pinned to the top' : ''}</p>
+<p class="small">${d.source === 'upload' ? 'Your upload' : d.source === 'ai' ? 'AI picture' : 'Library design'} \u00b7 ${ALL_STYLES[d.style] || d.style} \u00b7 ${occasionList(d.occasions).map((s) => occasionLabel(s, names)).join(', ') || 'no occasion'}${d.pinned ? ' \u00b7 pinned to the top' : ''}</p>
 <p><span class="chip ${d.status === 'live' ? 'ok' : ''}">${STATUS_LABEL[d.status]}</span> ${d.back_key ? '' : html`<span class="chip">No back picture</span>`}</p>
 ${d.warning ? html`<p class="small dz-warn" role="note">${d.warning}</p>` : ''}
 <div class="dz-acts">${d.status === 'draft' ? html`${act(d, 'keep', 'Keep it', 'btn small')}${act(d, 'retire', 'Retire')}` : ''}
@@ -43,7 +46,7 @@ ${d.status === 'retired' ? act(d, 'restore', 'Add back', 'btn small') : ''}</div
 <form method="post" action="/admin/designs/${d.id}/rename" class="dz-rename"><label class="sr" for="rn${d.id}">New name for ${d.name}</label><input id="rn${d.id}" name="name" value="${d.name}" maxlength="60" required><button class="btn small ghost">Rename</button></form></div></li>`;
   const sel = (name, opts, cur, any) => html`<select name="${name}" aria-label="${any}"><option value="">${any}</option>${opts.map(([v, l]) => html`<option value="${v}" ${cur === v ? raw('selected') : ''}>${l}</option>`)}</select>`;
   const body = html`<h1>Card designs</h1>${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
-<p>The Heavenly Hello design library. Add your own card art, then <b>Keep it</b> to make it live or <b>Retire</b> to hide it. Retiring never deletes: <b>Add back</b> brings a design back exactly as it was. Your own uploads are shown first, then the ones you pin.</p>
+<p>The Heavenly Hello design library. Every design on the <b>Live</b> tab is shown to customers on the <a href="/card-designs" target="_blank" rel="noopener">Our card designs</a> page. Press <b>Retire</b> to hide one. You can also add your own card art, then press <b>Keep it</b> to make it live. Retiring never deletes: <b>Add back</b> brings a design back exactly as it was. Your own uploads are shown first, then the ones you pin.</p>
 <details class="dz-up" ${vals.name || kind === 'error' ? raw('open') : ''}><summary class="btn">Add my own design</summary>
 <form method="post" action="/admin/designs/upload" enctype="multipart/form-data">
 <div class="field"><label for="dn">Name</label><input id="dn" name="name" maxlength="60" required value="${vals.name || ''}"></div>
@@ -53,7 +56,7 @@ ${d.status === 'retired' ? act(d, 'restore', 'Add back', 'btn small') : ''}</div
 <fieldset class="field"><legend>Occasions (pick every one it fits)</legend><div class="dz-occ">${occasions.map((o) => html`<label class="dz-check"><input type="checkbox" name="occ" value="${o.slug}" ${(vals.occ || []).includes(o.slug) ? raw('checked') : ''}> ${o.name}</label>`)}</div></fieldset>
 <button class="btn">Save design</button><p class="help">It saves as <b>Waiting for your OK</b>. Nothing is live until you press Keep it.</p></form></details>
 <nav class="chips dz-tabs" aria-label="Show">${TABS.map((t) => html`<a class="chip" href="/admin/designs?show=${t}" ${tab === t ? raw('aria-current="page"') : ''}>${{ waiting: 'Waiting', live: 'Live', retired: 'Retired' }[t]} (${n[TAB_STATUS[t]]})</a>`)}</nav>
-<form method="get" action="/admin/designs" class="dz-filter"><input type="hidden" name="show" value="${tab}">${sel('occ', occasions.map((o) => [o.slug, o.name]), occ, 'Every occasion')}${sel('style', Object.entries(STYLES).map(([k, l]) => [k, l.split(' (')[0]]), sty, 'Every style')}<button class="btn small ghost">Show</button></form>
+<form method="get" action="/admin/designs" class="dz-filter"><input type="hidden" name="show" value="${tab}">${sel('occ', [...occasions.map((o) => [o.slug, o.name]), ...Object.entries(OCC_EXTRA)], occ, 'Every occasion')}${sel('style', Object.entries(ALL_STYLES), sty, 'Every style')}<button class="btn small ghost">Show</button></form>
 ${rows.length ? html`<ul class="dz-list">${rows.map(card)}</ul>` : html`<p class="dz-empty">${total === 0 && (occ || sty) ? 'Nothing matches that filter.' : tab === 'waiting' ? 'Nothing is waiting for your OK.' : tab === 'live' ? 'No live designs yet. Add your own above, then press Keep it.' : 'Nothing is retired.'}</p>`}
 ${total > pg * PAGE ? html`<p><a class="btn ghost" href="/admin/designs${qs({ p: pg + 1 })}">Show more</a></p>` : ''}`;
   return view(ctx, 'designs', 'Card designs', body, status);
@@ -130,10 +133,12 @@ async function act(ctx, id, action) {
   return screen(ctx, { msg: 'Unknown action.', kind: 'error', status: 400 });
 }
 
-// Guarded: the art is private to the signed-in admin until a public gallery exists.
+// Guarded: this is the admin's own view of the art (print size, or the small preview). The public gallery has its own picture route (routes/gallery.js).
 async function art(ctx, id, side) {
-  const d = await ctx.env.DB.prepare('SELECT front_key,back_key,front_type,back_type FROM card_designs WHERE id=?').bind(toInt(id)).first();
-  const key = d && (side === 'front' ? d.front_key : d.back_key);
+  const d = await ctx.env.DB.prepare('SELECT front_key,back_key,front_type,back_type,catalog_id FROM card_designs WHERE id=?').bind(toInt(id)).first();
+  // The screen shows the small preview of a library card (the print file is several MB); opening the picture in its own tab shows print size.
+  const small = d?.catalog_id && ctx.url.searchParams.get('size') === 'preview';
+  const key = d && (small ? previewKey(d.catalog_id, side) : side === 'front' ? d.front_key : d.back_key);
   const obj = key ? await ctx.env.R2.get(key) : null;
   if (!obj) return new Response('Not found', { status: 404 });
   return new Response(obj.body, { headers: { 'content-type': side === 'front' ? d.front_type : d.back_type, 'cache-control': 'private, max-age=300', 'x-content-type-options': 'nosniff' } });

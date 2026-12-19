@@ -28,7 +28,7 @@ async function sitemap(ctx) {
   const o = siteOrigin(ctx);
   const site = onCards(ctx) ? 'hh' : 'tmm';
   const landing = landingMeta(site);
-  const home = onCards(ctx) ? ['/'] : ['/', '/shop', '/custom', '/contact', ...(await browseItems(ctx.env)).map((i) => `/shop/${i.slug}`), ...POLICY_PAGES.map((p) => p.path)];
+  const home = onCards(ctx) ? ['/', '/card-designs'] : ['/', '/shop', '/custom', '/contact', ...(await browseItems(ctx.env)).map((i) => `/shop/${i.slug}`), ...POLICY_PAGES.map((p) => p.path)];
   const qs = await questionList(ctx);
   const questions = qs.length ? [{ path: '/questions/' }, ...qs.map((q) => ({ path: `/questions/${q.slug}/`, updated: q.lastmod }))] : [];
   const rows = [...home.map((path) => ({ path })), ...landing, ...questions].map((r) => `<url><loc>${esc(o + r.path)}</loc>${r.updated ? `<lastmod>${r.updated}</lastmod>` : ''}</url>`);
