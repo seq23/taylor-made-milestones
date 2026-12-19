@@ -6,6 +6,8 @@ main = "src/index.js"
 routes = [
   { pattern = "taylormademilestones.com", custom_domain = true },
   { pattern = "heavenlyhello.co", custom_domain = true },
+  { pattern = "www.taylormademilestones.com", custom_domain = true },
+  { pattern = "www.heavenlyhello.co", custom_domain = true },
 ]
 compatibility_date = "2026-12-01"
 

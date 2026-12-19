@@ -47,6 +47,8 @@ export async function handle(request, env, ctx0 = {}) {
   const url = new URL(request.url);
   const method = request.method === 'HEAD' ? 'GET' : request.method;
   let path = url.pathname.replace(/\/+$/, '') || '/';
+  // www.<domain> is one address with the bare domain: send it there for good (search engines keep one copy).
+  if (url.hostname.startsWith('www.')) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
   if (env.CARDS_HOST && url.hostname === env.CARDS_HOST && path === '/') path = '/cards';
   const hdrs = securityHeaders(env);
   const finish = (res) => { const r = new Response(res.body, res); for (const [k, v] of Object.entries(hdrs)) r.headers.set(k, v); return r; };
