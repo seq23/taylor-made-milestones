@@ -10,7 +10,7 @@ Every item is custom. We make it from your photos, words and choices, so it cann
 ### 2. Paying
 - You pay the full price when you order. For a custom quote, you pay in full when you accept the quote, and then we start. A quote's price holds for {{quote_valid_days}} days.
 - Orders of {{pay_later_minimum}} or more can use Klarna, Afterpay or Affirm at checkout. Those companies set their own terms and decide whether to approve you. If you get a refund, it goes back through them.
-- Prices are in U.S. dollars. We add Tennessee sales tax ({{tax_percent}}) to pickup orders, local delivery and orders shipped to a Tennessee address. It is shown as its own line before you pay. Orders shipped to other states have no sales tax added.
+- Prices are in U.S. dollars. We add Tennessee sales tax ({{tax_percent}}) to pickup orders and orders shipped to a Tennessee address. It is shown as its own line before you pay. Orders shipped to other states have no sales tax added.
 
 ### 3. Proofs
 - Before we make anything, we send you a proof (a picture of the finished design). Check every name, date, spelling and photo.

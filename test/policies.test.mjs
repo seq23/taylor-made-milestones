@@ -133,15 +133,15 @@ test('Settings: policy wording fields save, are logged with a date, and show in 
   const env = await makeEnv();
   const cookie = await login(env);
   const page = await text(await req(env, 'GET', '/admin/settings', { cookie }));
-  assert.ok(page.includes('Policy wording')); assert.ok(page.includes('name="tok_reply_hours"')); assert.ok(page.includes('name="pickup_city"'));
+  assert.ok(page.includes('Policy wording')); assert.ok(page.includes('name="tok_reply_hours"')); assert.ok(page.includes('name="pickup_address"'));
   assert.ok(page.includes('How people pay')); assert.ok(!/deposit/i.test(page.replace(/There is no deposit setting\./, '')));
   // post the form as the page has it, changing two wording fields
   const form = {};
   for (const m of page.matchAll(/<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)) if (!/type="checkbox"|type="hidden"|type="password"/.test(m[0])) form[m[1]] = m[2].replace(/&#39;|&amp;/g, '');
-  form.tok_reply_hours = '12'; form.pickup_city = 'Nashville, Tennessee';
+  form.tok_reply_hours = '12'; form.pickup_address = 'Free pickup: 5 Test Lot, Nashville, TN. We text you a time.';
   const r = await req(env, 'POST', '/admin/settings', { cookie, form });
   assert.equal(r.status, 303, await text(r).catch(() => ''));
-  const log = (await env.DB.prepare("SELECT key,new_value,changed_at FROM settings_log WHERE key IN ('tok_reply_hours','pickup_city')").all()).results;
+  const log = (await env.DB.prepare("SELECT key,new_value,changed_at FROM settings_log WHERE key IN ('tok_reply_hours','pickup_address')").all()).results;
   assert.equal(log.length, 2); assert.match(log[0].changed_at, /^\d{4}-\d\d-\d\d/);
   const t = await text(await req(env, 'GET', '/admin/settings', { cookie }));
   assert.ok(t.includes('Recent changes') && t.includes('Nashville'));

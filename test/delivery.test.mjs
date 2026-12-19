@@ -1,4 +1,4 @@
-// Local delivery and Tennessee sales tax. The server rebuilds every amount; the browser only sends addresses.
+// Tennessee sales tax and the pickup or shipping choice. The server rebuilds every amount; the browser only sends addresses.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnv, req, text, loc, login, buildOrder, signedWebhook, disposeAll } from './helper.mjs';
@@ -9,41 +9,6 @@ const payRow = (env, id) => env.DB.prepare('SELECT * FROM payments WHERE order_i
 const MEM = { addr_line1: '1 Example Street', addr_city: 'Memphis', addr_state: 'TN', addr_zip: '38103' };
 const tax = (n, pct = 9.75) => Math.round(n * pct / 100);
 async function post(env, o, form) { return req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, agree: '1', ...form } }); }
-const local = (o, over = {}) => ({ delivery: 'local', ...MEM, service_date: o.need, service_time: '10:00', ...over });
-
-test('local delivery adds the $15 setting and the tax, stores the address and service time, and charges exactly that', async () => {
-  const env = await makeEnv(); const o = await buildOrder(env);
-  const r = await post(env, o, local(o, { funeral_home_name: 'Example Funeral Home', total_cents: '1', tax_cents: '0', ship_cents: '0' }));
-  assert.equal(r.status, 303, await text(r));
-  const row = await orderRow(env, o.pub);
-  const base = row.subtotal_cents + row.rush_fee_cents + 1500;
-  assert.equal(row.ship_cents, 1500); assert.equal(row.tax_cents, tax(base)); assert.equal(row.total_cents, base + tax(base));
-  assert.equal((await payRow(env, row.id)).amount_cents, row.total_cents, 'the payment row is the server total, never the posted one');
-  const lj = JSON.parse(row.local_json);
-  assert.deepEqual([lj.line1, lj.city, lj.zip, lj.service_date, lj.service_time], ['1 Example Street', 'Memphis', '38103', o.need, '10:00']);
-  const cookie = await login(env);
-  const d = await text(await req(env, 'GET', `/admin/orders/${row.id}`, { cookie }));
-  assert.match(d, /1 Example Street, Memphis, TN 38103/); assert.match(d, /Tennessee sales tax/);
-});
-
-test('local delivery outside Memphis, with a missing address, date or time, or on a past date is refused with a kind message and charges nothing', async () => {
-  const env = await makeEnv(); const o = await buildOrder(env);
-  const far = await post(env, o, local(o, { addr_city: 'Nashville', addr_zip: '37203' }));
-  assert.equal(far.status, 400); assert.match(await text(far), /only inside I-240 in Memphis[^<]*shipping or pickup/);
-  assert.equal((await post(env, o, local(o, { addr_city: 'Memphis', addr_state: 'AR', addr_zip: '72301' }))).status, 400, 'a Memphis-named city in another state');
-  assert.equal((await post(env, o, local(o, { addr_zip: '38501' }))).status, 400, 'right city name, wrong ZIP');
-  assert.equal((await post(env, o, local(o, { addr_line1: '' }))).status, 400, 'no street');
-  assert.equal((await post(env, o, local(o, { service_date: '' }))).status, 400, 'no date');
-  assert.equal((await post(env, o, local(o, { service_date: '2020-01-01' }))).status, 400, 'past date');
-  assert.equal((await post(env, o, local(o, { service_date: '2026-02-30' }))).status, 400, 'not a real date');
-  assert.equal((await post(env, o, local(o, { service_time: '' }))).status, 400, 'no time');
-  assert.equal((await post(env, o, local(o, { service_time: '25:99' }))).status, 400, 'not a time');
-  const earlier = new Date(new Date(o.need + 'T12:00:00Z').getTime() - 86400000).toISOString().slice(0, 10);
-  assert.equal((await post(env, o, local(o, { service_date: earlier }))).status, 400, 'before the needed-by date');
-  const row = await orderRow(env, o.pub);
-  assert.equal(row.delivery, null); assert.equal(row.local_json, null);
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM payments WHERE order_id=?').bind(row.id).first()).n, 0);
-});
 
 test('tax: pickup and Tennessee shipping are taxed; shipping elsewhere is not; a made-up state with a Tennessee ZIP is still taxed', async () => {
   const env = await makeEnv();
@@ -60,17 +25,14 @@ test('tax: pickup and Tennessee shipping are taxed; shipping elsewhere is not; a
   assert.ok(full.tax_cents > 0, 'the state spelled out is Tennessee too');
 });
 
-test('tax rate and delivery fee are Settings: change them and the charge, the checkout page and the shipping policy all follow', async () => {
+test('the tax rate is a Setting: change it and the charge, the checkout page and the terms all follow', async () => {
   const env = await makeEnv();
-  await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('local_delivery_cents','2000'),('tn_tax_pct','8')").run();
+  await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('tn_tax_pct','8')").run();
   const o = await buildOrder(env);
-  const page = await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`));
-  assert.match(page, /Local delivery inside I-240, including to a funeral home: \$20/); assert.match(page, /sales tax \(8%\)/);
-  const r = await post(env, o, local(o)); assert.equal(r.status, 303);
-  const row = await orderRow(env, o.pub); const base = row.subtotal_cents + row.rush_fee_cents + 2000;
+  const page = await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`)); assert.match(page, /sales tax \(8%\)/);
+  const r = await post(env, o, { delivery: 'pickup' }); assert.equal(r.status, 303);
+  const row = await orderRow(env, o.pub); const base = row.subtotal_cents + row.rush_fee_cents;
   assert.equal(row.total_cents, base + tax(base, 8));
-  const ship = await text(await req(env, 'GET', '/shipping'));
-  assert.match(ship, /\$20 for local delivery/); assert.doesNotMatch(ship, /\$15 for local delivery/);
   assert.match(await text(await req(env, 'GET', '/terms')), /8%/);
 });
 
@@ -82,7 +44,7 @@ test('Stripe gets the item and the tax as two lines that add up to the payment r
   let o, row, pay;
   try {
     o = await buildOrder(env);
-    const r = await post(env, o, local(o)); assert.equal(loc(r), 'https://checkout.stripe.com/c/cs_tax_1');
+    const r = await post(env, o, { delivery: 'pickup' }); assert.equal(loc(r), 'https://checkout.stripe.com/c/cs_tax_1');
     row = await orderRow(env, o.pub); pay = await payRow(env, row.id);
   } finally { globalThis.fetch = real; }
   const item = Number(body.get('line_items[0][price_data][unit_amount]')), t = Number(body.get('line_items[1][price_data][unit_amount]'));
@@ -93,8 +55,29 @@ test('Stripe gets the item and the tax as two lines that add up to the payment r
   assert.ok((await orderRow(env, o.pub)).paid_at, 'paid when Stripe reports the item plus tax');
 });
 
-test('pickup-only items can still be delivered locally, and shipping an item with no shipping price is refused', async () => {
+test('pickup-only items can only be picked up, and shipping an item with no shipping price is refused', async () => {
   const env = await makeEnv(); const o = await buildOrder(env, { slug: 'photo-lighters' });
   assert.equal((await post(env, o, { delivery: 'ship', ...MEM })).status, 400);
-  const r = await post(env, o, local(o)); assert.equal(r.status, 303, await text(r));
+  const r = await post(env, o, { delivery: 'pickup' }); assert.equal(r.status, 303, await text(r));
+});
+
+// Her ruling 18 Dec 2026: fulfillment is shipping or free pickup. Delivery must never come back at checkout.
+test('no delivery option or delivery fee at checkout, and the pickup spot is the one in Settings', async () => {
+  const env = await makeEnv(); const o = await buildOrder(env);
+  const page = await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`));
+  assert.doesNotMatch(page, /value="local"|value="delivery"|funeral_home|service_date|I-240|local delivery/i, 'no delivery radio or fields');
+  assert.deepEqual([...page.matchAll(/name="delivery" value="(\w+)"/g)].map((m) => m[1]).sort(), ['pickup', 'ship']);
+  assert.match(page, /Free pickup: Walmart parking lot, 8400 US-64, Bartlett, TN 38133\. We text you a time when your order is ready\./);
+  for (const delivery of ['local', 'delivery', 'funeral_home']) {
+    const r = await post(env, o, { delivery, ...MEM, service_date: o.need, service_time: '10:00' });
+    assert.equal(r.status, 400, `${delivery} is refused`);
+  }
+  const row = await orderRow(env, o.pub); assert.equal(row.delivery, null); assert.equal(row.ship_cents, 0);
+  for (const path of ['/', '/shipping', '/terms', '/returns', '/privacy', '/shop/memorial-bundle', '/llms.txt']) {
+    const body = await text(await req(env, 'GET', path));
+    assert.doesNotMatch(body, /I-240|local delivery|deliver(ed)? locally|deliver locally|funeral home\./i, `${path} says nothing about local delivery`);
+  }
+  await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('pickup_address','Free pickup: 1 Test Lot, Bartlett, TN. We text you a time.')").run();
+  assert.match(await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`)), /Free pickup: 1 Test Lot, Bartlett, TN\. We text you a time\./);
+  assert.match(await text(await req(env, 'GET', '/shipping')), /1 Test Lot/);
 });

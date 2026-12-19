@@ -102,7 +102,7 @@ async function queue(ctx) {
     const left = o.need_by ? diffDays(o.need_by, today) : null;
     const cls = left === null ? '' : left < 0 ? 'late' : left <= 3 ? 'soon' : '';
     return html`<a class="qrow ${cls}" href="/admin/orders/${o.id}"><span class="when">${o.need_by ? html`<b>${pretty(o.need_by)}</b><small>${left < 0 ? 'past' : left === 0 ? 'today' : left + ' day' + (left === 1 ? '' : 's')}</small>` : html`<b>No date</b>`}</span>
-<span class="what"><b>${o.item_name || 'Order'}</b> <small>${o.public_id}${o.customer_name ? ' \u00b7 ' + o.customer_name : ''}${o.rush ? ' \u00b7 RUSH' : ''}${o.delivery === 'funeral_home' || o.delivery === 'local' ? ' \u00b7 local delivery' : ''}</small></span>
+<span class="what"><b>${o.item_name || 'Order'}</b> <small>${o.public_id}${o.customer_name ? ' \u00b7 ' + o.customer_name : ''}${o.rush ? ' \u00b7 RUSH' : ''}</small></span>
 <span class="chip">${stageLabel[o.stage] || o.stage}</span></a>`;
   };
   const todo = launchProblems(ctx.S);
@@ -143,7 +143,6 @@ async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const photos = files.filter((f) => f.kind === 'photo'), proofFiles = files.filter((f) => f.kind === 'proof');
   const left = o.need_by ? diffDays(o.need_by, today) : null;
   const ship = o.ship_json ? JSON.parse(o.ship_json) : null;
-  const local = o.local_json ? JSON.parse(o.local_json) : null;
   const canProof = Boolean(o.paid_at) && o.stage !== 'cancelled';
   const body = html`<p><a href="/admin">\u2190 Queue</a></p><h1>${o.item_name || 'Order'} <small>${o.public_id}</small></h1>
 ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
@@ -153,9 +152,7 @@ ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <p><b>Need by</b> ${o.need_by ? html`${prettyYear(o.need_by)} (${left < 0 ? 'past' : left + ' days'})` : 'none'}${o.rush ? ' \u00b7 RUSH' : ''}</p>
 <p><b>Customer</b> ${o.customer_name || ''} \u00b7 <a href="mailto:${o.email}">${o.email}</a>${o.phone ? ' \u00b7 ' + o.phone : ''}</p>
 <p><b>Getting it</b> ${deliveryLabel[o.delivery] || 'Not chosen yet'}</p>
-${o.funeral_home_name ? html`<p><b>Funeral home</b> ${o.funeral_home_name}${o.funeral_home_email ? ' \u00b7 ' + o.funeral_home_email : ''}</p>` : ''}
 ${ship ? html`<p><b>Ship to</b> ${ship.address || Object.values(ship).filter(Boolean).join(', ')}</p>` : ''}
-${local ? html`<p><b>Deliver to</b> ${local.line1}, ${local.city}, ${local.state} ${local.zip}<br><b>By</b> ${local.service_time} on ${prettyYear(local.service_date)}</p>` : ''}
 ${o.words ? html`<p><b>Words, exactly as typed</b></p><pre class="words">${o.words}</pre>` : ''}${o.notes ? html`<p><b>Request</b></p><pre class="words">${o.notes}</pre>` : ''}
 ${lines.map((l) => html`<p>${l.label}${l.option ? ' (' + l.option + ')' : ''} \u00d7 ${l.qty} \u00b7 ${money(l.line_cents)}</p>`)}
 ${o.tax_cents ? html`<p><b>Tennessee sales tax</b> ${money(o.tax_cents)} (included in the total)</p>` : ''}

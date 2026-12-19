@@ -40,13 +40,23 @@ export async function notifyOwner(env, S, { subject, body, kind, orderId }) {
   await sendEmail(env, { to: S.owner_email, subject, body, kind, orderId });
 }
 
+// "We got your request": the customer's own confirmation, queued in the outbox like every email. It promises only what is true
+// (we read it and reply with a price; nothing is charged yet) and never throws: with no email key it simply waits in the outbox.
+export async function requestReceived(ctx, order, { name, email, what, token }) {
+  try {
+    const link = `${ctx.url.origin}/order/${order.public_id}?t=${encodeURIComponent(token)}`;
+    await sendEmail(ctx.env, { to: email, kind: 'request-received', orderId: order.id, subject: `We got your request (${order.public_id})`,
+      body: `Hi ${name},\n\nWe got your request${what ? ` for ${what}` : ''}. Your reference is ${order.public_id}.\n\nWhat happens next: we read it and email you a price and what we need from you. Nothing has been charged, and nothing is made until you say yes to a price.\n\nYou can see your request here:\n${link}\n\nIf anything is wrong or you want to add something, just reply to this email.\n\n${ctx.S.store_name}` });
+  } catch { /* the request is already saved; the owner alert and the status page still work */ }
+}
+
 export const stageLabel = {
   draft: 'Not finished', awaiting_payment: 'Waiting for payment', paid: 'Paid',
   proof_sent: 'Proof sent', approved: 'Proof approved', in_production: 'Being made', ready: 'Ready',
   completed: 'Done', quote_requested: 'Quote requested', quote_sent: 'Quote sent', cancelled: 'Cancelled'
 };
 export const STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'completed'];
-export const deliveryLabel = { pickup: 'Pickup', ship: 'Shipped', local: 'Local delivery inside I-240', funeral_home: 'Delivered to the funeral home' };
+export const deliveryLabel = { pickup: 'Pickup', ship: 'Shipped' };
 export { json };
 // The one line printed on the back of every card (admin print sheet and the buyer's preview both use it).
 export const backSignoff = (sender, lovedOne) => `Written with love by ${sender || '\u2026'}, imagining a conversation with ${lovedOne}.`;

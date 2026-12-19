@@ -2,6 +2,7 @@ import { html, raw, redirect, formData, field, isEmail, clientIp } from '../lib/
 import { hit } from '../lib/db.js';
 import { sendEmail } from '../lib/email.js';
 import { page, htmlResponse } from '../lib/layout.js';
+import { pickupLine } from '../lib/delivery.js';
 
 import { POLICY_PAGES, getPolicy, renderPolicy } from '../lib/policies.js';
 
@@ -10,7 +11,7 @@ const policyPage = (slug, current) => async (ctx) => {
   const row = await getPolicy(ctx.env, slug);
   if (!row) return htmlResponse(page(ctx, { title: 'Not found', noindex: true, body: html`<h1>Page not found</h1>` }), 404);
   const r = renderPolicy(ctx.S, row);
-  return htmlResponse(page(ctx, { title: r.title, current, desc: r.title, body: html`<article class="prose policy"><h1>${r.title}</h1>${raw(r.htmlText)}</article>` }));
+  return htmlResponse(page(ctx, { title: r.title, current, desc: r.title, canonical: `/${slug}`, body: html`<article class="prose policy"><h1>${r.title}</h1>${raw(r.htmlText)}</article>` }));
 };
 
 function contactBody(ctx, { msg = '', sent = false, v = {} } = {}) {
@@ -23,7 +24,7 @@ ${msg ? html`<div class="notice error"><p>${msg}</p></div>` : ''}
 <div class="kv">
 ${mail ? html`<p>Email: <a href="mailto:${mail}">${mail}</a></p>` : ''}
 ${S.contact_phone ? html`<p>Text: ${S.contact_phone}</p>` : ''}
-${S.pickup_address ? html`<p>Pickup: ${S.pickup_address}</p>` : html`<p>Pickup in ${S.pickup_city || 'Memphis, Tennessee'}: we send the spot and time when your order is ready.</p>`}</div>
+<p>${pickupLine(S)}</p></div>
 <form method="post" action="/contact" class="contactform">
   <div class="field"><label for="c_name">Your name</label><input id="c_name" name="name" type="text" maxlength="120" required value="${v.name || ''}"></div>
   <div class="field"><label for="c_email">Your email (our reply goes here)</label><input id="c_email" name="email" type="email" maxlength="200" required value="${v.email || ''}"></div>
@@ -33,7 +34,7 @@ ${S.pickup_address ? html`<p>Pickup: ${S.pickup_address}</p>` : html`<p>Pickup i
 </form>`;
 }
 function contact(ctx) {
-  return htmlResponse(page(ctx, { title: 'Contact', current: 'contact', desc: `Contact ${ctx.S.store_name}: send a message about an order, a custom request or pickup.`, body: contactBody(ctx) }));
+  return htmlResponse(page(ctx, { title: 'Contact', current: 'contact', desc: `Contact ${ctx.S.store_name}: send a message about an order, a custom request or pickup.`, canonical: '/contact', body: contactBody(ctx) }));
 }
 async function contactPost(ctx) {
   const { env, S } = ctx;

@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   store_name: 'Taylor-Made Milestones',
   business_tagline: 'Made by hand for the moments you\u2019ll keep.',
   business_state: 'Tennessee',
-  pickup_address: '',              // she adds it in Settings; pages say "we send the pickup spot when your order is ready" until then
+  pickup_address: 'Free pickup: Walmart parking lot, 8400 US-64, Bartlett, TN 38133. We text you a time when your order is ready.',   // the one pickup sentence; every page reads it from here
   contact_phone: '',               // her text number; never in the repo
   contact_email: '',
   owner_email: '',                 // where order alerts and the 7 AM summary go
@@ -33,8 +33,7 @@ export const DEFAULT_SETTINGS = {
   rush_hot_pct: '50',              // when the date is within rush_hot_days of today (only reachable if rush_min_days is lowered to 1 or 0)
   rush_hot_min_cents: '2500',
   rush_hot_days: '2',
-  local_delivery_cents: '1500',    // local delivery inside I-240, including to a funeral home
-  tn_tax_pct: '9.75',              // Tennessee sales tax (Memphis/Shelby County combined rate), added to pickup, local delivery and Tennessee addresses
+  tn_tax_pct: '9.75',              // Tennessee sales tax (Memphis/Shelby County combined rate), added to pickup and Tennessee addresses
   card_mail_days: '3',             // cards are mailed within this many business days of payment
   ship_small_cents: '1000', ship_medium_cents: '1500', ship_large_cents: '2000',   // flat shipping by size class; pickup is free; tables and trays are quote-only
   labor_rate_cents: '2000', margin_single_pct: '50', margin_bulk_pct: '40', fee_pct: '2.9', fee_fixed_cents: '30', bulk_min_qty: '10',   // quote helper
@@ -83,7 +82,6 @@ export const NUM_SETTINGS = [
   { group: 'Shipping', key: 'ship_small_cents', label: 'Shipping, small items (dollars)', kind: 'dollars', min: 0, max: 200 },
   { group: 'Shipping', key: 'ship_medium_cents', label: 'Shipping, medium items (dollars)', kind: 'dollars', min: 0, max: 200 },
   { group: 'Shipping', key: 'ship_large_cents', label: 'Shipping, large items (dollars)', kind: 'dollars', min: 0, max: 200 },
-  { group: 'Shipping', key: 'local_delivery_cents', label: 'Local delivery inside I-240 (dollars)', kind: 'dollars', min: 0, max: 200 },
   { group: 'Shipping', key: 'card_mail_days', label: 'Cards are mailed within this many business days', kind: 'int', min: 1, max: 14 },
   { group: 'Shipping', key: 'tn_tax_pct', label: 'Tennessee sales tax (percent)', kind: 'pct', min: 0, max: 15 },
   { group: 'Shipping', key: 'bnpl_note_min_cents', label: 'Show pay-later on orders of at least (dollars)', kind: 'dollars', min: 0, max: 5000 },

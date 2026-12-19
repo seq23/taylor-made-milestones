@@ -21,6 +21,7 @@ export const POLICY_SLUGS = [...POLICY_PAGES.map((p) => p.slug), 'checkout', 'ch
 const D = (cents) => '$' + (Number(cents) / 100).toFixed(Number(cents) % 100 ? 2 : 0);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const mmdd = (v) => { const m = /^(\d{2})-(\d{2})$/.exec(String(v || '')); return m ? `${MONTHS[Number(m[1]) - 1]} ${Number(m[2])}` : String(v || ''); };
+import { pickupLine } from './delivery.js';
 export const publicEmail = (S) => S.contact_email || S.owner_email || '';
 const pct = (v) => `${Number(v)}%`;
 
@@ -31,11 +32,11 @@ export const TOKENS = [
   { key: 'card_line_name', from: (S) => S.card_line_name },
   { key: 'owner_email', from: (S) => publicEmail(S) },
   // Sentences built in code so a fact she has not entered yet leaves a clean sentence, never a blank or "(to be added)".
-  { key: 'operator_line', from: (S) => (S.tok_owner_legal_name ? `run by ${S.tok_owner_legal_name} in ${S.pickup_city || 'Tennessee'}` : `based in ${S.pickup_city || 'Tennessee'}`) },
+  { key: 'operator_line', from: (S) => (S.tok_owner_legal_name ? `run by ${S.tok_owner_legal_name} in Tennessee` : 'based in Tennessee') },
   { key: 'contact_how', from: (S) => (publicEmail(S) ? `at ${publicEmail(S)}` : 'through our [Contact page](/contact)') },
   { key: 'contact_block', from: (S) => [S.store_name, S.tok_mailing_address, publicEmail(S), S.contact_phone].filter(Boolean).join(', ') },
   { key: 'tax_percent', from: (S) => `${Number(S.tn_tax_pct)}%` },
-  { key: 'pickup_city', label: 'Pickup area', setting: 'pickup_city', default: 'Memphis, Tennessee' },
+  { key: 'pickup_line', from: (S) => pickupLine(S) },
   { key: 'rush_percent', from: (S) => pct(S.rush_pct) },
   { key: 'rush_minimum', from: (S) => D(S.rush_min_cents) },
   { key: 'rush_express_percent', from: (S) => pct(S.rush_hot_pct) },
@@ -69,8 +70,6 @@ export const TOKENS = [
   { key: 'report_days', label: 'Days after delivery or pickup to report a problem', default: '7' },
   { key: 'refund_business_days', label: 'Business days to send a refund', default: '7' },
   { key: 'pickup_hold_days', label: 'Days a finished order is held for pickup', default: '30' },
-  { key: 'local_delivery_fee', from: (S) => D(S.local_delivery_cents) },
-  { key: 'local_delivery_area', label: 'Local delivery area', default: 'inside I-240' },
   { key: 'ship_countries', label: 'Where you ship', default: 'the United States' },
   { key: 'card_cancel_minutes', label: 'Minutes a card can still be cancelled after approval', default: '60' },
   { key: 'card_mail_days', from: (S) => String(S.card_mail_days) },
