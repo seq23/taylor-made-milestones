@@ -7,3 +7,10 @@ ALTER TABLE card_designs ADD COLUMN print_json TEXT;
 ALTER TABLE card_designs ADD COLUMN rev INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE cards ADD COLUMN lang TEXT;
 ALTER TABLE cards ADD COLUMN design_rev INTEGER;
+-- Front desk (9b): a request Brittny takes by phone, text, Instagram or in person is entered by her as an order (kind quote).
+-- orders.source: where the request came from (the website when NULL). orders.remind_on: the day her morning email reminds her (YYYY-MM-DD);
+-- orders.reminded_at: when it did, so it reminds once. orders.sms_ok: the customer said it is fine to text them.
+ALTER TABLE orders ADD COLUMN source TEXT;
+ALTER TABLE orders ADD COLUMN remind_on TEXT;
+ALTER TABLE orders ADD COLUMN reminded_at TEXT;
+ALTER TABLE orders ADD COLUMN sms_ok INTEGER;

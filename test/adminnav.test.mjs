@@ -60,8 +60,9 @@ test('every old /admin URL still opens (no 404, no lost screen)', async () => {
   assert.equal(anon.status, 303); assert.equal(loc(anon), '/admin/login', 'signed-out visitors still go to sign in');
 });
 
+import { frontdeskRoutes } from '../src/routes/frontdesk.js';
 const PUBLIC_AUTH = /login|setup|forgot|reset|print-card/; // sign-in flow and the shared print stylesheet are not screens
-const routes = [...adminRoutes, ...allonaRoutes, ...productRoutes, ...homepageRoutes, ...pagetextRoutes, ...policyAdminRoutes, ...shipAdminRoutes, ...invoiceRoutes, ...designRoutes, ...cardlyRoutes].filter(([m, re]) => m === 'GET' && !PUBLIC_AUTH.test(re.source));
+const routes = [...adminRoutes, ...allonaRoutes, ...productRoutes, ...homepageRoutes, ...pagetextRoutes, ...policyAdminRoutes, ...shipAdminRoutes, ...invoiceRoutes, ...designRoutes, ...frontdeskRoutes, ...cardlyRoutes].filter(([m, re]) => m === 'GET' && !PUBLIC_AUTH.test(re.source));
 const allPaths = SCREENS.flatMap((s) => s.paths.map((p) => [s, p]));
 
 test('drift: every real GET admin route belongs to a listed screen', () => {

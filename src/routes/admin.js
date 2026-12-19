@@ -17,6 +17,7 @@ import { EDITABLE_TOKENS, tokenSettingKey } from '../lib/policies.js';
 import { buildInvoice, invoiceView, invoiceText, smsDigits, MAX_LINES } from '../lib/invoice.js';
 import { isTnAddress } from '../lib/delivery.js';
 import { CARRIERS, cleanTracking, trackingUrl, refundInFull } from '../lib/fulfil.js';
+import { quickTexts, remindForm, sourceLabel } from '../lib/frontdesk.js';
 
 const A = { admin: true, noindex: true, wide: true };
 const q = encodeURIComponent;
@@ -121,6 +122,7 @@ async function queue(ctx) {
 <span class="chip">${stageLabel[o.stage] || o.stage}</span></a>`;
   };
   return view(ctx, 'queue', 'Orders', html`<h1>Orders, soonest need-by first</h1>
+<p class="actions"><a class="btn" href="/admin/requests/new">+ New request</a> <a class="btn ghost" href="/admin/calendar">Calendar</a></p>
 ${waiting[0].n ? html`<p><a href="/admin/cards">${waiting[0].n} Heavenly Hello card${waiting[0].n === 1 ? '' : 's'} waiting to print or mail</a></p>` : ''}
 <div class="qlist">${results.length ? results.map(row) : html`<p>No open orders yet.</p>`}</div>`);
 }
@@ -205,8 +207,10 @@ function payLinkPanel(ctx, o) {
 <div class="actions"><button class="btn secondary" type="button" data-copy="plink">Copy link</button> ${d ? html`<a class="btn" href="sms:${d}?&body=${encodeURIComponent(body)}">Text it</a>` : html`<span class="small">No phone number on this order, so there is no Text button.</span>`}</div></section>`;
 }
 
+const FRONT_MSG = { entered: ['ok', 'Request added. It is on your Orders list and the calendar.'], 'remind-set': ['ok', 'Reminder set.'], 'remind-off': ['ok', 'Reminder cleared.'], 'remind-bad': ['err', 'Pick a reminder day of today or later.'] };
 async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const { env, today } = ctx;
+  if (!msg && FRONT_MSG[ctx.url.searchParams.get('m')]) [kind, msg] = FRONT_MSG[ctx.url.searchParams.get('m')];
   const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
   if (!o) return notFound(ctx);
   const { results: files } = await env.DB.prepare("SELECT * FROM files WHERE order_id=? AND deleted_at IS NULL ORDER BY kind, id").bind(o.id).all();
@@ -223,6 +227,7 @@ ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <div class="cols">
 <section class="panel"><h2>Order</h2><div class="kv">
 <p><b>Stage</b> ${stageLabel[o.stage] || o.stage}</p>
+<p><b>Came from</b> ${sourceLabel(o.source)}</p>
 <p><b>Need by</b> ${o.need_by ? html`${prettyYear(o.need_by)} (${left < 0 ? 'past' : left + ' days'})` : 'none'}${o.rush ? ' \u00b7 RUSH' : ''}</p>
 <p><b>Customer</b> ${o.customer_name || ''} \u00b7 ${o.email ? html`<a href="mailto:${o.email}">${o.email}</a>` : 'no email'}${o.phone ? html` \u00b7 <a href="tel:${smsDigits(o.phone) || o.phone}">${o.phone}</a>` : ''}</p>
 <p><b>Getting it</b> ${deliveryLabel[o.delivery] || 'Not chosen yet'}</p>
@@ -236,6 +241,7 @@ ${o.total_cents ? html`<p><b>Total</b> ${money(o.total_cents)} \u00b7 ${o.paid_a
 <section class="panel"><h2>Photos (${photos.length})</h2>
 <div class="proofimgs">${photos.map((f) => html`<a href="/admin/file/${f.id}" target="_blank"><img alt="${f.filename}" src="/admin/file/${f.id}">${f.low_res ? html`<small class="err">low resolution</small>` : ''}</a>`)}</div>
 ${photos.length ? html`<p><a class="btn" href="/admin/orders/${o.id}/zip">Download all photos (zip)</a></p>` : html`<p>No photos.</p>`}</section></div>
+${quickTexts(o, ctx.S)}${remindForm(o, today)}
 <section class="panel"><h2>Stage</h2>
 <form method="post" action="/admin/orders/${o.id}/stage" class="stagebtns">
 ${['in_production', 'ready', 'completed'].map((s) => html`<button class="btn" name="stage" value="${s}" type="submit" ${o.stage === s ? raw('disabled') : ''}>${stageLabel[s]}</button>`)}
@@ -262,7 +268,7 @@ ${invoiceForm(ctx, o, ship)}</section>` : ''}
 ${payLinkPanel(ctx, o)}
 <section class="panel"><h2>Notes (only you see these)</h2><form method="post" action="/admin/orders/${o.id}/notes"><div class="field"><label for="an" class="sr">Notes</label><textarea id="an" name="notes" maxlength="2000">${o.admin_notes || ''}</textarea></div><div class="actions"><button class="btn" type="submit">Save notes</button></div></form></section>
 <section class="panel"><h2>Approval log</h2>${log.length ? log.map((l) => html`<p class="small">${l.at} \u00b7 ${l.event}${l.name ? ' \u00b7 ' + l.name : ''}</p>`) : html`<p class="small">Nothing yet.</p>`}</section>`;
-  return view(ctx, 'queue', `Order ${o.public_id}`, body, msg && kind !== 'ok' ? 400 : 200);
+  return view(ctx, 'queue', `Order ${o.public_id}`, body, msg && kind !== 'ok' ? 400 : 200, ['/js/quicktexts.js']);
 }
 
 const TRANSITIONS = { in_production: ['approved'], ready: ['in_production', 'approved'], completed: ['ready', 'shipped'], cancelled: ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'quote_requested', 'quote_sent', 'awaiting_payment'] };

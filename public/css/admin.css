@@ -57,3 +57,12 @@ body.side-shop .adminbar{border-bottom-color:var(--rule)}
 .dz-box.off{display:none}
 .dz-mmrow{display:flex;flex-wrap:wrap;gap:8px} .dz-mmrow label{display:flex;flex-direction:column;font-size:.85rem} .dz-mmrow input{width:5.5em}
 .dz-prev{display:flex;gap:12px;flex-wrap:wrap} .dz-prev img{display:block;width:100%;max-width:200px;height:auto;border:1px solid var(--rule);border-radius:8px}
+/* Front desk: calendar of need-by dates */
+.cal{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-day{min-height:72px;border:1px solid var(--rule);border-radius:8px;padding:4px;font-size:.8rem;overflow:hidden}
+.cal-day.blank{border:0} .cal-day.past{opacity:.6} .cal-day.today{border-width:2px}
+.cal-n{display:block;font-weight:600}
+.cal-o,.cal-r{display:block;margin-top:2px;padding:2px 4px;border-radius:6px;text-decoration:none;line-height:1.2}
+.cal-o{background:var(--rule)} .cal-o.rush{font-weight:700} .cal-o small{display:block;opacity:.8}
+.cal-r{border:1px dashed currentColor}
+@media (max-width:560px){.cal{grid-template-columns:1fr}.cal-day.blank{display:none}.cal-day{min-height:0}}

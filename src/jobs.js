@@ -5,6 +5,7 @@ import { todayIn, hourIn, addDays, diffDays, pretty } from './lib/dates.js';
 import { notifyOwner, stageLabel } from './routes/common.js';
 import { nowIso, money } from './lib/util.js';
 import { runCardPrints } from './lib/cardprint.js';
+import { dueReminders, markReminded } from './lib/frontdesk.js';
 
 const DAY = 86400000;
 const isoDaysAgo = (now, n) => new Date(now.getTime() - n * DAY).toISOString();
@@ -94,8 +95,11 @@ export async function dailyBrief(env, S, now = new Date(), { force = false } = {
     const when = o.need_by ? `${pretty(o.need_by)}${left < 0 ? ' (PAST)' : left <= 3 ? ` (${left} day${left === 1 ? '' : 's'})` : ''}` : 'no date';
     return `- ${when}: ${o.public_id} ${o.item_name || ''}${o.customer_name ? ' for ' + o.customer_name : ''}, ${stageLabel[o.stage] || o.stage}${o.rush ? ', RUSH' : ''}`;
   });
-  const body = `Good morning. Here is ${pretty(today)}.\n\nPayments received in the last day: ${newPaid[0].n}\nCards waiting to print or mail: ${toMail[0].n}\n${waiting.length ? `Proofs waiting on a customer for 2+ days: ${waiting.map((w) => w.public_id).join(', ')}\n` : ''}\nOpen orders, soonest need-by first:\n${lines.join('\n') || '(none)'}\n\nOpen the shop: /admin`;
+  const remind = await dueReminders(env, today);
+  const remindText = remind.length ? `Reminders for today:\n${remind.map((o) => `- ${o.public_id} ${o.item_name || ''}${o.customer_name ? ' for ' + o.customer_name : ''}${o.need_by ? ', needed ' + pretty(o.need_by) : ''}`).join('\n')}\n\n` : '';
+  const body = `Good morning. Here is ${pretty(today)}.\n\n${remindText}Payments received in the last day: ${newPaid[0].n}\nCards waiting to print or mail: ${toMail[0].n}\n${waiting.length ? `Proofs waiting on a customer for 2+ days: ${waiting.map((w) => w.public_id).join(', ')}\n` : ''}\nOpen orders, soonest need-by first:\n${lines.join('\n') || '(none)'}\n\nOpen the shop: /admin`;
   await notifyOwner(env, S, { subject: `${S.store_name}: ${open.length} open order${open.length === 1 ? '' : 's'}, ${pretty(today)}`, body, kind: 'brief', orderId: null });
+  await markReminded(env, remind.map((o) => o.id));
   await setSetting(env, 'last_brief_date', today);
   await env.DB.prepare('INSERT INTO job_runs(job,ran_at,summary) VALUES(?,?,?)').bind('brief', nowIso(), `sent: ${open.length} open`).run();
   return { sent: true, open: open.length };
