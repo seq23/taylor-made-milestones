@@ -3,7 +3,7 @@
 // Without --upload it only writes <out dir>/library.sql and a checklist. With --upload it also puts every file in R2 through the
 // owner's wrangler wrapper (the CFB env var names it), remote, one at a time, a re-run overwrites with the same bytes.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { RUNWARE_CATALOG } from '../src/lib/runware-catalog.js';
 import { artKeys, librarySql } from '../src/lib/library.js';
@@ -27,10 +27,13 @@ console.log(`${files.length} files for ${RUNWARE_CATALOG.length} designs; SQL at
 if (!upload) process.exit(0);
 const cfb = process.env.CFB; if (!cfb) { console.error('set CFB to the wrangler wrapper path'); process.exit(2); }
 const bucket = process.env.R2_BUCKET || 'taylor-made-milestones-files';
-let done = 0; // putting the same bytes under the same key again is harmless, so a re-run just repeats
-for (const [p, key] of files) {
-  const r = spawnSync(cfb, ['r2', 'object', 'put', `${bucket}/${key}`, '--file', p, '--content-type', 'image/png', '--remote'], { encoding: 'utf8' });
-  if (r.status !== 0) { console.error('FAILED', key, (r.stderr || '').slice(-200)); process.exit(1); }
-  if (++done % 25 === 0) console.log(`uploaded ${done} `);
-}
+let done = 0, failed = 0, next = 0; // putting the same bytes under the same key again is harmless, so a re-run just repeats
+const run = (p, key) => new Promise((resolve) => {
+  const c = spawn(cfb, ['r2', 'object', 'put', `${bucket}/${key}`, '--file', p, '--content-type', 'image/png', '--remote'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let err = ''; c.stderr.on('data', (d) => { err = (err + d).slice(-200); });
+  c.on('close', (code) => resolve(code === 0 ? null : err));
+});
+const worker = async () => { while (next < files.length && !failed) { const [p, key] = files[next++]; let e = await run(p, key); for (let t = 0; e !== null && t < 3; t++) e = await run(p, key); /* a network blip: up to three more tries */ if (e !== null) { failed++; console.error('FAILED', key, e); } else if (++done % 25 === 0) console.log(`uploaded ${done}`); } };
+await Promise.all(Array.from({ length: Number(process.env.UPLOADS || 8) }, worker)); // eight at a time: one wrangler call per file is slow
+if (failed) process.exit(1);
 console.log(`R2 done: uploaded ${done}`);
