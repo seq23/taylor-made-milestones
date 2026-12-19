@@ -38,7 +38,7 @@ export function names(S) {
 
 // theme: 'heavenly' is the card line's own look (light only, own header and footer, heavenly.css). Everything else is the shop.
 export function page(ctx, { title, body, theme = '', wide = false, admin = false, side = '', noindex = false, current = '', scripts = [], desc = '', lead = '', canonical = '', image = '', jsonld = null, ogType = 'website', fullTitle = '' }) {
-  const docTitle = fullTitle || `${title} \u00b7 ${ctx.S.store_name}`;
+  const docTitle = fullTitle || `${title} \u00b7 ${theme === 'heavenly' ? ctx.S.card_line_name : ctx.S.store_name}`;
   const S = ctx.S;
   const L = hostLinks(ctx);
   const heavenly = theme === 'heavenly' && !admin;
