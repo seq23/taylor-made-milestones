@@ -188,3 +188,6 @@ a.card.card-line:hover{border-color:var(--pink-ink)}
 .service-band h2{color:var(--on-band);margin-top:0}
 .card-line-k{margin:0 0 2px;color:var(--pink-ink);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
 main.wide > ol, main.wide > p:not(.see-all), main.wide > h2:not(.home-h){max-width:720px}
+/* Phones: a shorter header and hero, so the first products show sooner; hero buttons never touch. */
+.hero-in > .btn{margin:0 8px 12px 0}
+@media (max-width:719px){.top-in{padding:8px var(--space-4)}.nav a{min-height:44px;padding:8px 10px}.nav a.nav-cards{padding:6px 14px;min-height:44px}.hero{padding:var(--space-6) var(--space-4) 32px}.hero h1{font-size:34px}.hero p{font-size:17px}}
