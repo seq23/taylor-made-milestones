@@ -3,11 +3,11 @@
   "week": "2026-W51",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-19T12:51:38.335Z",
-  "state": "running",
+  "generated_at": "2026-12-19T14:15:20.591Z",
+  "state": "slow",
   "published": 12,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
-  "pace": 12,
+  "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "ai_bot_hits": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
@@ -186,9 +186,10 @@
     "why": "held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data"
   },
   "notes": [
+    "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "NAMED NOTE [CAP_HELD_NO_DATA] cap held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data",
-    "BUILD distinct gate: 26 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")"
+    "BUILD: today's limit (3) already published",
+    "CHECK runs weekly in mode=slow; last ran 2026-12-19"
   ],
   "lanes": {
     "ratio": {
@@ -224,7 +225,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 5
+    "could_not_tell": 6
   },
   "comparison": {
     "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
@@ -233,5 +234,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": null
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50497633318"
 }
