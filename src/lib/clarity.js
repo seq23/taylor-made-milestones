@@ -23,10 +23,10 @@ export function clarityIdFor(url) {
   return id && clarityPathAllowed(url.pathname, url.search) ? id : '';
 }
 
-// Pages where the person types or sees something personal get data-clarity-mask on <main>: the card builder, the custom-order and contact
+// Pages where the person types or sees something personal get data-clarity-mask on <main>: the card builder, product pages (photo upload previews), the custom-order and contact
 // forms, and the checkout, order, proof and pay pages (belt and braces: Clarity is not loaded on the token ones at all).
 export function clarityMaskPath(pathname) {
-  return /^\/(cards\/.|custom|contact|checkout|order|proof|pay)/i.test(String(pathname || ''));
+  return /^\/(cards\/.|shop\/.|custom|contact|checkout|order|proof|pay)/i.test(String(pathname || ''));
 }
 
 // Only the pages Clarity is allowed on may carry its Content-Security-Policy opening.

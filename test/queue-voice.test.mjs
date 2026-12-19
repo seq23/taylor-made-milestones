@@ -7,8 +7,9 @@ import { SYSTEM_PROMPT, generateDraft, AiUnavailable } from '../src/lib/ai.js';
 const CARD = { loved_one: 'Grandma Example', recipient: 'Pat', recipient_calls_them: 'Nana', they_call_recipient: 'Patty', relationship: 'granddaughter', memories: 'Sunday pie', how_they_talked: 'soft', tone: 'gentle' };
 const reply = (turns) => ({ ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify({ turns }) }] }) });
 
-test('prompt: the loved one may speak in first person from Heaven, gently', () => {
-  assert.match(SYSTEM_PROMPT, /MAY speak in the first person, warmly and gently, as if from Heaven/);
+test('prompt: the loved one may speak in first person, gently, and from Heaven only in the warm and faith tones', () => {
+  assert.match(SYSTEM_PROMPT, /MAY speak in the first person, warmly and gently/);
+  assert.match(SYSTEM_PROMPT, /Only when faith_tone is "warm" or "faith" may they speak as if from Heaven/);
   assert.match(SYSTEM_PROMPT, /Keep the voice gentle/);
   assert.ok(!/No "I'm speaking to you from heaven"/.test(SYSTEM_PROMPT), 'the old ban on from-Heaven phrasing is gone');
 });

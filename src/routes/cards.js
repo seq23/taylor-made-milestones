@@ -4,7 +4,7 @@ import { page, htmlResponse, bannerHtml, flash, hostLinks, siteOrigin } from '..
 import { HH_PAGES } from '../lib/landing-content.js';
 import { occasionStatus, pretty } from '../lib/dates.js';
 import { cardPrice } from '../lib/pricing.js';
-import { generateDraft, AiUnavailable } from '../lib/ai.js';
+import { generateDraft, AiUnavailable, TONES, TONE_LABELS } from '../lib/ai.js';
 import { startCheckout, isLocalHost, testCheckoutAllowed } from '../lib/payments.js';
 import { hit } from '../lib/db.js';
 import { MAX_DRAFTS_PER_CARD, MAX_CARDS_PER_ORDER } from '../lib/config.js';
@@ -97,7 +97,7 @@ function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {
     <div class="field"><label for="m2">Something they always said or did</label><textarea id="m2" name="m2" maxlength="700">${v.m2 || ''}</textarea></div>
     <div class="field"><label for="m3">${sym ? 'What you want the person who is grieving to know' : 'What you wish you could tell them'}</label><textarea id="m3" name="m3" maxlength="700">${v.m3 || ''}</textarea></div>
     <div class="field"><label for="how_they_talked">How they talked (optional)</label><input id="how_they_talked" name="how_they_talked" type="text" maxlength="200" value="${v.how_they_talked || ''}" placeholder="Short sentences, teased a lot, called everyone honey"></div>
-    <div class="field"><label for="tone">Tone</label><select id="tone" name="tone"><option value="warm"${v.tone === 'warm' || !v.tone ? raw(' selected') : ''}>Warm and light</option><option value="faith"${v.tone === 'faith' ? raw(' selected') : ''}>Faith-filled</option><option value="gentle"${v.tone === 'gentle' ? raw(' selected') : ''}>Gentle and quiet</option></select></div>
+    <div class="field"><label for="tone">Tone</label><select id="tone" name="tone">${Object.entries(TONE_LABELS).map(([k, l]) => html`<option value="${k}"${(v.tone || 'warm') === k ? raw(' selected') : ''}>${l}</option>`)}</select></div>
   </fieldset>
   ${first ? html`<div class="field"><label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" value="${v.email || ''}" required><p class="help">We send your receipt here.</p></div>` : ''}
   ${st.pastCutoff ? html`<label class="check"><input type="checkbox" name="late" value="1" required><span>I understand ${occ.name} is ${pretty(st.date)} and this card may arrive after it.</span></label>` : ''}
@@ -121,7 +121,7 @@ async function readMemoryForm(fd) {
 async function createCard(ctx, order, occ, v, memories) {
   const n = await ctx.env.DB.prepare('SELECT COUNT(*) n FROM cards WHERE order_id=?').bind(order.id).first();
   const r = await ctx.env.DB.prepare("INSERT INTO cards(order_id,position,occasion_id,occasion_name,loved_one,recipient_calls_them,recipient,they_call_recipient,relationship,memories_json,tone,how_they_talked,recipient_minor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .bind(order.id, n.n + 1, occ.id, occ.name, v.loved_one, v.recipient_calls_them || null, v.recipient, v.they_call_recipient || null, v.relationship || null, JSON.stringify(memories), ['warm', 'faith', 'gentle'].includes(v.tone) ? v.tone : 'warm', v.how_they_talked || null, v.minor === '1' ? 1 : 0, nowIso()).run();
+    .bind(order.id, n.n + 1, occ.id, occ.name, v.loved_one, v.recipient_calls_them || null, v.recipient, v.they_call_recipient || null, v.relationship || null, JSON.stringify(memories), Object.hasOwn(TONES, v.tone) ? v.tone : 'warm', v.how_they_talked || null, v.minor === '1' ? 1 : 0, nowIso()).run();
   return r.meta.last_row_id;
 }
 
