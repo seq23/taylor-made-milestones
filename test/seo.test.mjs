@@ -25,7 +25,11 @@ test('sitemap lists shop pages on the shop host and only the card line\u2019s ow
   assert.match(s, /<loc>https:\/\/taylormademilestones\.com\/<\/loc>/); assert.match(s, /\/shop\/memorial-bundle<\/loc>/); assert.match(s, /\/terms<\/loc>/);
   assert.doesNotMatch(s, /\/admin|\/checkout|\/order|\/cards|heavenlyhello/);
   const c = await text(await req(env, 'GET', '/sitemap.xml', { origin: 'https://heavenlyhello.co' }));
-  assert.deepEqual([...c.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), ['https://heavenlyhello.co/', ...HH_PAGES.map((p) => `https://heavenlyhello.co/${p.slug}`)]);
+  const locs = [...c.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  // The search engine adds its own question pages under /questions/ as it publishes them; they must stay on the cards host.
+  const isQ = (u) => u.startsWith('https://heavenlyhello.co/questions/');
+  assert.deepEqual(locs.filter((u) => !isQ(u)), ['https://heavenlyhello.co/', ...HH_PAGES.map((p) => `https://heavenlyhello.co/${p.slug}`)]);
+  assert.ok(locs.every((u) => u.startsWith('https://heavenlyhello.co/')), 'only cards-host URLs in the cards sitemap');
 });
 
 test('sitemap leaves out inactive items and escapes what it prints', async () => {
