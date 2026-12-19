@@ -125,7 +125,7 @@ test('an uploaded (flat) design takes no photo: the finished picture prints whol
   const ref = 'u' + ins.meta.last_row_id; await seedArt(env, 'design/u/f.png');
   const c = await seed(env, { ref });
   await env.DB.prepare("INSERT INTO files(order_id,card_id,kind,r2_key,filename,content_type,bytes,created_at) VALUES(?,?,'card_photo','photo/x.jpg','x.jpg','image/jpeg',10,?)").bind(c.oid, c.id, '2026-01-01').run();
-  await env.R2.put('photo/x.jpg', new Uint8Array(readFileSync(new URL('../public/img/allona.jpg', import.meta.url))));
+  // the photo file is missing from storage: a finished picture has no photo spot, so this must not fail the card
   await pagesFor(env, await S(env), c.row);
   const front = calls[0];
   assert.ok(front.images['https://art.invalid/design-front'], 'the upload is the front'); assert.ok(!front.images['https://art.invalid/photo'], 'no photo is laid over a finished picture');
@@ -187,6 +187,9 @@ test('outage: the art file is missing or unreadable, the card prints with the dr
   assert.ok(!calls[0].images['https://art.invalid/design-front'], 'the front falls back to the drawn one');
   const note = await env.DB.prepare("SELECT detail_json FROM approval_log WHERE event='design_art_fallback' AND card_id=?").bind(c.id).first();
   assert.match(note.detail_json, /could not be read/);
+  const r2 = env.R2; env.R2 = { get: async () => { throw new Error('R2 is down'); }, put: r2.put.bind(r2) };
+  const down = await pagesFor(env, await S(env), c.row);
+  assert.equal(Object.keys(down).length, 4, 'storage down: still four pages, drawn'); env.R2 = r2;
   await env.R2.put(artKeys(MD).front, new Uint8Array([1, 2, 3]));   // junk, not a picture
   assert.equal((await loadDesignArt(env, c.row)).front, null, 'a file that is not a picture is not used');
   await env.R2.put(artKeys(MD).front, png(500, 500));               // a picture too small to print
@@ -339,11 +342,11 @@ test('Change design: a draft card can switch; an invalid pick keeps the current 
 
 test('another card on the same order picks its own design; the strip shows on the finish step and at checkout', async () => {
   const env = await mk();
-  const ids = idsOf(loc(await post(env, '/cards/new', { ...MEM, d: MD })));
+  const ids = idsOf(loc(await post(env, '/cards/new', { ...MEM, d: MD2 })));
   const add = await get(env, `/cards/${ids.pub}/add?t=${ids.t}`); assert.equal(add.status, 200); assert.match(loc(add) || await text(add), /design|Pick a design|Another card/i);
-  const second = await post(env, `/cards/${ids.pub}/add?t=${ids.t}`, { ...MEM, d: MD2 }); assert.equal(second.status, 303, (await text(second)).slice(0, 200));
+  const second = await post(env, `/cards/${ids.pub}/add?t=${ids.t}`, { ...MEM, d: MD }); assert.equal(second.status, 303, (await text(second)).slice(0, 200));
   const refs = (await env.DB.prepare('SELECT design_ref FROM cards WHERE order_id=(SELECT order_id FROM cards WHERE id=?) ORDER BY position').bind(ids.cid).all()).results.map((r) => r.design_ref);
-  assert.deepEqual(refs, [MD, MD2]);
+  assert.deepEqual(refs, [MD2, MD]);
   const words = { turn_0: 'TEST one', voice_0: 'loved_one', turn_1: 'TEST two', voice_1: 'living', turn_2: 'TEST three', voice_2: 'loved_one', turn_3: 'TEST four', voice_3: 'living' };
   assert.equal((await post(env, `/cards/${ids.pub}/${ids.cid}/save?t=${ids.t}`, words)).status, 303);
   const fin = await text(await get(env, `/cards/${ids.pub}/${ids.cid}/finish?t=${ids.t}`)); assert.match(fin, /Step 4 of 5/); assert.match(fin, /Change design/);
