@@ -80,7 +80,7 @@ ${picks.length ? html`<h2>Popular right now</h2><div class="catalog">${picks.map
 <p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>`;
   const desc = 'Custom funeral programs, memorial buttons, tribute tees, photo blankets and slates, plus senior banners and party decor. Pickup in Bartlett, TN or shipped. You approve a proof first.';
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: S.store_name, url: siteOrigin(ctx), description: desc, areaServed: 'Greater Memphis Area, TN', address: { '@type': 'PostalAddress', addressLocality: 'Bartlett', addressRegion: 'TN', addressCountry: 'US' } };
-  return htmlResponse(page(ctx, { title: 'Custom Memorial Shirts, Buttons and Keepsakes in Memphis', desc, canonical: '/', jsonld: org, lead, body, wide: true }));
+  return htmlResponse(page(ctx, { title: 'Memorial blankets, shirts and funeral programs in Memphis', fullTitle: 'Memorial blankets, shirts and funeral programs in Memphis | Taylor-Made Milestones', desc, canonical: '/', jsonld: org, lead, body, wide: true }));
 }
 
 export const SEASONS = { christmas: 'Christmas', valentines: 'Valentine\u2019s Day', 'mothers-day': 'Mother\u2019s Day', graduation: 'Graduation', memorial: 'Memorial', thanksgiving: 'Thanksgiving', football: 'Football season' };

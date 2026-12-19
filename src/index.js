@@ -14,12 +14,13 @@ import { productRoutes } from './routes/products.js';
 import { homepageRoutes } from './routes/homepage.js';
 import { legalRoutes } from './routes/legal.js';
 import { seoRoutes } from './routes/seo.js';
+import { landingRoutes } from './routes/landing.js';
 import { policyAdminRoutes } from './routes/policies-admin.js';
 import { allonaRoutes } from './routes/allona.js';
 import { runScheduled } from './jobs.js';
 import { clarityCsp } from './lib/clarity.js';
 
-const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...cardlyRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes];
+const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...cardlyRoutes, ...adminRoutes, ...productRoutes, ...homepageRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes, ...landingRoutes];
 
 // Microsoft Clarity (visitor recordings) is allowed only on pages that may load it (clarityCsp): never /admin, checkout, order or proof pages.
 export function securityHeaders(env, pathname = '', search = '') {
@@ -53,6 +54,9 @@ export async function handle(request, env, ctx0 = {}) {
   // www.<domain> is one address with the bare domain: send it there for good (search engines keep one copy).
   if (url.hostname.startsWith('www.')) return Response.redirect(`https://${url.hostname.slice(4)}${url.pathname}${url.search}`, 301);
   if (env.CARDS_HOST && url.hostname === env.CARDS_HOST && path === '/') path = '/cards';
+  // The card line has its own address: the shop's old /cards picker (only that exact page) moves there for good, so search engines keep one copy.
+  // Anything under /cards/ (a draft, a checkout, a link in an email already sent) keeps working on the shop's host.
+  if (env.CARDS_HOST && env.MAIN_HOST && url.hostname === env.MAIN_HOST && method === 'GET' && path === '/cards') return Response.redirect(`https://${env.CARDS_HOST}/`, 301);
   const hdrs = securityHeaders(env, path, url.search);
   const finish = (res) => { const r = new Response(res.body, res); for (const [k, v] of Object.entries(hdrs)) r.headers.set(k, v); return r; };
   try {

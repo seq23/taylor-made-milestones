@@ -37,7 +37,8 @@ export function names(S) {
 
 
 // theme: 'heavenly' is the card line's own look (light only, own header and footer, heavenly.css). Everything else is the shop.
-export function page(ctx, { title, body, theme = '', wide = false, admin = false, side = '', noindex = false, current = '', scripts = [], desc = '', lead = '', canonical = '', image = '', jsonld = null, ogType = 'website' }) {
+export function page(ctx, { title, body, theme = '', wide = false, admin = false, side = '', noindex = false, current = '', scripts = [], desc = '', lead = '', canonical = '', image = '', jsonld = null, ogType = 'website', fullTitle = '' }) {
+  const docTitle = fullTitle || `${title} \u00b7 ${ctx.S.store_name}`;
   const S = ctx.S;
   const L = hostLinks(ctx);
   const heavenly = theme === 'heavenly' && !admin;
@@ -52,11 +53,11 @@ export function page(ctx, { title, body, theme = '', wide = false, admin = false
   const out = html`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} · ${S.store_name}</title>
+<title>${docTitle}</title>
 ${desc ? html`<meta name="description" content="${desc}">` : ''}
 <meta name="color-scheme" content="${heavenly ? 'light' : 'light dark'}">
 ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''}
-${canonical && !noindex && !admin ? seoTags(ctx, { title: `${title} · ${S.store_name}`, desc, canonical, image, ogType, siteName: heavenly ? S.card_line_name : S.store_name }) : ''}
+${canonical && !noindex && !admin ? seoTags(ctx, { title: docTitle, desc, canonical, image, ogType, siteName: heavenly ? S.card_line_name : S.store_name }) : ''}
 ${jsonld && !noindex && !admin ? (Array.isArray(jsonld) ? jsonld : [jsonld]).map(ldBlock) : ''}
 ${raw(heavenly ? '<link rel="icon" href="/img/logo/hh-icon.svg" type="image/svg+xml"><link rel="icon" href="/img/logo/hh-icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/logo/hh-icon-180.png">' : '<link rel="icon" href="/img/logo/tmm-icon.svg" type="image/svg+xml"><link rel="icon" href="/img/logo/tmm-icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/logo/tmm-icon-180.png">')}
 <link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">${heavenly ? raw('<link rel="stylesheet" href="/css/heavenly.css">') : ''}${admin ? raw('<link rel="stylesheet" href="/css/admin.css">') : ''}

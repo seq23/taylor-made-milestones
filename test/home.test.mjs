@@ -59,7 +59,7 @@ test('home: both memorial tiles show 4 photos, three single tiles, new hero, tex
   const pop = h.slice(h.indexOf('Popular right now'));
   assert.deepEqual([...pop.slice(0, pop.indexOf('See everything')).matchAll(/href="\/shop\/([a-z0-9-]+)"/g)].map((m) => m[1]), ['memorial-buttons', 'funeral-bulk-tees', 'memorial-blanket', 'senior-banner']);
   assert.ok(!h.includes('Planning a service?'));
-  assert.match(h, /<title>Custom Memorial Shirts, Buttons and Keepsakes in Memphis · /);
+  assert.match(h, /<title>Memorial blankets, shirts and funeral programs in Memphis \| Taylor-Made Milestones<\/title>/);
   assert.match(h, /<meta name="description" content="Custom funeral programs, memorial buttons, tribute tees/);
 });
 

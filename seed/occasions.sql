@@ -1,3 +1,4 @@
+INSERT INTO occasions(slug,name,kind,rule,cutoff_days,active,sort) VALUES('sympathy','Someone who is grieving','generic',NULL,0,1,5);
 INSERT INTO occasions(slug,name,kind,rule,cutoff_days,active,sort) VALUES('valentines','Valentine''s Day','holiday','fixed:02-14',9,1,10);
 INSERT INTO occasions(slug,name,kind,rule,cutoff_days,active,sort) VALUES('easter','Easter','holiday','easter',9,1,20);
 INSERT INTO occasions(slug,name,kind,rule,cutoff_days,active,sort) VALUES('mothers-day','Mother''s Day','holiday','nth:5:0:2',9,1,30);

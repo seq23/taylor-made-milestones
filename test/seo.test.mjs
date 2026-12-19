@@ -1,4 +1,5 @@
 // What search engines and AI crawlers are told: robots, sitemap, llms.txt, canonical, Open Graph, JSON-LD and HSTS.
+import { HH_PAGES } from '../src/lib/landing-content.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnv, req, text, disposeAll } from './helper.mjs';
@@ -18,13 +19,13 @@ test('robots.txt blocks the private paths and names the sitemap on the real host
   assert.match(c, /^Sitemap: https:\/\/heavenlyhello\.co\/sitemap\.xml$/m);
 });
 
-test('sitemap lists shop pages on the shop host and only the card page on the cards host', async () => {
+test('sitemap lists shop pages on the shop host and only the card line\u2019s own pages on the cards host', async () => {
   const env = await makeEnv(HOSTS);
   const s = await text(await req(env, 'GET', '/sitemap.xml', { origin: SHOP }));
   assert.match(s, /<loc>https:\/\/taylormademilestones\.com\/<\/loc>/); assert.match(s, /\/shop\/memorial-bundle<\/loc>/); assert.match(s, /\/terms<\/loc>/);
   assert.doesNotMatch(s, /\/admin|\/checkout|\/order|\/cards|heavenlyhello/);
   const c = await text(await req(env, 'GET', '/sitemap.xml', { origin: 'https://heavenlyhello.co' }));
-  assert.deepEqual([...c.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), ['https://heavenlyhello.co/']);
+  assert.deepEqual([...c.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), ['https://heavenlyhello.co/', ...HH_PAGES.map((p) => `https://heavenlyhello.co/${p.slug}`)]);
 });
 
 test('sitemap leaves out inactive items and escapes what it prints', async () => {

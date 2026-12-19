@@ -1,5 +1,6 @@
 import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp } from '../lib/util.js';
-import { page, htmlResponse, bannerHtml, flash, hostLinks } from '../lib/layout.js';
+import { page, htmlResponse, bannerHtml, flash, hostLinks, siteOrigin } from '../lib/layout.js';
+import { HH_PAGES } from '../lib/landing-content.js';
 import { occasionStatus, pretty } from '../lib/dates.js';
 import { cardPrice } from '../lib/pricing.js';
 import { generateDraft, AiUnavailable } from '../lib/ai.js';
@@ -63,16 +64,25 @@ async function picker(ctx) {
 <section id="price"><h2>Price</h2>
 <ul class="hh-prices">${price(1, 'One card', S.card_price_1)}${price(2, 'Two cards', S.card_price_2)}${price(3, 'Three cards', S.card_price_3)}</ul>
 <p class="small">Printed on thick card stock and mailed in the United States by USPS First-Class within ${S.card_mail_days} business days, with no tracking. If it hasn\u2019t arrived in ${S.tok_card_lost_report_days || '21'} days, we reprint it free. Sales tax is added for Tennessee addresses. The words are drafted with AI from the memories you share, or you can write them yourself. You can edit every line. The AI is told to use only what you give it.</p></section>`;
-  return htmlResponse(page(ctx, { title: S.card_line_name, lead, body, ...HEAVEN, desc: 'Keepsake cards written from your memories.', canonical: hostLinks(ctx).offsite ? hostLinks(ctx).cards : (ctx.env.CARDS_HOST && ctx.url.hostname === ctx.env.CARDS_HOST ? '/' : '/cards') }));
+  const o = siteOrigin(ctx);
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'Organization', name: S.card_line_name, url: `${o}/`, parentOrganization: { '@type': 'Organization', name: S.store_name }, description: 'Sympathy and remembrance cards written from the sender\u2019s memories, drafted with AI, edited by the sender, printed and mailed in the United States.' },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: S.card_line_name, url: `${o}/` }
+  ];
+  const onHost = !!ctx.env.CARDS_HOST && ctx.url.hostname === ctx.env.CARDS_HOST || isLocalHost(ctx.url);
+  const guides = !onHost ? '' : html`<section id="guides"><h2>Reading for a hard time</h2><ul class="lp-guides">${HH_PAGES.map((g) => html`<li><a href="/${g.slug}">${g.h1}</a></li>`)}</ul></section>`;
+  return htmlResponse(page(ctx, { title: S.card_line_name, fullTitle: `Sympathy and remembrance cards mailed for you | ${S.card_line_name}`, lead, body: html`${body}${guides}`, ...HEAVEN, jsonld: ld, desc: 'A card for someone who is grieving, written from real memories. You edit every word, we print and mail it in the US. A gift from you, never their words.', canonical: hostLinks(ctx).offsite ? hostLinks(ctx).cards : (ctx.env.CARDS_HOST && ctx.url.hostname === ctx.env.CARDS_HOST ? '/' : '/cards') }));
 }
 
 function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {
   const st = occasionStatus(occ, ctx.today);
+  // The "Someone who is grieving" start is for a friend, neighbor or coworker who may not have known them well (panel D0).
+  const sym = occ.slug === 'sympathy';
   return html`${err ? flash('error', err) : ''}
 <form method="post" action="${action}" novalidate>
   <input type="hidden" name="o" value="${occ.slug}">
   <fieldset><legend>Who is it from, and for?</legend>
-    <div class="field"><label for="loved_one">The person you miss</label><input id="loved_one" name="loved_one" type="text" value="${v.loved_one || ''}" required><p class="help">Their first name, as you want it on the card.</p></div>
+    <div class="field"><label for="loved_one">${sym ? 'The person who died' : 'The person you miss'}</label><input id="loved_one" name="loved_one" type="text" value="${v.loved_one || ''}" required><p class="help">Their first name, as you want it on the card.</p></div>
     <div class="field"><label for="recipient_calls_them">What the card\u2019s reader called them</label><input id="recipient_calls_them" name="recipient_calls_them" type="text" value="${v.recipient_calls_them || ''}"><p class="help">For example Mom, Papa, Aunt Jo.</p></div>
     <div class="field"><label for="recipient">Who will get the card</label><input id="recipient" name="recipient" type="text" value="${v.recipient || ''}" required></div>
     <div class="field"><label for="they_call_recipient">What your loved one called them</label><input id="they_call_recipient" name="they_call_recipient" type="text" value="${v.they_call_recipient || ''}"><p class="help">A nickname, if there was one.</p></div>
@@ -80,10 +90,10 @@ function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {
     <label class="check"><input type="checkbox" name="minor" value="1" ${v.minor ? raw('checked') : ''}><span>The person who will get this card is under 18.</span></label>
   </fieldset>
   <fieldset><legend>Your memories</legend>
-    <p class="help">Only what you write here is used. Nothing is invented about them.</p>
-    <div class="field"><label for="m1">A memory you shared</label><textarea id="m1" name="m1" maxlength="700">${v.m1 || ''}</textarea></div>
+    <p class="help">${sym ? 'You do not need to have known them well. Write only what is true, and what you know. Nothing is invented about them.' : 'Only what you write here is used. Nothing is invented about them.'}</p>
+    <div class="field"><label for="m1">${sym ? 'A memory of them, or of what they meant to the person who is grieving' : 'A memory you shared'}</label><textarea id="m1" name="m1" maxlength="700">${v.m1 || ''}</textarea></div>
     <div class="field"><label for="m2">Something they always said or did</label><textarea id="m2" name="m2" maxlength="700">${v.m2 || ''}</textarea></div>
-    <div class="field"><label for="m3">What you wish you could tell them</label><textarea id="m3" name="m3" maxlength="700">${v.m3 || ''}</textarea></div>
+    <div class="field"><label for="m3">${sym ? 'What you want the person who is grieving to know' : 'What you wish you could tell them'}</label><textarea id="m3" name="m3" maxlength="700">${v.m3 || ''}</textarea></div>
     <div class="field"><label for="how_they_talked">How they talked (optional)</label><input id="how_they_talked" name="how_they_talked" type="text" maxlength="200" value="${v.how_they_talked || ''}" placeholder="Short sentences, teased a lot, called everyone honey"></div>
     <div class="field"><label for="tone">Tone</label><select id="tone" name="tone"><option value="warm"${v.tone === 'warm' || !v.tone ? raw(' selected') : ''}>Warm and light</option><option value="faith"${v.tone === 'faith' ? raw(' selected') : ''}>Faith-filled</option><option value="gentle"${v.tone === 'gentle' ? raw(' selected') : ''}>Gentle and quiet</option></select></div>
   </fieldset>
