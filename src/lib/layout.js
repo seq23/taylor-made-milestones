@@ -17,6 +17,18 @@ export function hostLinks(ctx) {
   return { cards: offsite ? `https://${domain}/` : '/cards', shop: (p) => `${main}${p}`, offsite };
 }
 
+// The one public address of this site, for canonical links, Open Graph and the sitemap: the card line's host is its own address;
+// on any other non-local host the main domain (MAIN_HOST) wins, so a workers.dev copy never competes with the real site.
+export function siteOrigin(ctx) {
+  const { env = {}, url } = ctx;
+  if (!url) return '';
+  if (isLocalHost(url) || (env.CARDS_HOST && url.hostname === env.CARDS_HOST)) return url.origin;
+  return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(env.MAIN_HOST || '') ? `https://${env.MAIN_HOST}` : url.origin;
+}
+
+// A JSON-LD block is data, not script, so the page's script-src 'self' does not touch it; "<" is escaped so no value can close the tag.
+const ldBlock = (obj) => raw(`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`);
+
 // Everything a page needs that comes from settings. The card line's name lives in settings only (card_line_*).
 export function names(S) {
   return { cardName: S.card_line_name, cardShort: S.card_line_short, cardDomain: S.card_line_domain, biz: S.store_name };
@@ -25,7 +37,7 @@ export function names(S) {
 const monogram = (S) => (S.store_name || 'T').trim().charAt(0).toUpperCase();
 
 // theme: 'heavenly' is the card line's own look (light only, own header and footer, heavenly.css). Everything else is the shop.
-export function page(ctx, { title, body, theme = '', wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '' }) {
+export function page(ctx, { title, body, theme = '', wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '', canonical = '', image = '', jsonld = null, ogType = 'website' }) {
   const S = ctx.S;
   const L = hostLinks(ctx);
   const heavenly = theme === 'heavenly' && !admin;
@@ -43,6 +55,8 @@ export function page(ctx, { title, body, theme = '', wide = false, admin = false
 ${desc ? html`<meta name="description" content="${desc}">` : ''}
 <meta name="color-scheme" content="${heavenly ? 'light' : 'light dark'}">
 ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''}
+${canonical && !noindex && !admin ? seoTags(ctx, { title: `${title} · ${S.store_name}`, desc, canonical, image, ogType, siteName: heavenly ? S.card_line_name : S.store_name }) : ''}
+${jsonld && !noindex && !admin ? (Array.isArray(jsonld) ? jsonld : [jsonld]).map(ldBlock) : ''}
 <link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">${heavenly ? raw('<link rel="stylesheet" href="/css/heavenly.css">') : ''}
 </head><body${heavenly ? raw(' class="heavenly"') : ''}>
 <a class="skip" href="#main">Skip to the page</a>
@@ -61,6 +75,13 @@ ${heavenly ? heavenFooter(S, L) : html`<footer class="band"><div class="in">
 ${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}
 </body></html>`;
   return out.toString();
+}
+
+function seoTags(ctx, { title, desc, canonical, image, ogType, siteName }) {
+  const url = /^https?:\/\//.test(canonical) ? canonical : `${siteOrigin(ctx)}${canonical}`;
+  const img = image ? (/^https?:\/\//.test(image) ? image : `${siteOrigin(ctx)}${image}`) : '';
+  return html`<link rel="canonical" href="${url}">
+<meta property="og:type" content="${ogType}"><meta property="og:title" content="${title}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${siteName}">${desc ? html`<meta property="og:description" content="${desc}">` : ''}${img ? html`<meta property="og:image" content="${img}">` : ''}`;
 }
 
 // The card line's own header: a wordmark, a small line back to the shop, and three links. No shop menu.

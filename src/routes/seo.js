@@ -1,0 +1,44 @@
+// robots.txt, sitemap.xml and llms.txt. Every address comes from siteOrigin (the host being asked), every fact from Settings.
+// The card line's host lists only its own pages; the shop's host never lists card pages.
+import { esc } from '../lib/util.js';
+import { siteOrigin } from '../lib/layout.js';
+import { POLICY_PAGES } from '../lib/policies.js';
+import { money } from '../lib/util.js';
+import { pickupLine } from '../lib/delivery.js';
+
+const BLOCKED = ['/admin', '/checkout', '/order', '/proof', '/webhooks', '/api', '/pay', '/test-checkout', '/cards/'];
+const onCards = (ctx) => !!ctx.env.CARDS_HOST && ctx.url.hostname === ctx.env.CARDS_HOST;
+const plain = (body, type) => new Response(body, { headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'public, max-age=3600' } });
+
+async function browseItems(env) {
+  const { results } = await env.DB.prepare('SELECT slug, name, blurb, kind, config_json FROM items WHERE active=1 ORDER BY sort, id').all();
+  return results.filter((i) => { try { return !JSON.parse(i.config_json || '{}').addon; } catch { return true; } });
+}
+
+function robots(ctx) {
+  const lines = ['User-agent: *', ...BLOCKED.map((p) => `Disallow: ${p}`), '', `Sitemap: ${siteOrigin(ctx)}/sitemap.xml`];
+  return plain(lines.join('\n') + '\n', 'text/plain');
+}
+
+async function sitemap(ctx) {
+  const o = siteOrigin(ctx);
+  const paths = onCards(ctx) ? ['/'] : ['/', '/shop', '/custom', '/contact', ...(await browseItems(ctx.env)).map((i) => `/shop/${i.slug}`), ...POLICY_PAGES.map((p) => p.path)];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `<url><loc>${esc(o + p)}</loc></url>`).join('\n')}\n</urlset>\n`;
+  return plain(xml, 'application/xml');
+}
+
+async function llms(ctx) {
+  const { S } = ctx; const o = siteOrigin(ctx);
+  if (onCards(ctx)) {
+    return plain(`# ${S.card_line_name}\n\n> Greeting cards with your own photos and words, printed and mailed by ${S.store_name}.\n\n- Make a card: ${o}/\n- Price: ${money(Number(S.card_price_1))} per card plus Tennessee sales tax for Tennessee addresses; we mail it by USPS First-Class.\n- AI can suggest a draft, and you approve every word.\n`, 'text/plain');
+  }
+  const items = await browseItems(ctx.env);
+  const list = items.filter((i) => i.kind !== 'quote').map((i) => `- [${i.name}](${o}/shop/${i.slug}): ${i.blurb}`).join('\n');
+  return plain(`# ${S.store_name}\n\n> ${S.business_tagline || 'Custom keepsakes, banners and party goods, designed with you.'}\n\nEvery order is made for you from your photos and words. We send a proof first, and nothing is made until you approve it.\n\n## How to order\n- Shop: ${o}/shop\n- Something else in mind: ${o}/custom\n- Questions: ${o}/contact\n\n## Fulfillment\n- ${pickupLine(S)}\n- Shipping is a flat rate by size, and Tennessee sales tax applies to pickup and Tennessee addresses.\n\n## Items\n${list}\n\n## Policies\n${POLICY_PAGES.map((p) => `- [${p.label}](${o}${p.path})`).join('\n')}\n`, 'text/plain');
+}
+
+export const seoRoutes = [
+  ['GET', /^\/robots\.txt$/, robots],
+  ['GET', /^\/sitemap\.xml$/, sitemap],
+  ['GET', /^\/llms\.txt$/, llms]
+];

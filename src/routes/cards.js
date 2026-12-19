@@ -1,5 +1,5 @@
 import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp } from '../lib/util.js';
-import { page, htmlResponse, bannerHtml, flash } from '../lib/layout.js';
+import { page, htmlResponse, bannerHtml, flash, hostLinks } from '../lib/layout.js';
 import { occasionStatus, pretty } from '../lib/dates.js';
 import { cardPrice } from '../lib/pricing.js';
 import { generateDraft, AiUnavailable } from '../lib/ai.js';
@@ -63,7 +63,7 @@ async function picker(ctx) {
 <section id="price"><h2>Price</h2>
 <ul class="hh-prices">${price(1, 'One card', S.card_price_1)}${price(2, 'Two cards', S.card_price_2)}${price(3, 'Three cards', S.card_price_3)}</ul>
 <p class="small">Printed on thick card stock and mailed in the United States by USPS First-Class within ${S.card_mail_days} business days, with no tracking. If it hasn\u2019t arrived in ${S.tok_card_lost_report_days || '21'} days, we reprint it free. Sales tax is added for Tennessee addresses. The words are drafted with AI from the memories you share, or you can write them yourself. You can edit every line. The AI is told to use only what you give it.</p></section>`;
-  return htmlResponse(page(ctx, { title: S.card_line_name, lead, body, ...HEAVEN, desc: 'Keepsake cards written from your memories.' }));
+  return htmlResponse(page(ctx, { title: S.card_line_name, lead, body, ...HEAVEN, desc: 'Keepsake cards written from your memories.', canonical: hostLinks(ctx).offsite ? hostLinks(ctx).cards : (ctx.env.CARDS_HOST && ctx.url.hostname === ctx.env.CARDS_HOST ? '/' : '/cards') }));
 }
 
 function memoryForm(ctx, occ, v = {}, err = null, action, first = true) {

@@ -6,7 +6,7 @@ import { CUSTOM_INVITE } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
 import { isDate } from '../lib/dates.js';
-import { itemBySlug, draftAuth, newDraft, notifyOwner } from './common.js';
+import { itemBySlug, draftAuth, newDraft, notifyOwner, requestReceived } from './common.js';
 import { loadFiles } from './store.js';
 
 export const CUSTOM_OCCASIONS = [['memorial', 'Memorial or funeral'], ['birthday', 'Birthday'], ['graduation', 'Graduation'], ['party', 'Party or event'], ['holiday', 'Holiday'], ['other', 'Something else']];
@@ -50,7 +50,7 @@ async function customGet(ctx) {
   const slug = ctx.url.searchParams.get('item');
   const it = slug ? await itemBySlug(ctx.env, slug) : null;
   const v = { what: it ? it.name : '', item: it ? it.slug : '' };
-  return htmlResponse(page(ctx, { title: 'Make something custom', current: 'custom', scripts: ['/js/upload.js'], body: customForm(ctx, v) }));
+  return htmlResponse(page(ctx, { title: 'Make something custom', current: 'custom', canonical: '/custom', desc: 'Tell us what you want made, and we reply with a price.', scripts: ['/js/upload.js'], body: customForm(ctx, v) }));
 }
 
 async function customPost(ctx) {
@@ -80,6 +80,7 @@ async function customPost(ctx) {
     .bind(base ? base.id : null, base ? base.name : v.what, v.name, v.email, v.phone, v.need_by, v.words, JSON.stringify(detail), now, order.id).run();
   await notifyOwner(env, S, { subject: `New custom request ${order.public_id}: ${v.what}`, kind: 'owner-alert', orderId: order.id,
     body: `${v.name} sent a custom request.\nItem: ${v.what} (${v.supply === 'we' ? 'you find it' : 'they bring their own'})\nNeed by: ${v.need_by}\nQuantity: ${qty}\nFor: ${v.occasion}\nColors: ${v.colors || 'none given'}\nBudget: ${v.budget || 'none given'}\nPhotos: ${files.length}\n\nWords:\n${v.words || '(none)'}\n\nOpen it in the admin: /admin/orders/${order.id}` });
+  await requestReceived(ctx, order, { name: v.name, email: v.email, what: base ? base.name : v.what, token: v.token });
   return redirect(`/order/${order.public_id}?t=${encodeURIComponent(v.token)}`);
 }
 

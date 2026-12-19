@@ -11,16 +11,18 @@ import { cardRoutes } from './routes/cards.js';
 import { adminRoutes } from './routes/admin.js';
 import { productRoutes } from './routes/products.js';
 import { legalRoutes } from './routes/legal.js';
+import { seoRoutes } from './routes/seo.js';
 import { policyAdminRoutes } from './routes/policies-admin.js';
 import { allonaRoutes } from './routes/allona.js';
 import { runScheduled } from './jobs.js';
 
-const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes];
+const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...policyAdminRoutes, ...allonaRoutes, ...legalRoutes, ...seoRoutes];
 
 export function securityHeaders(env) {
   const ts = env.TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
   return {
     'content-security-policy': `default-src 'self'; script-src 'self'${ts}; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src ${ts ? 'https://challenges.cloudflare.com' : "'none'"}; form-action 'self' https://checkout.stripe.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'`,
+    'strict-transport-security': 'max-age=31536000',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
     'x-frame-options': 'DENY',

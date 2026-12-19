@@ -1,15 +1,29 @@
 import { html, raw, money, clean, isEmail, toInt, json, redirect, formData, field, nowIso, esc } from '../lib/util.js';
-import { page, htmlResponse, bannerHtml, flash, hostLinks } from '../lib/layout.js';
+import { page, htmlResponse, bannerHtml, flash, hostLinks, siteOrigin } from '../lib/layout.js';
 import { needByCheck, priceLines, totals, rushFee, addonLines } from '../lib/pricing.js';
 import { prettyYear, addDays } from '../lib/dates.js';
 import { storeUpload } from '../lib/uploads.js';
 import { UPLOAD, CUSTOM_INVITE } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
-import { priceTag, itemBySlug, draftAuth, newDraft, notifyOwner } from './common.js';
+import { pickupLine } from '../lib/delivery.js';
+import { priceTag, itemBySlug, draftAuth, newDraft, notifyOwner, requestReceived } from './common.js';
 
 const lineFrom = (l) => (l.tiers?.length ? Math.min(...l.tiers.map((t) => t.cents)) : l.unit_cents * (l.qty_default ?? 1));
 const firstPrice = (cfg) => (cfg.lines || []).filter((l) => l.tiers?.length || (l.qty_min ?? 1) > 0 || l.qty_default > 0).reduce((s, l) => s + lineFrom(l), 0);
+// Product structured data from the item's own numbers: name, blurb, the price people see on the page, and "made to order" (nothing is in stock).
+// A quote-only item has no price, so it carries no offer rather than a made-up one.
+function productLd(ctx, item) {
+  const cfg = item.config;
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: item.name, description: item.blurb, url: `${siteOrigin(ctx)}/shop/${item.slug}`, brand: { '@type': 'Brand', name: ctx.S.store_name } };
+  if (item.photo_key) ld.image = `${siteOrigin(ctx)}/img/product/${item.slug}`;
+  if (item.kind === 'checkout' && !cfg.addon) {
+    const price = (firstPrice(cfg) / 100).toFixed(2);
+    const offer = { priceCurrency: 'USD', availability: 'https://schema.org/MadeToOrder', url: ld.url };
+    ld.offers = isFrom(cfg) ? { '@type': 'AggregateOffer', lowPrice: price, ...offer } : { '@type': 'Offer', price, ...offer };
+  }
+  return ld;
+}
 const isFrom = (cfg) => (cfg.lines || []).some((l) => l.tiers?.length > 1 || l.options?.some((o) => o.delta_cents)) || (cfg.lines || []).length > 1;
 // A product photo she uploaded, or a plain tile with the first letter until she adds one.
 export const thumb = (it) => it.photo_key ? html`<img class="thumb" src="/img/product/${it.slug}?v=${it.photo_key.slice(-6)}" alt="${it.name}" loading="lazy">` : html`<div class="thumb ph" role="img" aria-label="Photo coming soon">${String(it.name).charAt(0)}</div>`;
@@ -33,7 +47,7 @@ async function home(ctx) {
 </div></section>`;
   const body = html`
 ${picks.length ? html`<h2 class="home-h">Popular right now</h2><div class="catalog">${picks.map((i) => tile(S, i))}</div><p class="see-all"><a class="btn ghost" href="/shop">See everything we make</a></p>` : ''}
-<section class="service-band"><h2>Planning a service?</h2><p>We can deliver locally inside I-240, including to a funeral home, for ${money(Number(S.local_delivery_cents))}: memorial blankets, tables, buttons, ribbons and programs, made from the photos your family chooses.</p><a class="btn" href="/shop?season=memorial">See memorial keepsakes</a></section>
+<section class="service-band"><h2>Planning a service?</h2><p>Memorial blankets, tables, buttons, ribbons and programs, made from the photos your family chooses.</p><a class="btn" href="/shop?season=memorial">See memorial keepsakes</a></section>
 <div class="grid two">
   <a class="card" href="/shop?season=graduation"><h3>Graduation</h3><p>Senior banners, posters, outfits and party decor in your school colors.</p></a>
   <a class="card" href="/custom"><h3>Something else in mind?</h3><p>Weddings, birthdays, team colors, church events. Tell us what you are picturing and we will design it.</p></a>
@@ -46,7 +60,7 @@ ${picks.length ? html`<h2 class="home-h">Popular right now</h2><div class="catal
   <li><b>Pay at checkout and approve your proof.</b> Nothing is made until you check the names and dates and say yes.</li>
 </ol>
 <p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>`;
-  return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, lead, body, wide: true }));
+  return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, canonical: '/', jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: S.store_name, url: siteOrigin(ctx), description: S.business_tagline }, lead, body, wide: true }));
 }
 
 export const SEASONS = { christmas: 'Christmas', valentines: 'Valentine\u2019s Day', 'mothers-day': 'Mother\u2019s Day', graduation: 'Graduation', memorial: 'Memorial', thanksgiving: 'Thanksgiving', football: 'Football season' };
@@ -62,7 +76,7 @@ async function shop(ctx) {
     if (!rows.length) return '';
     return html`<h2 id="${c.slug}">${c.name}</h2><div class="catalog">${rows.map((i) => tile(S, i))}</div>`;
   });
-  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', wide: true, body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
+  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', canonical: '/shop', desc: 'Made-to-order keepsakes: blankets, tumblers, magnets, programs and more.', wide: true, body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
 }
 
 // One catalogue tile: photo, name, two-line blurb, price (or "Ask for a quote").
@@ -91,7 +105,7 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const rushLine = S.rush_open === '1'
     ? html`Rush is <b>open</b>: if you need it in fewer than ${item.lead_days} days, rush adds ${S.rush_pct}% (at least ${money(Number(S.rush_min_cents))}). A date that fits our normal ${item.lead_days} days costs nothing extra.`
     : html`Rush is <b>closed</b> right now. Dates that are at least ${item.lead_days} days out are fine.`;
-  const shipHint = isQuote ? '' : item.ship_class === 'pickup' ? html`<p class="small">Pickup in Memphis, or local delivery inside I-240 for ${money(Number(S.local_delivery_cents))}. We don\u2019t ship this item.</p>` : item.ship_class === 'quote' ? html`<p class="small">Pickup is free, and local delivery inside I-240 is ${money(Number(S.local_delivery_cents))}. For shipping, ask us and we send a price.</p>` : html`<p class="small">Pickup is free. Local delivery inside I-240 is ${money(Number(S.local_delivery_cents))}. Shipping is a flat ${money(Number(S['ship_' + item.ship_class + '_cents']))}. Tennessee sales tax is added where it applies.</p>`;
+  const shipHint = isQuote ? '' : item.ship_class === 'pickup' ? html`<p class="small">${pickupLine(S)} We don\u2019t ship this item.</p>` : item.ship_class === 'quote' ? html`<p class="small">${pickupLine(S)} For shipping, ask us and we send a price.</p>` : html`<p class="small">${pickupLine(S)} Shipping is a flat ${money(Number(S['ship_' + item.ship_class + '_cents']))}. Tennessee sales tax is added where it applies.</p>`;
   const christmas = !isQuote && (item.seasons || '').split(',').includes('christmas') ? christmasLine(S, item, ctx.today) : '';
   const lines = (cfg.lines || []).map((l) => {
     const q = v['qty_' + l.key] ?? l.qty_default ?? 1;
@@ -148,7 +162,7 @@ async function itemGet(ctx, slug) {
   let v = {}, files = [];
   const o = draft && t ? await draftAuth(ctx.env, draft, t) : null;
   if (o && o.stage === 'draft') { v = { draft, token: t, name: o.customer_name, email: o.email, phone: o.phone, words: o.words, notes: o.notes, need_by: o.need_by }; files = await loadFiles(ctx.env, o.id); }
-  return htmlResponse(page(ctx, { title: item.name, current: 'shop', scripts: ['/js/upload.js', '/js/needby.js'], body: itemForm(ctx, item, v, null, files) }));
+  return htmlResponse(page(ctx, { title: item.name, current: 'shop', canonical: `/shop/${item.slug}`, desc: item.blurb, image: item.photo_key ? `/img/product/${item.slug}` : '', ogType: 'product', jsonld: productLd(ctx, item), scripts: ['/js/upload.js', '/js/needby.js'], body: itemForm(ctx, item, v, null, files) }));
 }
 
 async function itemPost(ctx, slug) {
@@ -179,6 +193,7 @@ async function itemPost(ctx, slug) {
     await env.DB.prepare("UPDATE orders SET stage='quote_requested', customer_name=?, email=?, phone=?, need_by=?, notes=?, delivery=?, updated_at=? WHERE id=?")
       .bind(name, email, phone, nb, notes, item.kind === 'pickup_quote' ? 'pickup' : null, now, order.id).run();
     await notifyOwner(env, S, { subject: `New quote request ${order.public_id}: ${item.name}`, body: `${name} asked for a quote on ${item.name}.\nNeed by: ${nb || 'no date given'}\n\n${notes}\n\nOpen it in the admin: /admin/orders/${order.id}`, kind: 'owner-alert', orderId: order.id });
+    await requestReceived(ctx, order, { name, email, what: item.name, token: v.token });
     return redirect(`/order/${order.public_id}?t=${encodeURIComponent(v.token)}`);
   }
   const chk = needByCheck({ needBy: v.need_by, today: ctx.today, leadDays: item.lead_days, rushOpen: S.rush_open === '1', rushMinDays: toInt(S.rush_min_days, 2), maxDays: toInt(S.max_need_by_days, 365) });
