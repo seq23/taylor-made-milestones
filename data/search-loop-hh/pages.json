@@ -1,6 +1,94 @@
 {
   "schema": "search-loop-pages-v1",
-  "pages": [],
+  "pages": [
+    {
+      "slug": "how-to-sign-sympathy-card-to-friend",
+      "query": "how to sign sympathy card to friend",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 45,
+      "scores": {
+        "striking": 45,
+        "can_be_one": 13.2
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (13.2 < 15)"
+      ],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.08,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/hh/questions/how-to-sign-sympathy-card-to-friend/index.html",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "088091144013ca8de165796ae9092d3b6190c39e2bc601b0ddafa19d9acf8c49",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "what-to-write-in-a-flower-card-for-a-funeral",
+      "query": "what to write in a flower card for a funeral",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 45,
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/what-to-write-in-a-flower-card-for-a-funeral/index.html",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "76478bc50bab3e1000dac082b9d963109ddcac01464331ca4b04340bedbd0331",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://emilypost.com/advice/bereavement-questions-and-answers"
+      ],
+      "linked_from": [],
+      "checks": {}
+    }
+  ],
   "dropped": [
     {
       "query": "how to support a grieving friend",
@@ -82,6 +170,26 @@
     },
     {
       "query": "what to write in a sympathy card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
+      "route": "/a-card-for-a-widow-or-widower",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "A Card for a Widow or Widower: What to Write | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "how to send a sympathy card online",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a card for a funeral",
       "at": "2026-12-19",
       "url": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
       "route": "/a-card-for-a-widow-or-widower",

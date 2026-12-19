@@ -1,6 +1,151 @@
 {
   "schema": "search-loop-pages-v1",
-  "pages": [],
+  "pages": [
+    {
+      "slug": "what-to-put-on-a-memorial-table-at-a-wedding",
+      "query": "what to put on a memorial table at a wedding",
+      "lane": "striking",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
+      ],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/tmm/questions/what-to-put-on-a-memorial-table-at-a-wedding/index.html",
+      "route": "/questions/what-to-put-on-a-memorial-table-at-a-wedding/",
+      "url": "https://taylormademilestones.com/questions/what-to-put-on-a-memorial-table-at-a-wedding/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "6e967653928b3625100992ada3eeb66bee222dd87154148eca4cc3564b44d74d",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/bereavement-questions-and-answers"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "how-to-decorate-a-memorial-table",
+      "query": "how to decorate a memorial table",
+      "lane": "striking",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 13.2
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (13.2 < 15)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.08,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/tmm/questions/how-to-decorate-a-memorial-table/index.html",
+      "route": "/questions/how-to-decorate-a-memorial-table/",
+      "url": "https://taylormademilestones.com/questions/how-to-decorate-a-memorial-table/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "f3d95bf6f6df2cde00e6bc5b62e2b4bb2f27a2d357a707445355e56a21c23629",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "how to make a memorial table"
+      ]
+    },
+    {
+      "slug": "how-to-set-up-a-memorial-table",
+      "query": "how to set up a memorial table",
+      "lane": "striking",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
+      ],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/tmm/questions/how-to-set-up-a-memorial-table/index.html",
+      "route": "/questions/how-to-set-up-a-memorial-table/",
+      "url": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
+      "published_at": "2026-12-19",
+      "status": "live",
+      "hash": "cef479012adcc057f5619cb9503cb9933daed82517d1fb14a4108963d990c88d",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/preparing-for-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {}
+    }
+  ],
   "dropped": [
     {
       "query": "how to make a funeral program in google docs",
@@ -80,5 +225,16 @@
       ]
     }
   ],
-  "redirected": []
+  "redirected": [
+    {
+      "query": "how to make a memorial table",
+      "at": "2026-12-19",
+      "url": "https://taylormademilestones.com/questions/how-to-decorate-a-memorial-table/",
+      "route": "/questions/how-to-decorate-a-memorial-table/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to decorate a memorial table",
+      "stage": "search"
+    }
+  ]
 }

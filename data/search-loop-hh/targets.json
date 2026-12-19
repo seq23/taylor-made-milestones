@@ -4691,6 +4691,24 @@
   ],
   "strengthen": [
     {
+      "query": "what to write in a card for a funeral",
+      "page": "/a-card-for-a-widow-or-widower",
+      "url": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
+      "score": 45,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "how to send a sympathy card online",
+      "page": "/is-it-too-late-to-send-a-sympathy-card",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "score": 45,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
       "query": "what to write in a sympathy card",
       "page": "/a-card-for-a-widow-or-widower",
       "url": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",

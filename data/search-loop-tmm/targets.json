@@ -1282,5 +1282,15 @@
       ]
     }
   ],
-  "strengthen": []
+  "strengthen": [
+    {
+      "query": "how to make a memorial table",
+      "page": "/questions/how-to-decorate-a-memorial-table/",
+      "url": "https://taylormademilestones.com/questions/how-to-decorate-a-memorial-table/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    }
+  ]
 }
