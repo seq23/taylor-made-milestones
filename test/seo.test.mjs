@@ -43,7 +43,7 @@ test('sitemap leaves out inactive items and escapes what it prints', async () =>
 test('llms.txt states only facts from Settings and never mentions delivery we do not do', async () => {
   const env = await makeEnv(HOSTS);
   const t = await text(await req(env, 'GET', '/llms.txt', { origin: SHOP }));
-  assert.match(t, /Free pickup: Walmart parking lot, 8400 US-64, Bartlett, TN 38133/); assert.match(t, /\/shop\/memorial-bundle/); assert.match(t, /\/terms/);
+  assert.match(t, /Free pickup at a meeting spot \(not a store\): Walmart parking lot, 8400 US-64, Bartlett, TN 38133/); assert.match(t, /\/shop\/memorial-bundle/); assert.match(t, /\/terms/);
   assert.doesNotMatch(t, /I-240|local delivery|sample|to be added|\(\)/i);
   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('pickup_address','Free pickup: 1 Test Lot, Bartlett, TN. We text you a time.')").run();
   assert.match(await text(await req(env, 'GET', '/llms.txt', { origin: SHOP })), /1 Test Lot/);

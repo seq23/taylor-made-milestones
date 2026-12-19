@@ -16,8 +16,10 @@ export async function itemBySlug(env, slug) {
 export async function draftAuth(env, pub, token) {
   if (!pub || !token) return null;
   const o = await env.DB.prepare('SELECT * FROM orders WHERE public_id=?').bind(String(pub)).first();
-  if (!o || !o.draft_token_hash) return null;
-  if (!safeEqual(o.draft_token_hash, await tokenHash(token))) return null;
+  if (!o || (!o.draft_token_hash && !o.lookup_token_hash)) return null;
+  const h = await tokenHash(token);
+  // The first link, or the one "Find my order" emailed to the order's own address.
+  if (!(o.draft_token_hash && safeEqual(o.draft_token_hash, h)) && !(o.lookup_token_hash && safeEqual(o.lookup_token_hash, h))) return null;
   return o;
 }
 
@@ -52,10 +54,10 @@ export async function requestReceived(ctx, order, { name, email, what, token }) 
 
 export const stageLabel = {
   draft: 'Not finished', awaiting_payment: 'Waiting for payment', paid: 'Paid',
-  proof_sent: 'Proof sent', approved: 'Proof approved', in_production: 'Being made', ready: 'Ready',
+  proof_sent: 'Proof sent', approved: 'Proof approved', in_production: 'Being made', ready: 'Ready', shipped: 'Shipped',
   completed: 'Done', quote_requested: 'Quote requested', quote_sent: 'Quote sent', cancelled: 'Cancelled'
 };
-export const STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'completed'];
+export const STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'shipped', 'completed'];
 export const deliveryLabel = { pickup: 'Pickup', ship: 'Shipped' };
 export { json };
 // The one line printed on the back of every card (admin print sheet and the buyer's preview both use it).

@@ -16,6 +16,12 @@ export function needByCheck({ needBy, today, leadDays, rushOpen, rushMinDays, ma
   return { ok: false, rush: false, error: `We can\u2019t promise ${prettyYear(needBy)}. ${hint} You can text us if the date can\u2019t move.`, ...base };
 }
 
+// Shipped orders: making time plus the mail. True when, made on time, a mailed order could still land after the need-by date.
+export function shipMayBeLate({ needBy, today, makeDays, transitDays }) {
+  if (!needBy || !isDate(needBy)) return false;
+  return addDays(today, Math.max(0, makeDays) + Math.max(0, transitDays)) > needBy;
+}
+
 // Turn what the buyer chose into priced lines. Prices come from the item config in D1 only.
 export function priceLines(config, chosen) {
   const lines = [];

@@ -16,4 +16,6 @@ export const taxPct = (S) => { const v = Number(S.tn_tax_pct); return Number.isF
 // Tax on pickup and Tennessee shipping addresses; none on shipping elsewhere.
 export function taxFor(S, baseCents, taxable) { return taxable ? Math.round(baseCents * taxPct(S) / 100) : 0; }
 // The one pickup sentence. The owner edits it in Settings (pickup_address); every page and email reads it from there.
-export const pickupLine = (S) => String(S.pickup_address || '').trim() || `Free pickup in Tennessee. We text you a time when your order is ready.`;
+// Whatever Brittny types, it reads as a meeting spot, never as a place she works or a store (Sequoia 19 Dec 2026: the Walmart lot "reads lik thats where she works").
+export const pickupSpot = (S) => String(S.pickup_address || '').trim().replace(/^free\s+pickup\s*(at|:)?\s*/i, '');
+export const pickupLine = (S) => pickupSpot(S) ? `Free pickup at a meeting spot (not a store): ${pickupSpot(S)}` : `Free pickup in Tennessee. We text you a time when your order is ready.`;

@@ -117,3 +117,31 @@ export async function handleStripeEvent(env, event) {
   return await markPaid(env, pay.id, { providerPaymentId: s.payment_intent || null, expectCents: s.amount_total });
 }
 export async function linkTokenHash(token) { return sha256Hex('pay:' + token); }
+
+// Checkout health (her rule checkout-live, 18 Dec 2026): prove Stripe really opens a checkout page with the live key,
+// the same way a customer's order does (price_data line, hosted page), then expire it at once so nobody can pay it.
+// The result is kept 10 minutes so a public health URL cannot be used to spam Stripe. Down = ok:false, never a pass.
+// Docs: https://docs.stripe.com/api/checkout/sessions/create , https://docs.stripe.com/api/checkout/sessions/expire
+const PROBE_TTL_MS = 10 * 60 * 1000;
+export async function stripeCheckoutProbe(env, url, now = Date.now()) {
+  if (!stripeConfigured(env)) return testCheckoutAllowed(env, url) ? { ok: true, detail: 'local TEST checkout (no Stripe key here)' } : { ok: false, detail: 'Stripe key not set' };
+  try {
+    const row = await env.DB.prepare("SELECT value FROM settings WHERE key='health_stripe'").first();
+    const c = row ? JSON.parse(row.value) : null;
+    if (c && now - c.at < PROBE_TTL_MS) return { ok: c.ok, detail: c.detail, checked_at: new Date(c.at).toISOString(), cached: true };
+  } catch { /* no cache: probe */ }
+  const auth = { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' };
+  let ok = false, detail;
+  try {
+    const p = new URLSearchParams({ mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': '100', 'line_items[0][price_data][product_data][name]': 'Checkout health check (expired at once, never charged)', success_url: url.origin + '/', cancel_url: url.origin + '/', 'metadata[health]': '1' });
+    const res = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: auth, body: p });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.id || !String(data.url || '').startsWith('https://checkout.stripe.com/')) detail = `Stripe refused the checkout (${data?.error?.message || 'error ' + res.status})`;
+    else {
+      const ex = await fetch(`https://api.stripe.com/v1/checkout/sessions/${data.id}/expire`, { method: 'POST', headers: auth });
+      ok = true; detail = `checkout opened (${data.livemode ? 'live' : 'test'} mode)${ex.ok ? ', then expired' : ', expire failed (it lapses by itself in 24 hours)'}`;
+    }
+  } catch { detail = 'Stripe could not be reached'; }
+  try { await env.DB.prepare("INSERT INTO settings(key,value) VALUES('health_stripe',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify({ at: now, ok, detail })).run(); } catch { /* still answer */ }
+  return { ok, detail, checked_at: new Date(now).toISOString() };
+}

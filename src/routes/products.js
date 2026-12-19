@@ -56,6 +56,7 @@ ${err ? flash('error', err) : ''}
     <label class="check"><input type="radio" name="mode" value="tiers" ${mode === 'tiers' ? raw('checked') : ''}><span>Amounts, like 1 for $65, 2 for $120</span></label>
     <label class="check"><input type="radio" name="mode" value="quote" ${mode === 'quote' ? raw('checked') : ''}><span>Quote only (no price shown)</span></label>
     <div class="field"><label for="kind">If quote only</label><select id="kind" name="kind">${KINDS.slice(1).map(([k, l]) => html`<option value="${k}"${val('kind', it.kind) === k ? raw(' selected') : ''}>${l}</option>`)}</select></div>
+    <div class="field"><label for="from_price">If quote only: show "from" price (dollars, optional)</label><input id="from_price" name="from_price" inputmode="decimal" value="${val('from_price', cfg.from?.cents ? dollars(cfg.from.cents) : '')}"><label for="from_note">What the "from" price covers (optional)</label><input id="from_note" name="from_note" maxlength="120" value="${val('from_note', cfg.from?.note || '')}"><p class="help">Customers see "from $X" and still ask for a quote; the exact price is yours.</p></div>
     <div class="field"><label for="price">One price (dollars)</label><input id="price" name="price" inputmode="decimal" value="${val('price', line.unit_cents ? dollars(line.unit_cents) : '')}"></div>
     <div class="field"><label for="tiers">Amounts, one per line: how many | total dollars</label><textarea id="tiers" name="tiers" placeholder="1 | 65&#10;2 | 120&#10;3 | 165">${tiersText}</textarea></div>
     <div class="field"><label for="options">Sizes or styles (one price only), one per line: name | extra dollars</label><textarea id="options" name="options" placeholder="Small | 0&#10;Large | +15">${optText}</textarea></div>
@@ -86,7 +87,11 @@ async function editGet(ctx, id) {
 
 // Parse the price part of the form into the item's lines. Returns { error } or { kind, lines }.
 export function parsePricing(v) {
-  if (v.mode === 'quote') return { kind: KINDS.some(([k]) => k === v.kind && k !== 'checkout') ? v.kind : 'quote', lines: [] };
+  if (v.mode === 'quote') {
+    const fp = String(v.from_price || '').trim(); const fc = fp === '' ? null : dollarsToCents(fp);
+    if (fp !== '' && (fc === null || fc <= 0 || fc > 1000000)) return { error: 'The "from" price must be a dollar amount like 25 or 155, or left empty.' };
+    return { kind: KINDS.some(([k]) => k === v.kind && k !== 'checkout') ? v.kind : 'quote', lines: [], from: fc ? { cents: fc, note: String(v.from_note || '').trim().slice(0, 120) } : null };
+  }
   const optLines = String(v.options || '').split('\n').map((l) => l.trim()).filter(Boolean);
   const options = [];
   for (const [i, l] of optLines.entries()) {
@@ -116,7 +121,7 @@ export function parsePricing(v) {
 async function save(ctx, id) {
   const { env } = ctx;
   const fd = await formData(ctx.request);
-  const v = Object.fromEntries(['name', 'category', 'blurb', 'mode', 'kind', 'price', 'tiers', 'options', 'lead_days'].map((k) => [k, clean(fd.get(k), k === 'tiers' || k === 'options' ? 2000 : 500)]));
+  const v = Object.fromEntries(['name', 'category', 'blurb', 'mode', 'kind', 'price', 'tiers', 'options', 'lead_days', 'from_price', 'from_note'].map((k) => [k, clean(fd.get(k), k === 'tiers' || k === 'options' ? 2000 : 500)]));
   const old = id ? await loadItem(env, id) : null;
   if (id && !old) return redirect('/admin/products');
   const C = await cats(env);
@@ -127,9 +132,10 @@ async function save(ctx, id) {
   const lead = toInt(v.lead_days, -1); if (lead < 0 || lead > 120) return again('Days needed must be 0 to 120.');
   const pr = parsePricing(v); if (pr.error) return again(pr.error);
   for (const l of pr.lines) l.label = v.name;
+  const cfgFrom = pr.from || null; // set only for quote items; a priced item never keeps an old "from" 
   const SHIP = ['small', 'medium', 'large', 'quote', 'pickup'];
   const shipClass = SHIP.includes(fd.get('ship_class')) ? fd.get('ship_class') : 'small', heavy = fd.get('heavy') === '1' ? 1 : 0;
-  const cfg = { ...(old?.config || {}), addon: fd.get('addon') === '1', lines: pr.lines, photos_required: fd.get('photos_required') === '1', words_required: fd.get('words_required') === '1', min_px: old?.config?.min_px || 800 };
+  const cfg = { ...(old?.config || {}), addon: fd.get('addon') === '1', lines: pr.lines, from: cfgFrom, photos_required: fd.get('photos_required') === '1', words_required: fd.get('words_required') === '1', min_px: old?.config?.min_px || 800 };
   const seasons = SEASON_KEYS.filter((k) => fd.get('season_' + k) === '1').join(',');
   let photoKey = old?.photo_key ?? null, realKey = old?.real_photo_key ?? null;
   const put = await putProductPhoto(env, fd.get('photo'));

@@ -67,7 +67,7 @@ test('no delivery option or delivery fee at checkout, and the pickup spot is the
   const page = await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`));
   assert.doesNotMatch(page, /value="local"|value="delivery"|funeral_home|service_date|I-240|local delivery/i, 'no delivery radio or fields');
   assert.deepEqual([...page.matchAll(/name="delivery" value="(\w+)"/g)].map((m) => m[1]).sort(), ['pickup', 'ship']);
-  assert.match(page, /Free pickup: Walmart parking lot, 8400 US-64, Bartlett, TN 38133\. We text you a time when your order is ready\./);
+  assert.match(page, /Free pickup at a meeting spot \(not a store\): Walmart parking lot, 8400 US-64, Bartlett, TN 38133\. We text you a time when your order is ready\./);
   for (const delivery of ['local', 'delivery', 'funeral_home']) {
     const r = await post(env, o, { delivery, ...MEM, service_date: o.need, service_time: '10:00' });
     assert.equal(r.status, 400, `${delivery} is refused`);
@@ -78,6 +78,44 @@ test('no delivery option or delivery fee at checkout, and the pickup spot is the
     assert.doesNotMatch(body, /I-240|local delivery|deliver(ed)? locally|deliver locally|funeral home\./i, `${path} says nothing about local delivery`);
   }
   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('pickup_address','Free pickup: 1 Test Lot, Bartlett, TN. We text you a time.')").run();
-  assert.match(await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`)), /Free pickup: 1 Test Lot, Bartlett, TN\. We text you a time\./);
+  assert.match(await text(await req(env, 'GET', `/checkout/${o.pub}?t=${o.t}`)), /Free pickup at a meeting spot \(not a store\): 1 Test Lot, Bartlett, TN\. We text you a time\./);
   assert.match(await text(await req(env, 'GET', '/shipping')), /1 Test Lot/);
+});
+
+// Sequoia 19 Dec 2026: the Walmart lot "reads lik thats where she works". Whatever Brittny types in Settings, it reads as a meeting spot.
+import { pickupLine as pl } from '../src/lib/delivery.js';
+test('the pickup line always reads as a meeting spot, never a workplace, with or without her own "Free pickup:" prefix', () => {
+  for (const v of ['Walmart parking lot, 8400 US-64, Bartlett, TN 38133', 'Free pickup: Walmart parking lot, 8400 US-64, Bartlett, TN 38133']) {
+    const line = pl({ pickup_address: v });
+    assert.match(line, /^Free pickup at a meeting spot \(not a store\): Walmart parking lot/);
+    assert.ok(!/Free pickup:.*Free pickup/i.test(line), 'no doubled prefix');
+  }
+});
+
+// Hostile review 19 Dec 2026: a date 3 days out passed with shipping, with no word that the mail takes days too.
+test('checkout warns when a shipped order may land after the need-by date, and needs "ship it anyway" to go on; a far date is not warned', async () => {
+  const env = await makeEnv();
+  await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ship_transit_days','20') ON CONFLICT(key) DO UPDATE SET value='20'").run();
+  const ship = { delivery: 'ship', agree: '1', addr_line1: '1 Example Way', addr_city: 'Memphis', addr_state: 'TN', addr_zip: '38103' };
+  const near = await buildOrder(env, { needInDays: 7 });
+  const page = await text(await req(env, 'GET', `/checkout/${near.pub}?t=${near.t}`));
+  assert.match(page, /may arrive after/);
+  const refused = await req(env, 'POST', `/checkout/${near.pub}`, { form: { t: near.t, ...ship } });
+  assert.equal(refused.status, 400); assert.match(await text(refused), /Ship it anyway/);
+  const ok = await req(env, 'POST', `/checkout/${near.pub}`, { form: { t: near.t, ...ship, late_ok: '1' } });
+  assert.equal(ok.status, 303, 'with the tick it goes on to pay');
+  const pick = await buildOrder(env, { needInDays: 7 });
+  assert.equal((await req(env, 'POST', `/checkout/${pick.pub}`, { form: { t: pick.t, delivery: 'pickup', agree: '1' } })).status, 303, 'pickup is never held');
+  const far = await buildOrder(env, { needInDays: 60 });
+  assert.doesNotMatch(await text(await req(env, 'GET', `/checkout/${far.pub}?t=${far.t}`)), /may arrive after/);
+  assert.equal((await req(env, 'POST', `/checkout/${far.pub}`, { form: { t: far.t, ...ship } })).status, 303);
+});
+
+// Sequoia 19 Dec 2026: "some things have ask for a quote the first option". On a priced item, checkout is the one button; customizing is a small link.
+test('a priced product page has one main button, Continue to checkout; customizing is a small link, not a button', async () => {
+  const env = await makeEnv();
+  const p = await text(await req(env, 'GET', '/shop/memorial-blanket'));
+  assert.match(p, /<button class="btn" type="submit">Continue to checkout/);
+  assert.doesNotMatch(p, /class="btn[^"]*" href="\/custom\?item=/, 'no button-styled customize link');
+  assert.match(p, /Ask us to customize it<\/a>/);
 });

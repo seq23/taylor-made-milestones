@@ -16,6 +16,7 @@ import { SIDES, SCREENS, tabsFor, byKey, sideOf, otherSide } from '../lib/admins
 import { EDITABLE_TOKENS, tokenSettingKey } from '../lib/policies.js';
 import { buildInvoice, invoiceView, invoiceText, smsDigits, MAX_LINES } from '../lib/invoice.js';
 import { isTnAddress } from '../lib/delivery.js';
+import { CARRIERS, cleanTracking, trackingUrl, refundInFull } from '../lib/fulfil.js';
 
 const A = { admin: true, noindex: true, wide: true };
 const q = encodeURIComponent;
@@ -216,6 +217,7 @@ async function orderGet(ctx, id, msg = null, kind = 'ok') {
   const left = o.need_by ? diffDays(o.need_by, today) : null;
   const ship = o.ship_json ? JSON.parse(o.ship_json) : null;
   const canProof = Boolean(o.paid_at) && o.stage !== 'cancelled';
+  const needsRefund = Boolean(o.paid_at) && !o.refunded_at && o.stage !== 'cancelled';
   const body = html`<p><a href="/admin/orders">\u2190 Orders</a></p><h1>${o.item_name || 'Order'} <small>${o.public_id}</small></h1>
 ${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <div class="cols">
@@ -237,8 +239,17 @@ ${photos.length ? html`<p><a class="btn" href="/admin/orders/${o.id}/zip">Downlo
 <section class="panel"><h2>Stage</h2>
 <form method="post" action="/admin/orders/${o.id}/stage" class="stagebtns">
 ${['in_production', 'ready', 'completed'].map((s) => html`<button class="btn" name="stage" value="${s}" type="submit" ${o.stage === s ? raw('disabled') : ''}>${stageLabel[s]}</button>`)}
-<button class="linkbtn" name="stage" value="cancelled" type="submit">Cancel this order</button></form>
-<p class="small">Payment is marked paid only by the payment itself, never by a button here.</p></section>
+${needsRefund ? '' : html`<button class="linkbtn" name="stage" value="cancelled" type="submit">Cancel this order</button>`}</form>
+${o.tracking_number ? html`<p><b>Shipped</b> ${CARRIERS[o.carrier] || o.carrier} <a href="${trackingUrl(o.carrier, o.tracking_number)}" target="_blank" rel="noopener">${o.tracking_number}</a>${o.shipped_at ? ' \u00b7 ' + prettyYear(o.shipped_at.slice(0, 10)) : ''}</p>` : ''}
+${o.delivery === 'ship' && ['in_production', 'ready', 'shipped'].includes(o.stage) ? html`<form method="post" action="/admin/orders/${o.id}/shipped" class="shipform">
+<div class="field half"><label for="carrier">Carrier</label><select id="carrier" name="carrier">${Object.entries(CARRIERS).map(([k, v]) => html`<option value="${k}"${o.carrier === k ? raw(' selected') : ''}>${v}</option>`)}</select></div>
+<div class="field half"><label for="trk">Tracking number</label><input id="trk" name="tracking" maxlength="60" autocomplete="off" value="${o.tracking_number || ''}" required></div>
+<div class="actions"><button class="btn" type="submit">${o.tracking_number ? 'Fix the tracking number and email it again' : 'Mark shipped and email the tracking link'}</button></div></form>` : ''}
+${needsRefund ? html`<form method="post" action="/admin/orders/${o.id}/refund" class="refundform">
+<div class="field check"><label><input type="checkbox" name="confirm" value="1" required> Yes, cancel this order and refund ${money(o.total_cents || 0)} in full to the customer's card</label></div>
+<div class="actions"><button class="linkbtn" type="submit">Cancel and refund in full</button></div></form>` : ''}
+${o.refunded_cents ? html`<p><b>Refunded</b> ${money(o.refunded_cents)}${o.refunded_at ? ' \u00b7 ' + prettyYear(o.refunded_at.slice(0, 10)) : ''}</p>` : ''}
+<p class="small">Payment is marked paid only by the payment itself, never by a button here. A refund goes back through Stripe, and the customer is emailed.</p></section>
 <section class="panel"><h2>Proof</h2>
 ${proofs.map((p) => html`<p><b>Version ${p.version}</b> \u00b7 ${p.status}${p.approved_name ? ` \u00b7 approved by ${p.approved_name} ${p.approved_at}` : ''}${p.changes_text ? html`<br>Changes asked: ${p.changes_text}` : ''}</p>`)}
 ${canProof ? html`<form method="post" action="/admin/orders/${o.id}/proof" enctype="multipart/form-data">
@@ -254,17 +265,53 @@ ${payLinkPanel(ctx, o)}
   return view(ctx, 'queue', `Order ${o.public_id}`, body, msg && kind !== 'ok' ? 400 : 200);
 }
 
-const TRANSITIONS = { in_production: ['approved'], ready: ['in_production', 'approved'], completed: ['ready'], cancelled: ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'quote_requested', 'quote_sent', 'awaiting_payment'] };
+const TRANSITIONS = { in_production: ['approved'], ready: ['in_production', 'approved'], completed: ['ready', 'shipped'], cancelled: ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'quote_requested', 'quote_sent', 'awaiting_payment'] };
 async function stagePost(ctx, id) {
   const o = await ctx.env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(toInt(id)).first();
   if (!o) return notFound(ctx);
   const want = String((await formData(ctx.request)).get('stage') || '');
   // Never a money stage from here: paid states change only through a payment.
   if (!TRANSITIONS[want]) return orderGet(ctx, id, 'That stage can\u2019t be set by hand.', 'err');
+  // A paid order is cancelled only through the refund form, so no paid order is left cancelled and unrefunded.
+  if (want === 'cancelled' && o.paid_at && !o.refunded_at) return orderGet(ctx, id, 'This order is paid. Use \u201cCancel and refund in full\u201d so the customer gets their money back.', 'err');
   if (!TRANSITIONS[want].includes(o.stage)) return orderGet(ctx, id, want === 'in_production' ? 'The customer has not approved a proof yet.' : `Can\u2019t move from \u201c${stageLabel[o.stage] || o.stage}\u201d to \u201c${stageLabel[want]}\u201d.`, 'err');
   const now = nowIso();
   await ctx.env.DB.prepare("UPDATE orders SET stage=?, completed_at=CASE WHEN ?='completed' THEN COALESCE(completed_at, ?) ELSE completed_at END, updated_at=? WHERE id=?").bind(want, want, now, now, o.id).run();
   return redirect(`/admin/orders/${o.id}`);
+}
+async function shippedPost(ctx, id) {
+  const { env, S } = ctx;
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
+  if (!o) return notFound(ctx);
+  if (o.delivery !== 'ship' || !['in_production', 'ready', 'shipped'].includes(o.stage)) return orderGet(ctx, id, 'Only an order being shipped, once it is made, can be marked shipped.', 'err');
+  const fd = await formData(ctx.request);
+  const carrier = String(fd.get('carrier') || '');
+  const number = cleanTracking(fd.get('tracking'));
+  if (!CARRIERS[carrier]) return orderGet(ctx, id, 'Choose the carrier.', 'err');
+  if (!number) return orderGet(ctx, id, 'That tracking number doesn\u2019t look right: use the letters and numbers from the label.', 'err');
+  const now = nowIso();
+  await env.DB.prepare("UPDATE orders SET stage='shipped', carrier=?, tracking_number=?, shipped_at=COALESCE(shipped_at, ?), updated_at=? WHERE id=?").bind(carrier, number, now, now, o.id).run();
+  if (!o.email) return orderGet(ctx, id, 'Marked shipped. This order has no email address, so text the customer the tracking number.', 'err');
+  const link = trackingUrl(carrier, number);
+  const mail = await sendEmail(env, { to: o.email, kind: 'shipped', orderId: o.id, subject: `Your order is on its way (${o.public_id})`,
+    body: `Hi ${o.customer_name || 'there'},\n\nYour ${o.item_name || 'order'} is on its way by ${CARRIERS[carrier]}.\n\nTracking number: ${number}\nTrack it here: ${link}\n\nIf anything looks wrong when it arrives, just reply to this email.\n\n${S.store_name}` });
+  return orderGet(ctx, id, mail?.ok === false ? 'Marked shipped, but the email did not send. Check the Emails screen.' : `Marked shipped. ${o.email} was emailed the tracking link.`, mail?.ok === false ? 'err' : 'ok');
+}
+async function refundPost(ctx, id) {
+  const { env, S } = ctx;
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND kind IN ('custom','quote')").bind(toInt(id)).first();
+  if (!o) return notFound(ctx);
+  const fd = await formData(ctx.request);
+  if (fd.get('confirm') !== '1') return orderGet(ctx, id, 'Tick the box to confirm the refund.', 'err');
+  if (!o.paid_at || o.refunded_at) return orderGet(ctx, id, o.refunded_at ? 'This order is already refunded.' : 'This order is not paid, so there is nothing to refund.', 'err');
+  const r = await refundInFull(env, o);
+  if (!r.ok) return orderGet(ctx, id, r.error, 'err');
+  const now = nowIso();
+  await env.DB.prepare("UPDATE orders SET stage='cancelled', updated_at=? WHERE id=?").bind(now, o.id).run();
+  await logEvent(env, { orderId: o.id, event: `refunded ${money(r.cents)} and cancelled` }).catch(() => {});
+  if (o.email) await sendEmail(env, { to: o.email, kind: 'refund', orderId: o.id, subject: `Your refund (${o.public_id})`,
+    body: `Hi ${o.customer_name || 'there'},\n\nYour order ${o.public_id} is cancelled and we refunded ${money(r.cents)} in full to the card you paid with. Banks usually show it within 5 to 10 business days.\n\nIf you have any questions, just reply to this email.\n\n${S.store_name}` });
+  return orderGet(ctx, id, `Refunded ${money(r.cents)} and cancelled.${o.email ? ' The customer was emailed.' : ''}`);
 }
 async function notesPost(ctx, id) {
   const fd = await formData(ctx.request);
@@ -389,7 +436,7 @@ ${st.holiday ? html`<div class="field"><label for="occ_${o.id}_cut">Order-by cut
 <div class="field"><label for="occ_${o.id}_ob">Order-by date for that one-time date (YYYY-MM-DD, optional)</label><input id="occ_${o.id}_ob" name="occ_${o.id}_ob" value="${o.order_by_override || ''}"></div>` : ''}</fieldset>`; });
   const body = html`<h1>Settings</h1>${msg ? flash(kind === 'ok' ? 'ok' : 'error', msg) : ''}
 <form method="post" action="/admin/settings">
-<section class="panel"><h2>Your shop</h2>${t('store_name', 'Shop name')}${t('business_tagline', 'Tagline')}${t('business_state', 'State shown in the footer')}${t('pickup_address', 'Pickup address')}${t('contact_email', 'Public contact email', '', 'email')}${t('contact_phone', 'Public text or phone number', '', 'tel')}${t('owner_email', 'Your email for order alerts and the 7 AM summary', 'Not shown to customers.', 'email')}</section>
+<section class="panel"><h2>Your shop</h2>${t('store_name', 'Shop name')}${t('business_tagline', 'Tagline')}${t('business_state', 'State shown in the footer')}${t('pickup_address', 'Pickup spot', 'Where you meet customers to hand over orders. It shows on the Contact page, product pages, checkout and emails. Change it here any time.')}${t('contact_email', 'Public contact email', '', 'email')}${t('contact_phone', 'Public text or phone number', '', 'tel')}${t('owner_email', 'Your email for order alerts and the 7 AM summary', 'Not shown to customers.', 'email')}</section>
 <section class="panel"><h2>Card line name</h2>${t('card_line_name', 'Name', 'Shown on every card page, email, the card back and in Terms.')}${t('card_line_short', 'Short name')}${t('card_line_domain', 'Web address printed on the card back')}</section>
 <section class="panel"><h2>Prices and rush</h2>${chk('rush_open', 'Rush is open')}
 ${t('rush_note', 'Note shown beside rush')}
@@ -470,6 +517,8 @@ export const adminRoutes = [
   ['GET', /^\/admin\/help$/, guard(helpGet)],
   ['GET', /^\/admin\/orders\/(\d+)$/, guard((ctx, id) => orderGet(ctx, id))],
   ['POST', /^\/admin\/orders\/(\d+)\/stage$/, guard(stagePost)],
+  ['POST', /^\/admin\/orders\/(\d+)\/shipped$/, guard(shippedPost)],
+  ['POST', /^\/admin\/orders\/(\d+)\/refund$/, guard(refundPost)],
   ['POST', /^\/admin\/orders\/(\d+)\/notes$/, guard(notesPost)],
   ['POST', /^\/admin\/orders\/(\d+)\/proof$/, guard(proofPost)],
   ['POST', /^\/admin\/orders\/(\d+)\/quote$/, guard(quotePost)],
