@@ -147,3 +147,11 @@ test('design thumbnails: no Images binding, or the free limit reached, falls bac
   const gone = await getImg(over, 'not-a-design', '?s=thumb');
   assert.equal(gone.status, 404, 'an unknown design is still 404');
 });
+
+test('change request: more than 5 different notes an hour on one order are refused', async () => {
+  const env = await makeEnv();
+  const b = await paidOrder(env);
+  const post = (n) => req(env, 'POST', `/order/${b.pub}/change?t=${b.t}`, { form: { message: 'TEST note number ' + n } });
+  for (let n = 1; n <= 5; n++) assert.equal((await post(n)).status, 200, 'note ' + n);
+  assert.equal((await post(6)).status, 429, 'the sixth is refused');
+});
