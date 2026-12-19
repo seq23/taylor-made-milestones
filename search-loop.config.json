@@ -49,6 +49,24 @@
   "allowed_link_targets": [
     "https://taylormademilestones.com"
   ],
+  "sources": [
+    {
+      "url": "https://emilypost.com/advice/preparing-for-a-funeral",
+      "name": "The Emily Post Institute"
+    },
+    {
+      "url": "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral",
+      "name": "The Emily Post Institute"
+    },
+    {
+      "url": "https://emilypost.com/advice/bereavement-questions-and-answers",
+      "name": "The Emily Post Institute"
+    },
+    {
+      "url": "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+      "name": "Funeralwise"
+    }
+  ],
   "mode": "slow",
   "menu_pages_need_approval": true,
   "menu_pages": [
