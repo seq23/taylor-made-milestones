@@ -4,12 +4,12 @@
    --pink* here means SKY BLUE (the accent), --band means a pale sky wash. No black, no hot pink on these pages. */
 :root{
   color-scheme:light;
-  --ground:#fcfbf7; --surface:#f1f4fa; --ink:#1f2a44; --ink-soft:#4a5670; --rule:#dce2ee;
-  --band:#e6eef9; --on-band:#1f2a44;
-  --pink:#34568f; --on-pink:#ffffff; --pink-ink:#34568f; --pink-tint:#e6eef9;
+  --ground:#fcfbf7; --surface:#fdf5f8; --ink:#1f2a44; --ink-soft:#4a5670; --rule:#f1dde5;
+  --band:#fdeaf1; --on-band:#1f2a44;
+  --pink:#f8c8d8; --on-pink:#1f2a44; --pink-ink:#b04a72; --pink-tint:#fdeaf1;
   --ok:#2e7650; --alert:#b4283c;
-  --btn-bg:#34568f; --btn-fg:#ffffff;
-  --lav:#ece8f6; --gold:#c9a24b; --gold-ink:#7a5a10; --sky-soft:#a9c4e8;
+  --btn-bg:#f8c8d8; --btn-fg:#1f2a44;
+  --lav:#ece8f6; --gold:#c9a24b; --gold-ink:#7a5a10; --sky-soft:#f5c6d6;
   --font-display:"Heavenly Serif",Georgia,"Times New Roman",serif;
   --radius-sm:10px; --radius-md:14px;
 }
@@ -20,9 +20,9 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 .heavenly main section:first-child h2{margin-top:var(--space-6)}
 .heavenly a{text-decoration-thickness:1px}
 .heavenly .btn,.heavenly button.btn{border-radius:var(--radius-pill);font-weight:600;letter-spacing:.01em;box-shadow:0 1px 0 rgba(31,42,68,.08)}
-.heavenly .btn:hover{background:#284572}
-.heavenly .btn:focus-visible,.heavenly a:focus-visible,.heavenly input:focus-visible,.heavenly select:focus-visible,.heavenly textarea:focus-visible,.heavenly summary:focus-visible{outline:3px solid #34568f;outline-offset:3px}
-.heavenly input[type=text],.heavenly input[type=email],.heavenly input[type=tel],.heavenly input[type=date],.heavenly input[type=number],.heavenly select,.heavenly textarea{border-radius:var(--radius-sm);border-color:#8a96b0;background:#fff}
+.heavenly .btn:hover{background:#f3b3c8}
+.heavenly .btn:focus-visible,.heavenly a:focus-visible,.heavenly input:focus-visible,.heavenly select:focus-visible,.heavenly textarea:focus-visible,.heavenly summary:focus-visible{outline:3px solid #b04a72;outline-offset:3px}
+.heavenly input[type=text],.heavenly input[type=email],.heavenly input[type=tel],.heavenly input[type=date],.heavenly input[type=number],.heavenly select,.heavenly textarea{border-radius:var(--radius-sm);border-color:#b49aa6;background:#fff}
 .heavenly .notice{border-left-color:var(--sky-soft);background:var(--surface)}
 .heavenly .band-promo{background:var(--lav);color:var(--ink);border-bottom:0}
 .heavenly .preview-flag{background:#fff;color:var(--ink-soft)}
@@ -39,12 +39,12 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 .hh-nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
 .hh-nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:16px;padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
 .hh-nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.hh-nav a.hh-start{background:var(--btn-bg);color:#fff;border-radius:var(--radius-pill);padding:0 18px;margin-left:6px;font-weight:600}
-.hh-nav a.hh-start:hover{background:#284572;text-decoration:none}
+.hh-nav a.hh-start{background:var(--btn-bg);color:var(--btn-fg);border-radius:var(--radius-pill);padding:0 18px;margin-left:6px;font-weight:600}
+.hh-nav a.hh-start:hover{background:#f3b3c8;text-decoration:none}
 @media (max-width:560px){.hh-top-in{padding-bottom:6px}.hh-nav{width:100%;justify-content:space-between;margin:0 -4px}.hh-nav a{padding:0 8px;font-size:15px}.hh-nav a.hh-start{margin-left:0}}
 
 /* landing hero */
-.hh-hero{background:linear-gradient(180deg,#e3ecf8 0%,#eeeaf7 55%,var(--ground) 100%);padding:56px var(--space-4) 40px;text-align:center}
+.hh-hero{background:linear-gradient(180deg,#fde4ee 0%,#eeeaf7 55%,var(--ground) 100%);padding:56px var(--space-4) 40px;text-align:center}
 .hh-hero-in{max-width:620px;margin:0 auto}
 .hh-kicker{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink)}
 .hh-hero h1{font-size:60px;line-height:1;margin-bottom:16px}
@@ -62,7 +62,7 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 /* occasion tiles */
 .heavenly .tiles{gap:12px}
 .heavenly .tile{background:#fff;border:1.5px solid var(--rule);border-radius:var(--radius-md);box-shadow:0 1px 2px rgba(52,86,143,.06);font-weight:600;transition:border-color .15s,background .15s}
-.heavenly .tile:hover,.heavenly .tile:focus-visible{border-color:var(--pink);background:#f7faff}
+.heavenly .tile:hover,.heavenly .tile:focus-visible{border-color:var(--pink);background:#fff7fa}
 @media (min-width:640px){.heavenly .tiles{grid-template-columns:repeat(3,1fr)}}
 
 /* price */
