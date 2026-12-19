@@ -16,7 +16,7 @@ import { sendEmail } from '../lib/email.js';
 import { publicGallery } from '../lib/library.js';
 import { resolveDesign, designsFor, isRef } from '../lib/pick.js';
 import { designGrid, designStrip, frontPreview, slotClass, verseOf } from '../lib/pickui.js';
-import { windowOpen, cancelMinutes, holdOrder } from '../lib/cardcancel.js';
+import { windowOpen, cancelMinutes, holdOrder, stoppedForever } from '../lib/cardcancel.js';
 
 const HEAVEN = { theme: 'heavenly', current: 'cards' };
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, ...HEAVEN, body: html`<h1>We couldn\u2019t find that card</h1><p><a href="/cards">Start a card</a></p>` }), 404);
@@ -484,7 +484,7 @@ async function checkoutPost(ctx, pub) {
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${q(t)}` : r.redirectUrl);
 }
 
-async function cardsOf(env, o) { return (await env.DB.prepare('SELECT id, status FROM cards WHERE order_id=? ORDER BY position').bind(o.id).all()).results; }
+async function cardsOf(env, o) { return (await env.DB.prepare('SELECT c.id, c.status, (SELECT p.status FROM card_prints p WHERE p.card_id=c.id AND p.cardly_order_id IS NULL AND p.place_started_at IS NULL AND (p.locked_until IS NULL OR p.locked_until<?)) print_status FROM cards c WHERE c.order_id=? ORDER BY c.position').bind(nowIso(), o.id).all()).results; }
 
 // What the order link says about cancelling: the button while the window is open, the plain facts after.
 function cancelBox(ctx, pub, t, o, cards) {
@@ -493,6 +493,9 @@ function cancelBox(ctx, pub, t, o, cards) {
   const held = cards.length > 0 && cards.every((c) => c.status === 'cancelled');
   if (held) return html`<div class="notice"><p><b>Your card is cancelled and will not be printed.</b> The refund has not gone through yet. Press the button to try it again, or email us and we will refund it by hand.</p></div>
 <form method="post" action="/cards/${pub}/cancel?t=${q(t)}"><div class="actions"><button class="btn" type="submit">Try the refund again</button></div></form>`;
+  const late = stoppedForever(cards);
+  if (late && !windowOpen(o.paid_at, S)) return html`<p>${n > 1 ? 'Your cards have' : 'Your card has'} not gone to print: ${n > 1 ? 'they are' : 'it is'} on hold with us. You can still cancel for a full refund.</p>
+<form method="post" action="/cards/${pub}/cancel?t=${q(t)}"><div class="actions"><button class="btn secondary" type="submit">${n > 1 ? `Cancel these ${n} cards` : 'Cancel this card'}</button></div></form>`;
   if (cards.some((c) => c.status !== 'paid') || !windowOpen(o.paid_at, S)) return html`<p>Cancelling yourself is open for ${mins} minutes after paying, before the card is printed. That time is over. Email us and we will see what we can still do.</p>`;
   return html`<p>Changed your mind? You can cancel ${n > 1 ? 'these cards' : 'this card'} here for a full refund within ${mins} minutes of paying, as long as ${n > 1 ? 'they have' : 'it has'} not gone to print.</p>
 <form method="post" action="/cards/${pub}/cancel?t=${q(t)}"><div class="actions"><button class="btn secondary" type="submit">${n > 1 ? `Cancel these ${n} cards` : 'Cancel this card'}</button></div></form>`;
@@ -522,7 +525,7 @@ async function cancelPost(ctx, pub) {
   const held = cards.length > 0 && cards.every((c) => c.status === 'cancelled');
   if (!cards.length) return done(ctx, pub, 'We could not find a card on this order. Please email us.', 400);
   if (!held) {
-    if (!windowOpen(o.paid_at, S)) return done(ctx, pub, `Cancelling yourself is open for ${cancelMinutes(S)} minutes after paying. That time is over. Please email us.`, 400);
+    if (!windowOpen(o.paid_at, S) && !stoppedForever(cards)) return done(ctx, pub, `Cancelling yourself is open for ${cancelMinutes(S)} minutes after paying. That time is over. Please email us.`, 400);
     if (cards.some((c) => c.status !== 'paid' && c.status !== 'cancelled')) return done(ctx, pub, 'This card is already on its way, so it can no longer be cancelled here. Please email us.', 400);
     if (!(await holdOrder(env, cards))) return done(ctx, pub, 'This card is already being printed or sent, so it can no longer be cancelled here. Nothing was changed and you have not been refunded. Please email us.', 400);
   }

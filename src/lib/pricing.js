@@ -62,6 +62,13 @@ export function rushFee(S, subtotal, needBy, today) {
   const floor = hot ? n('rush_hot_min_cents', 2500) : n('rush_min_cents', 1000);
   return Math.max(Math.round(subtotal * pct / 100), Math.round(floor));
 }
+// Quotes: the rush fee applies when rush is open and the need-by date is sooner than the normal turnaround (the item's own, else the heavy default).
+// The date alone decides; the owner may waive it, but can never add it for a date that fits the normal turnaround.
+export function quoteRushApplies(S, { needBy, today, leadDays }) {
+  if (S.rush_open !== '1' || !needBy || !isDate(needBy) || !isDate(today)) return false;
+  const lead = Number(leadDays) > 0 ? Number(leadDays) : (Number(S.lead_days_heavy) > 0 ? Number(S.lead_days_heavy) : 10);
+  return needBy < addDays(today, lead);
+}
 // ONE flat shipping rate for every shippable item (ship_small_cents; the medium and large keys are kept but ignored).
 // null = quote only (tables and trays) or an unknown class: shipping is not offered at checkout.
 export function shipFee(S, shipClass) {

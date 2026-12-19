@@ -17,7 +17,12 @@ export function windowOpen(paidAt, S, now = Date.now()) {
   return now - t < cancelMinutes(S) * MIN;
 }
 
-const FREE = "('waiting','needs_art_ok','no_credit')";
+const FREE = "('waiting','needs_art_ok','no_credit','failed')";
+// Cards the printer has stopped on (art waiting for the owner's OK, no Cardly credit, or failed): nothing is on its way, so the customer may
+// still cancel after the window. 'held' and 'waiting' are NOT here: a held card may already exist at Cardly, a waiting one may be about to go.
+// holdCard's SQL guard (no Cardly order id, no placing mark, not locked) is the last word either way.
+export const STOPPED = ['needs_art_ok', 'no_credit', 'failed'];
+export const stoppedForever = (cards) => cards.length > 0 && cards.every((c) => (c.status === 'paid' && STOPPED.includes(c.print_status)) || c.status === 'cancelled');
 
 // Hold one paid card so nothing can print it. Returns an undo function, or null when the card cannot be held (so it may already be on its way).
 export async function holdCard(env, card) {
@@ -31,7 +36,7 @@ export async function holdCard(env, card) {
       if (r.meta.changes) inserted = true;
       continue; // lost a race with the queue: read the row it made
     }
-    if (!['waiting', 'needs_art_ok', 'no_credit'].includes(row.status)) return null;
+    if (!['waiting', 'needs_art_ok', 'no_credit', 'failed'].includes(row.status)) return null;
     const u = await env.DB.prepare(`UPDATE card_prints SET status='cancelled', reason=?, updated_at=? WHERE card_id=? AND status=? AND status IN ${FREE} AND locked_until IS NULL AND cardly_order_id IS NULL AND place_started_at IS NULL`).bind(why, now, card.id, row.status).run();
     if (!u.meta.changes) return null;
     prev = row; break;

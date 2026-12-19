@@ -7,6 +7,7 @@ import { CARRIERS, trackingUrl } from '../lib/fulfil.js';
 import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { shipFee, shipMayBeLate } from '../lib/pricing.js';
 import { invoiceView, invoiceText } from '../lib/invoice.js';
+import { invoicePdf } from '../lib/invoicepdf.js';
 import { pickupLine, taxPct, taxFor, isTnAddress, normState, normZip } from '../lib/delivery.js';
 import { draftAuth, notifyOwner, stageLabel, deliveryLabel, tokenHash } from './common.js';
 import { hit, logEvent } from '../lib/db.js';
@@ -274,15 +275,26 @@ async function webhook(ctx) {
 const stale = (ctx, token, why) => htmlResponse(page(ctx, { title: 'Payment', noindex: true, body: html`<h1>Payment</h1>${flash('error', why)}` }), 409);
 async function linkGet(ctx, token) {
   const { env } = ctx;
-  const row = await env.DB.prepare("SELECT p.*, o.public_id, o.item_name, o.customer_name, o.paid_at, o.lines_json, o.ship_cents, o.tax_cents, o.total_cents FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.link_token_hash=? AND p.status='link'").bind(await linkTokenHash(token)).first();
+  const row = await env.DB.prepare("SELECT p.*, o.public_id, o.item_name, o.customer_name, o.paid_at, o.lines_json, o.rush_fee_cents, o.ship_cents, o.tax_cents, o.total_cents FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.link_token_hash=? AND p.status='link'").bind(await linkTokenHash(token)).first();
   if (!row) return notFound(ctx);
   const done = row.paid_at;
   const v = invoiceView(row, ctx.S);
   if (!done && (!v.consistent || v.total_cents !== row.amount_cents)) return stale(ctx, token, 'This invoice does not match its payment link, so it can\u2019t be paid from here. Nothing was charged. Please ask us to send it again.');
   const body = html`<h1>Invoice</h1>
 <div class="totalbox"><div class="row"><span>Order</span><b>${row.public_id}</b></div>${v.rows.map((r) => html`<div class="row"><span>${r.text}</span><b>${money(r.cents)}</b></div>`)}<div class="row"><span><b>Total</b></span><b>${money(row.amount_cents)}</b></div></div>
-${done ? html`<div class="notice ok"><p>This is already paid. Thank you.</p></div>` : html`<p class="small">Full payment now. Made-to-order items are final once you approve the proof: see our <a href="/terms">Terms</a>.</p><form method="post" action="/pay/${token}"><div class="actions"><button class="btn" type="submit">Pay ${money(row.amount_cents)}</button></div></form>`}`;
+${done ? html`<div class="notice ok"><p>This is already paid. Thank you.</p></div>` : html`<p class="small">Full payment now. Made-to-order items are final once you approve the proof: see our <a href="/terms">Terms</a>.</p><form method="post" action="/pay/${token}"><div class="actions"><button class="btn" type="submit">Pay ${money(row.amount_cents)}</button></div></form>`}
+<p class="small"><a href="/pay/${token}/invoice.pdf" download>Download this invoice (PDF)</a></p>`;
   return htmlResponse(page(ctx, { title: 'Invoice', noindex: true, body }));
+}
+// The same invoice as a PDF. Same token, same consistency rule as the page: a mismatched, unknown or dead link gives no document.
+async function linkPdf(ctx, token) {
+  const { env } = ctx;
+  const row = await env.DB.prepare("SELECT p.*, o.public_id, o.item_name, o.customer_name, o.paid_at, o.lines_json, o.rush_fee_cents, o.ship_cents, o.tax_cents, o.total_cents FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.link_token_hash=? AND p.status='link'").bind(await linkTokenHash(token)).first();
+  if (!row) return notFound(ctx);
+  const v = invoiceView(row, ctx.S);
+  if (!row.paid_at && (!v.consistent || v.total_cents !== row.amount_cents)) return stale(ctx, token, 'This invoice does not match its payment link, so there is nothing to download. Please ask us to send it again.');
+  const bytes = await invoicePdf(v, { store: ctx.S.store_name, orderId: row.public_id, name: row.customer_name, dateText: prettyYear(ctx.today), paid: Boolean(row.paid_at), footer: row.paid_at ? 'Paid in full. Thank you.' : `Pay this invoice in full at the link we sent you. Questions: reply to our email.` });
+  return new Response(bytes, { headers: { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="invoice-${row.public_id}.pdf"`, 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
 }
 async function linkPost(ctx, token) {
   const { env } = ctx;
@@ -308,5 +320,6 @@ export const orderRoutes = [
   ['POST', /^\/test-checkout\/([\w-]+)$/, testPost],
   ['POST', /^\/webhooks\/stripe$/, webhook],
   ['GET', /^\/pay\/([\w-]+)$/, linkGet],
+  ['GET', /^\/pay\/([\w-]+)\/invoice\.pdf$/, linkPdf],
   ['POST', /^\/pay\/([\w-]+)$/, linkPost]
 ];
