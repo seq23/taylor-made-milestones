@@ -29,9 +29,9 @@ export function page(ctx, { title, body, heaven = false, wide = false, admin = f
   const L = hostLinks(ctx);
   const nav = admin ? '' : html`<nav class="nav" aria-label="Main">
       <a href="${L.shop('/shop')}"${current === 'shop' ? raw(' aria-current="page"') : ''}>Shop</a>
-      <a class="nav-cards" href="${L.cards}"${current === 'cards' ? raw(' aria-current="page"') : ''}>${S.card_line_short}</a>
       <a href="${L.shop('/contact')}"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
-      <a class="btn nav-cta" href="${L.shop('/custom')}"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a></nav>`;
+      <a class="nav-cta" href="${L.shop('/custom')}"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a>
+      <a class="nav-cards" href="${L.cards}"${current === 'cards' ? raw(' aria-current="page"') : ''}><span class="nav-app-name">${S.card_line_short}</span><span class="nav-app-sub">Cards app ${raw('&#8599;')}</span></a></nav>`;
   const preview = ctx.preview
     ? html`<div class="preview-flag">Local preview. Prices are samples and every order here is a TEST: nothing is charged.</div>` : '';
   const out = html`<!doctype html>
@@ -74,7 +74,7 @@ export function bannerHtml(ctx) {
   if (!b) return '';
   const { o, s } = b;
   const text = s.pastCutoff
-    ? html`${o.name} is ${pretty(s.date)}. Orders placed now may arrive after it. <a href="${hostLinks(ctx).cards}">Choose a different occasion</a> or order anyway.`
+    ? html`${o.name} is ${pretty(s.date)}. Orders placed now may arrive after it. <a href="${hostLinks(ctx).shop('/contact')}">Ask us before you order</a>.`
     : html`${o.name} cards: order by ${pretty(s.orderBy)} so it can be mailed in time for ${pretty(s.date)}. <a href="${hostLinks(ctx).cards}">${S.card_line_short} cards</a>`;
   return html`<div class="band-promo">${text}</div>`;
 }

@@ -14,30 +14,39 @@ const isFrom = (cfg) => (cfg.lines || []).some((l) => l.tiers?.length > 1 || l.o
 // A product photo she uploaded, or a plain tile with the first letter until she adds one.
 export const thumb = (it) => it.photo_key ? html`<img class="thumb" src="/img/product/${it.slug}?v=${it.photo_key.slice(-6)}" alt="${it.name}" loading="lazy">` : html`<div class="thumb ph" role="img" aria-label="Photo coming soon">${String(it.name).charAt(0)}</div>`;
 
+// Home: what she sells, with prices, on the first screens. The tiles come from the product list so prices never drift.
+const FEATURED = ['memorial-blanket', 'memorial-bundle', 'memorial-tumbler', 'memorial-buttons', 'funeral-programs', 'custom-tumbler-20oz', 'senior-banner', 'photo-magnets'];
 async function home(ctx) {
-  const { S } = ctx;
+  const { S, env } = ctx;
+  const L = hostLinks(ctx);
+  const { results: items } = await env.DB.prepare('SELECT * FROM items WHERE active=1').all();
+  const bySlug = new Map(items.map((i) => [i.slug, i]));
+  const picks = FEATURED.map((k) => bySlug.get(k)).filter(Boolean);
+  const payLater = Number(S.bnpl_note_min_cents || 0);
   const lead = html`${bannerHtml(ctx)}
 <section class="hero"><div class="hero-in">
-  <p class="gold-line small on-band">Handmade, one order at a time</p>
+  <p class="gold-line small on-band">Handmade in Tennessee, one order at a time</p>
   <h1>Keepsakes made by hand, for the moments you want to keep.</h1>
-  <p>Memorial blankets, framed photos and photo magnets, plus custom gifts for graduations, weddings and milestones. Tell us the date you need it, send your photos, and approve a proof before anything is made.</p>
-  <a class="btn" href="/shop">See what we make</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a> <a class="btn ghost on-band" href="${hostLinks(ctx).cards}">${S.card_line_name} cards</a>
-  <p class="small on-band">${CUSTOM_INVITE}</p>
+  <p>Memorial blankets, tumblers, buttons and programs, plus custom gifts for graduations, weddings and milestones. Pick the date you need it, send your photos, and approve a proof before anything is made.</p>
+  <a class="btn" href="/shop">Shop everything</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a>
+  <p class="small on-band">Need it soon? Pick your date on any item and we tell you right away whether we can make it in time, and whether rush is open.</p>
 </div></section>`;
   const body = html`
+${picks.length ? html`<h2 class="home-h">Popular right now</h2><div class="catalog">${picks.map((i) => tile(S, i))}</div><p class="see-all"><a class="btn ghost" href="/shop">See everything we make</a></p>` : ''}
+<section class="service-band"><h2>Planning a service?</h2><p>We can deliver to the funeral home: memorial blankets, tables, buttons, ribbons and programs, made from the photos your family chooses.</p><a class="btn" href="/shop?season=memorial">See memorial keepsakes</a></section>
 <div class="grid two">
-  <a class="card" href="/shop#memorial"><h3>Memorial keepsakes</h3><p>Blankets, framed photos and magnets from the photos your family chooses. We can deliver to the funeral home.</p></a>
-  <a class="card" href="/shop#gifts"><h3>Gifts and milestones</h3><p>Handbags, wrapping paper, magnets, jewelry and lighters. Ask for a quote and we will reply by message.</p></a>
+  <a class="card" href="/shop?season=graduation"><h3>Graduation</h3><p>Senior banners, posters, outfits and party decor in your school colors.</p></a>
+  <a class="card" href="/custom"><h3>Something else in mind?</h3><p>Weddings, birthdays, team colors, church events. Tell us what you are picturing and we will design it.</p></a>
 </div>
-<a class="card card-line" href="${hostLinks(ctx).cards}"><h3>${S.card_line_name}</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed to them.</p></a>
+<a class="card card-line" href="${L.cards}"><p class="small card-line-k">Our card line ${raw('&#8599;')}</p><h3>${S.card_line_name} cards</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed for you.</p></a>
 <h2>How it works</h2>
 <ol>
   <li><b>Pick the date you need it by.</b> We tell you right away whether we can make it, and whether rush is open.</li>
   <li><b>Send your photos and words.</b> Names and dates exactly as you want them.</li>
-  <li><b>Approve your proof.</b> Nothing is made until you check the names and dates and say yes.</li>
+  <li><b>Pay at checkout and approve your proof.</b> Nothing is made until you check the names and dates and say yes.</li>
 </ol>
-<p class="small">You pay the full price at checkout, before we start. Nothing is made until you approve your proof.</p>`;
-  return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, lead, body }));
+<p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>`;
+  return htmlResponse(page(ctx, { title: 'Handmade keepsakes', desc: S.business_tagline, lead, body, wide: true }));
 }
 
 export const SEASONS = { christmas: 'Christmas', valentines: 'Valentine\u2019s Day', 'mothers-day': 'Mother\u2019s Day', graduation: 'Graduation', memorial: 'Memorial', thanksgiving: 'Thanksgiving', football: 'Football season' };
@@ -51,13 +60,16 @@ async function shop(ctx) {
   const sec = cats.map((c) => {
     const rows = results.filter((i) => i.category === c.slug);
     if (!rows.length) return '';
-    return html`<h2 id="${c.slug}">${c.name}</h2><div class="grid">${rows.map((i) => {
-      const cfg = JSON.parse(i.config_json || '{}');
-      const right = i.kind === 'checkout' ? priceTag(S, firstPrice(cfg), { from: isFrom(cfg) }) : html`<span class="small">${i.kind === 'pickup_quote' ? 'Ask for a quote \u00b7 pickup only' : 'Ask for a quote'}</span>`;
-      return html`<a class="card product" href="/shop/${i.slug}">${thumb(i)}<h3>${i.name}</h3><p>${i.blurb}</p><p>${right}</p></a>`;
-    })}</div>`;
+    return html`<h2 id="${c.slug}">${c.name}</h2><div class="catalog">${rows.map((i) => tile(S, i))}</div>`;
   });
-  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
+  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', wide: true, body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
+}
+
+// One catalogue tile: photo, name, two-line blurb, price (or "Ask for a quote").
+export function tile(S, i) {
+  const cfg = JSON.parse(i.config_json || '{}');
+  const right = i.kind === 'checkout' ? priceTag(S, firstPrice(cfg), { from: isFrom(cfg) }) : html`<span class="small">${i.kind === 'pickup_quote' ? 'Ask for a quote \u00b7 pickup only' : 'Ask for a quote'}</span>`;
+  return html`<a class="card product" href="/shop/${i.slug}">${thumb(i)}<div class="pbody"><h3>${i.name}</h3><p class="blurb">${i.blurb}</p><p class="pprice">${right}</p></div></a>`;
 }
 
 export { loadFiles };

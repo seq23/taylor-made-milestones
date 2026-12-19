@@ -16,7 +16,7 @@ test('production host: the menu and the home page link off to the card line addr
   const h = await text(await req(env, 'GET', '/', { origin: SHOP }));
   assert.equal(navCards(h), 'https://heavenlyhello.co/');
   assert.equal(homeCard(h), 'https://heavenlyhello.co/');
-  assert.match(h, /href="https:\/\/heavenlyhello\.co\/">Heavenly Hello cards</, 'the hero button too');
+  assert.doesNotMatch(h, /href="\/cards/, 'no card link on the production page stays on /cards');
   assert.match(await text(await req(env, 'GET', '/shop', { origin: SHOP })), /nav-cards" href="https:\/\/heavenlyhello\.co\/"/);
 });
 
