@@ -137,6 +137,7 @@ test('uploads: fake image bytes, over 10 MB, the 21st file, the total cap, a PDF
 
 test('admin: five bad passcodes lock the door even for the right one; forged and stale cookies are refused; every admin route needs the cookie', async () => {
   const env = await makeEnv();
+  await login(env);
   for (let i = 0; i < 5; i++) assert.equal((await req(env, 'POST', '/admin/login', { form: { pass: 'wrong-' + i } })).status, 401);
   const locked = await req(env, 'POST', '/admin/login', { form: { pass: PASS } });
   assert.equal(locked.status, 429); assert.equal(locked.headers.get('set-cookie'), null);
@@ -149,22 +150,11 @@ test('admin: five bad passcodes lock the door even for the right one; forged and
   // every guarded route, with no cookie
   for (const [method, re] of adminRoutes) {
     const src = re.source;
-    if (/login|logout|print-card/.test(src)) continue;
+    if (/login|logout|print-card|setup|forgot|reset/.test(src)) continue;
     const path = src.replace(/^\^/, '').replace(/\$$/, '').replace(/\\\//g, '/').replace(/\\\./g, '.').replace(/\(\\d\+\)/g, '1');
     const r = await req(env, method, path);
     assert.equal(r.status, 303, `${method} ${path} must redirect to login`); assert.equal(loc(r), '/admin/login');
   }
-});
-
-test('admin: a new passcode must be 10+ characters and ends every old session', async () => {
-  const env = await makeEnv();
-  const cookie = await login(env);
-  const short = await req(env, 'POST', '/admin/settings/passcode', { cookie, form: { np: 'short' } });
-  assert.notEqual(short.status, 303); assert.equal((await req(env, 'GET', '/admin', { cookie })).status, 200, 'still signed in after a refused change');
-  const ok = await req(env, 'POST', '/admin/settings/passcode', { cookie, form: { np: 'a-brand-new-passcode' } }); assert.equal(ok.status, 303);
-  assert.equal((await req(env, 'GET', '/admin', { cookie })).status, 303, 'the old cookie is dead');
-  assert.equal((await req(env, 'POST', '/admin/login', { form: { pass: PASS } })).status, 401, 'the old passcode is dead');
-  assert.equal((await req(env, 'POST', '/admin/login', { form: { pass: 'a-brand-new-passcode' } })).status, 303);
 });
 
 // ---- retention

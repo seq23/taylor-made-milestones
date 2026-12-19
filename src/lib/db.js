@@ -7,6 +7,8 @@ export async function loadSettings(env) {
     const { results } = await env.DB.prepare('SELECT key, value FROM settings').all();
     for (const r of results) out[r.key] = r.value;
   } catch { /* fresh DB: defaults */ }
+  // Her address never lives in the repo: the Settings row wins, else the OWNER_EMAIL secret.
+  if (!out.owner_email && env.OWNER_EMAIL) out.owner_email = env.OWNER_EMAIL;
   return out;
 }
 export async function setSetting(env, key, value) {

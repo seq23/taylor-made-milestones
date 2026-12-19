@@ -5,7 +5,7 @@ import { NUM_SETTINGS, parseNumSetting } from '../lib/config.js';
 import { suggestPrice } from '../lib/quotecalc.js';
 import { diffDays, pretty, prettyYear, isDate, occasionStatus } from '../lib/dates.js';
 import { setSetting, logEvent } from '../lib/db.js';
-import { attemptLogin, clearCookie, isAuthed, changePasscode, loginConfigured, MIN_PASSCODE } from '../lib/auth.js';
+import { attemptLogin, clearCookie, isAuthed, issueCookie, hasPassword, setupPassword, changePassword, startReset, resetTokenValid, finishReset, loginConfigured, MIN_PASSWORD } from '../lib/auth.js';
 import { storeUpload } from '../lib/uploads.js';
 import { sendEmail, trySend } from '../lib/email.js';
 import { linkTokenHash, isLocalHost } from '../lib/payments.js';
@@ -24,19 +24,61 @@ export const guard = (fn) => async (ctx, ...a) => {
   return fn(ctx, ...a);
 };
 
-// ---- login
-function loginPage(ctx, msg = null, status = 200) {
+// ---- login, first-run password, forgot and reset
+const newPwFields = (idp = '') => html`<div class="field"><label for="np${idp}">New password</label><input id="np${idp}" name="np" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD}" required data-strength><p class="help">At least ${MIN_PASSWORD} characters. A few words in a row is best. <strong id="strength" aria-live="polite"></strong></p></div>
+<div class="field"><label for="np2${idp}">Type it again</label><input id="np2${idp}" name="np2" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD}" required></div>`;
+const authPage = (ctx, title, body, status = 200) => htmlResponse(page(ctx, { title, admin: true, noindex: true, scripts: ['/js/strength.js'], body }), status);
+async function loginPage(ctx, msg = null, status = 200, info = null) {
+  if (!(await hasPassword(ctx.env))) return redirect('/admin/setup');
   const ready = loginConfigured(ctx.env);
-  return htmlResponse(page(ctx, { title: 'Sign in', admin: true, noindex: true, body: html`<h1>Shop sign in</h1>
-${msg ? flash('error', msg) : ''}${ready ? '' : flash('error', 'Sign-in is not set up yet. See the README: the ADMIN_SESSION_KEY and ADMIN_PASSCODE secrets are missing.')}
-<form method="post" action="/admin/login" class="narrow"><div class="field"><label for="pass">Passcode</label><input id="pass" name="pass" type="password" autocomplete="current-password" required></div>
-<div class="actions"><button class="btn" type="submit">Sign in</button></div></form>` }), status);
+  return authPage(ctx, 'Sign in', html`<h1>Shop sign in</h1>
+${msg ? flash('error', msg) : ''}${info ? flash('ok', info) : ''}${ready ? '' : flash('error', 'Sign-in is not set up yet. See HOW-TO-RUN-IT: the ADMIN_SESSION_KEY secret is missing.')}
+<form method="post" action="/admin/login" class="narrow"><div class="field"><label for="pass">Password</label><input id="pass" name="pass" type="password" autocomplete="current-password" required></div>
+<div class="actions"><button class="btn" type="submit">Sign in</button></div></form>
+<p class="help"><a href="/admin/forgot">Forgot your password?</a></p>`, status);
 }
 async function loginPost(ctx) {
   const fd = await formData(ctx.request);
   const r = await attemptLogin(ctx.env, clientIp(ctx.request), String(fd.get('pass') || ''), ctx.url.protocol === 'https:');
   if (!r.ok) return loginPage(ctx, r.error, r.locked ? 429 : 401);
   return redirect('/admin', 303, { 'set-cookie': r.cookie });
+}
+// "Create your password": reachable ONLY while no owner password exists (after that it just goes to the sign-in page).
+async function setupPage(ctx, msg = null, status = 200) {
+  if (await hasPassword(ctx.env)) return redirect('/admin/login');
+  return authPage(ctx, 'Create your password', html`<h1>Create your password</h1>
+<p>Welcome. Choose the password you will use to sign in to your shop's admin. Only you will know it.</p>${msg ? flash('error', msg) : ''}
+<form method="post" action="/admin/setup" class="narrow">${ctx.S.owner_email ? '' : html`<div class="field"><label for="email">Your email address</label><input id="email" name="email" type="email" autocomplete="email" required><p class="help">Order alerts and password reset links are sent here. You can change it later in Settings.</p></div>`}${newPwFields()}<div class="actions"><button class="btn" type="submit">Save my password</button></div></form>`, status);
+}
+async function setupPost(ctx) {
+  const fd = await formData(ctx.request);
+  const needEmail = !ctx.S.owner_email;
+  const r = await setupPassword(ctx.env, clientIp(ctx.request), String(fd.get('np') || ''), String(fd.get('np2') || ''), needEmail ? field(fd, 'email', 200) : null);
+  if (r.exists) return redirect('/admin/login');
+  if (!r.ok) return setupPage(ctx, r.error, 400);
+  return redirect('/admin', 303, { 'set-cookie': await issueCookie(ctx.env, ctx.url.protocol === 'https:') });
+}
+const forgotPage = (ctx, done = false, status = 200) => authPage(ctx, 'Forgot your password', html`<h1>Forgot your password?</h1>
+${done ? flash('ok', 'If an email address is set up for this shop, a reset link is on its way. It works once and expires in 30 minutes.') : ''}
+<p>We will email a reset link to the owner email address saved in Settings.</p>
+<form method="post" action="/admin/forgot" class="narrow"><div class="actions"><button class="btn" type="submit">Email me a reset link</button></div></form>
+<p class="help"><a href="/admin/login">Back to sign in</a></p>`, status);
+async function forgotPost(ctx) {
+  const r = await startReset(ctx.env, clientIp(ctx.request), ctx.S.owner_email, sendEmail, ctx.url.origin);
+  if (r.limited) return authPage(ctx, 'Forgot your password', html`<h1>Please wait</h1><p>Too many reset requests. Try again in an hour.</p>`, 429);
+  return forgotPage(ctx, true);
+}
+async function resetPage(ctx, token, msg = null, status = 200) {
+  if (!(await resetTokenValid(ctx.env, token))) return authPage(ctx, 'Link expired', html`<h1>This link has expired or was already used</h1><p><a href="/admin/forgot">Send me a new one</a></p>`, 410);
+  return authPage(ctx, 'Choose a new password', html`<h1>Choose a new password</h1>${msg ? flash('error', msg) : ''}
+<form method="post" action="/admin/reset/${token}" class="narrow">${newPwFields()}<div class="actions"><button class="btn" type="submit">Save new password</button></div></form>`, status);
+}
+async function resetPost(ctx, token) {
+  const fd = await formData(ctx.request);
+  const r = await finishReset(ctx.env, clientIp(ctx.request), token, String(fd.get('np') || ''), String(fd.get('np2') || ''));
+  if (r.expired) return resetPage(ctx, token);
+  if (!r.ok) return resetPage(ctx, token, r.error, 400);
+  return redirect('/admin/login', 303, { 'set-cookie': clearCookie() });
 }
 const logout = async () => redirect('/admin/login', 303, { 'set-cookie': clearCookie() });
 
@@ -266,7 +308,7 @@ ${numPanels(S)}
 <section class="panel"><h2>Banner</h2>${chk('banner_enabled', 'Show the seasonal banner')}<div class="field"><label for="banner_override">Your own banner text (replaces the automatic one)</label><input id="banner_override" name="banner_override" value="${S.banner_override || ''}"></div></section>
 <section class="panel"><h2>Occasions and order-by dates</h2>${occ}</section>
 <div class="actions"><button class="btn" type="submit">Save settings</button></div></form>
-<section class="panel"><h2>Change passcode</h2><form method="post" action="/admin/settings/passcode"><div class="field"><label for="np">New passcode</label><input id="np" name="np" type="password" autocomplete="new-password"><p class="help">At least ${MIN_PASSCODE} characters. Changing it signs every device out.</p></div><div class="actions"><button class="btn" type="submit">Change passcode</button></div></form></section>`;
+<section class="panel"><h2>Change password</h2><form method="post" action="/admin/settings/password"><div class="field"><label for="cur">Current password</label><input id="cur" name="cur" type="password" autocomplete="current-password" required></div>${newPwFields('c')}<div class="actions"><button class="btn" type="submit">Change password</button></div><p class="help">Changing it signs every other device out.</p></form></section>`;
   return view(ctx, 'settings', 'Settings', body, msg && kind !== 'ok' ? 400 : 200);
 }
 const TEXT_KEYS = ['store_name', 'business_tagline', 'business_state', 'pickup_address', 'contact_phone', 'card_line_name', 'card_line_short', 'card_line_domain', 'rush_note', 'banner_override'];
@@ -295,11 +337,11 @@ async function settingsPost(ctx) {
   await env.DB.batch(stmts);
   return redirect('/admin/settings?saved=1');
 }
-async function passcodePost(ctx) {
+async function passwordPost(ctx) {
   const fd = await formData(ctx.request);
-  const r = await changePasscode(ctx.env, String(fd.get('np') || ''));
+  const r = await changePassword(ctx.env, clientIp(ctx.request), String(fd.get('cur') || ''), String(fd.get('np') || ''), String(fd.get('np2') || ''));
   if (!r.ok) return settingsGet(ctx, r.error, 'err');
-  return redirect('/admin/login', 303, { 'set-cookie': clearCookie() });
+  return redirect('/admin/settings?saved=1', 303, { 'set-cookie': await issueCookie(ctx.env, ctx.url.protocol === 'https:') });
 }
 
 // ---- outbox
@@ -317,6 +359,12 @@ async function outboxRetry(ctx, id) {
 
 export const adminRoutes = [
   ['GET', /^\/admin\/login$/, (ctx) => loginPage(ctx)],
+  ['GET', /^\/admin\/setup$/, (ctx) => setupPage(ctx)],
+  ['POST', /^\/admin\/setup$/, setupPost],
+  ['GET', /^\/admin\/forgot$/, (ctx) => forgotPage(ctx)],
+  ['POST', /^\/admin\/forgot$/, forgotPost],
+  ['GET', /^\/admin\/reset\/([\w-]+)$/, (ctx, t) => resetPage(ctx, t)],
+  ['POST', /^\/admin\/reset\/([\w-]+)$/, (ctx, t) => resetPost(ctx, t)],
   ['POST', /^\/admin\/login$/, loginPost],
   ['POST', /^\/admin\/logout$/, logout],
   ['GET', /^\/admin$/, guard(queue)],
@@ -333,7 +381,7 @@ export const adminRoutes = [
   ['GET', /^\/css\/print-card\.css$/, printCss],
   ['GET', /^\/admin\/settings$/, guard((ctx) => settingsGet(ctx, ctx.url.searchParams.get('saved') ? 'Saved.' : null))],
   ['POST', /^\/admin\/settings$/, guard(settingsPost)],
-  ['POST', /^\/admin\/settings\/passcode$/, guard(passcodePost)],
+  ['POST', /^\/admin\/settings\/password$/, guard(passwordPost)],
   ['GET', /^\/admin\/outbox$/, guard((ctx) => outboxGet(ctx))],
   ['POST', /^\/admin\/outbox\/(\d+)\/retry$/, guard(outboxRetry)]
 ];

@@ -162,3 +162,8 @@ CREATE TABLE rate_limits (
 CREATE TABLE job_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT, job TEXT NOT NULL, ran_at TEXT NOT NULL, summary TEXT
 );
+
+-- Owner password: ONE row, only a slow hash. A second "create password" can never overwrite it (INSERT OR IGNORE on id=1).
+CREATE TABLE owner_auth (id INTEGER PRIMARY KEY CHECK (id=1), hash TEXT NOT NULL, updated_at TEXT NOT NULL);
+-- One-time reset links: only the hash of the link's token is stored.
+CREATE TABLE reset_tokens (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, used_at TEXT);

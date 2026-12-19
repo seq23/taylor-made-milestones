@@ -1,6 +1,5 @@
 # Copy to .dev.vars (gitignored). Everything but ADMIN_SESSION_KEY is optional: the site runs keyless on localhost.
 ADMIN_SESSION_KEY=change-me-to-a-long-random-string
-ADMIN_PASSCODE=local-demo-passcode
 # Payments: leave STRIPE_SECRET_KEY unset locally and the TEST checkout page is used (localhost only).
 # STRIPE_SECRET_KEY=sk_test_...
 # STRIPE_WEBHOOK_SECRET=whsec_...

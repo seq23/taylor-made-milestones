@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { handle } from '../src/index.js';
 
 export const ORIGIN = 'http://localhost';
-export const PASS = 'a-long-test-passcode';
+export const PASS = 'a-long-test-password';
 
 const ALL = [];
 export async function disposeAll() { for (const e of ALL.splice(0)) await e.dispose(); }
@@ -12,7 +12,7 @@ export async function disposeAll() { for (const e of ALL.splice(0)) await e.disp
 export async function makeEnv(extra = {}, { seed = true } = {}) {
   const proxy = await getPlatformProxy({ configPath: new URL('../wrangler.toml', import.meta.url).pathname, persist: false });
   const clean = { STRIPE_SECRET_KEY: undefined, STRIPE_WEBHOOK_SECRET: undefined, ANTHROPIC_API_KEY: undefined, RESEND_API_KEY: undefined, EMAIL_FROM: undefined, TURNSTILE_SECRET_KEY: undefined, TURNSTILE_SITE_KEY: undefined, ALLOW_TEST_CHECKOUT: undefined };
-  const env = { ...proxy.env, ...clean, ADMIN_SESSION_KEY: 'test-session-key-test-session-key', ADMIN_PASSCODE: PASS, ...extra };
+  const env = { ...proxy.env, ...clean, ADMIN_SESSION_KEY: 'test-session-key-test-session-key', ...extra };
   const files = readdirSync(new URL('../migrations/', import.meta.url)).filter((f) => f.endsWith('.sql')).sort();
   const sqls = files.map((f) => readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8'));
   if (seed) sqls.push(readFileSync(new URL('../seed/seed.sql', import.meta.url), 'utf8'));
@@ -38,9 +38,12 @@ export function req(env, method, path, { form, headers = {}, cookie, origin = OR
 export const text = async (res) => res.text();
 export const loc = (res) => res.headers.get('location');
 
-export async function login(env) {
-  const r = await req(env, 'POST', '/admin/login', { form: { pass: PASS } });
-  return (r.headers.get('set-cookie') || '').split(';')[0];
+// First call on a fresh env creates the owner password through the real first-run screen; later calls sign in.
+export async function login(env, pass = PASS) {
+  const first = await req(env, 'POST', '/admin/setup', { form: { np: pass, np2: pass, email: 'owner@example.com' } });
+  let c = first.headers.get('set-cookie');
+  if (!c) c = (await req(env, 'POST', '/admin/login', { form: { pass } })).headers.get('set-cookie') || '';
+  return c.split(';')[0];
 }
 
 // Tiny valid images (the server reads the real bytes).
