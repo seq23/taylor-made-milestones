@@ -18,13 +18,15 @@ function contactBody(ctx, { msg = '', sent = false, v = {} } = {}) {
   const { S } = ctx;
   const mail = S.contact_email || '';
   return html`<h1>Contact</h1>
-<p>${S.store_name}${S.business_state ? ', ' + S.business_state : ''}.</p>
+<p>${S.store_name} is a made-to-order shop${S.business_state ? ' in ' + S.business_state : ''}. There is no storefront: we work by text and email, and we meet you to hand over your order.</p>
 ${sent ? html`<div class="notice ok"><p>Thank you. We got your message and we will reply${S.tok_reply_hours ? ' within ' + S.tok_reply_hours + ' hours' : ' soon'}. A copy is on its way to your email.</p></div>` : ''}
 ${msg ? html`<div class="notice error"><p>${msg}</p></div>` : ''}
 <div class="kv">
 ${mail ? html`<p>Email: <a href="mailto:${mail}">${mail}</a></p>` : ''}
 ${S.contact_phone ? html`<p>Text: ${S.contact_phone}</p>` : ''}
-<p>${pickupLine(S)}</p></div>
+</div>
+<h2>Pickup</h2>
+<p>${pickupLine(S)}</p>
 <form method="post" action="/contact" class="contactform">
   <div class="field"><label for="c_name">Your name</label><input id="c_name" name="name" type="text" maxlength="120" required value="${v.name || ''}"></div>
   <div class="field"><label for="c_email">Your email (our reply goes here)</label><input id="c_email" name="email" type="email" maxlength="200" required value="${v.email || ''}"></div>
