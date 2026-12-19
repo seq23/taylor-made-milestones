@@ -143,3 +143,17 @@ test('owner email: the OWNER_EMAIL secret is used when Settings has none, and th
   const env2 = await makeEnv();
   assert.match(await text(await req(env2, 'GET', '/admin/setup')), /name="email"/);
 });
+
+test('a live shop cannot be claimed without the set-up code', async () => {
+  const live = 'https://shop.example';
+  const noSecret = await makeEnv();
+  assert.equal((await req(noSecret, 'GET', '/admin/setup', { origin: live })).status, 403, 'no ADMIN_SETUP_CODE on a live host: locked');
+  assert.equal((await req(noSecret, 'POST', '/admin/setup', { origin: live, form: { np: PASS, np2: PASS, email: MAIL } })).status, 403);
+  const env = await makeEnv({ ADMIN_SETUP_CODE: 'the-right-code-123' });
+  assert.equal((await req(env, 'GET', '/admin/setup', { origin: live })).status, 403, 'no code in the link');
+  assert.equal((await req(env, 'POST', '/admin/setup', { origin: live, form: { code: 'wrong', np: PASS, np2: PASS, email: MAIL } })).status, 403, 'wrong code');
+  const page = await text(await req(env, 'GET', '/admin/setup?code=the-right-code-123', { origin: live }));
+  assert.match(page, /name="code" value="the-right-code-123"/);
+  const ok = await req(env, 'POST', '/admin/setup', { origin: live, form: { code: 'the-right-code-123', np: PASS, np2: PASS, email: MAIL } });
+  assert.equal(ok.status, 303); assert.equal(loc(ok), '/admin');
+});

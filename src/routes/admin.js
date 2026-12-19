@@ -1,4 +1,5 @@
 import { zipSync } from 'fflate';
+import { safeEqual } from '../lib/util.js';
 import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp, randomToken, dollarsToCents, esc } from '../lib/util.js';
 import { page, htmlResponse, flash } from '../lib/layout.js';
 import { NUM_SETTINGS, parseNumSetting, launchProblems } from '../lib/config.js';
@@ -45,18 +46,27 @@ async function loginPost(ctx) {
   return redirect('/admin', 303, { 'set-cookie': r.cookie });
 }
 // "Create your password": reachable ONLY while no owner password exists (after that it just goes to the sign-in page).
-async function setupPage(ctx, msg = null, status = 200) {
+// The first password needs the ADMIN_SETUP_CODE secret (in the link we open for her), so a stranger who finds /admin first cannot claim the shop. Local preview needs no code.
+const setupCode = (ctx, fd = null) => String((fd && fd.get('code')) || ctx.url.searchParams.get('code') || '');
+const setupAllowed = (ctx, code) => ctx.env.ADMIN_SETUP_CODE ? safeEqual(code, ctx.env.ADMIN_SETUP_CODE) : isLocalHost(ctx.url);
+const setupLocked = (ctx) => authPage(ctx, 'Set-up link needed', html`<h1>This shop is waiting for its owner</h1><p>Open the set-up link the owner was given to create the admin password.</p>`, 403);
+async function setupPage(ctx, msg = null, status = 200, code = null) {
   if (await hasPassword(ctx.env)) return redirect('/admin/login');
+  code = code ?? setupCode(ctx);
+  if (!setupAllowed(ctx, code)) return setupLocked(ctx);
   return authPage(ctx, 'Create your password', html`<h1>Create your password</h1>
 <p>Welcome. Choose the password you will use to sign in to your shop's admin. Only you will know it.</p>${msg ? flash('error', msg) : ''}
-<form method="post" action="/admin/setup" class="narrow">${ctx.S.owner_email ? '' : html`<div class="field"><label for="email">Your email address</label><input id="email" name="email" type="email" autocomplete="email" required><p class="help">Order alerts and password reset links are sent here. You can change it later in Settings.</p></div>`}${newPwFields()}<div class="actions"><button class="btn" type="submit">Save my password</button></div></form>`, status);
+<form method="post" action="/admin/setup" class="narrow"><input type="hidden" name="code" value="${code}">${ctx.S.owner_email ? '' : html`<div class="field"><label for="email">Your email address</label><input id="email" name="email" type="email" autocomplete="email" required><p class="help">Order alerts and password reset links are sent here. You can change it later in Settings.</p></div>`}${newPwFields()}<div class="actions"><button class="btn" type="submit">Save my password</button></div></form>`, status);
 }
 async function setupPost(ctx) {
   const fd = await formData(ctx.request);
+  if (await hasPassword(ctx.env)) return redirect('/admin/login');
+  const code = setupCode(ctx, fd);
+  if (!setupAllowed(ctx, code)) return setupLocked(ctx);
   const needEmail = !ctx.S.owner_email;
   const r = await setupPassword(ctx.env, clientIp(ctx.request), String(fd.get('np') || ''), String(fd.get('np2') || ''), needEmail ? field(fd, 'email', 200) : null);
   if (r.exists) return redirect('/admin/login');
-  if (!r.ok) return setupPage(ctx, r.error, 400);
+  if (!r.ok) return setupPage(ctx, r.error, 400, code);
   return redirect('/admin', 303, { 'set-cookie': await issueCookie(ctx.env, ctx.url.protocol === 'https:') });
 }
 const forgotPage = (ctx, done = false, status = 200) => authPage(ctx, 'Forgot your password', html`<h1>Forgot your password?</h1>
