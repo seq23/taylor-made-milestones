@@ -9,8 +9,8 @@ Do these in order, right after the shop is put online.
 1. **Create your password straight away.** Open `/admin`. The very first time, it asks you to create a password. Do this the moment the shop is live. Until you do, the page lets whoever opens it first create the password, so do not wait. Use a long password (a few words together is best) and save it in your password manager.
 2. **Enter your email.** The setup asks for the email where you want order alerts. It is stored only inside the shop, never in the code. (If you ever need to change it: Settings, "Your shop".)
 3. **Turn on pay later in Stripe.** Customers can split bigger orders into four payments with Klarna, Afterpay or Affirm, and you are paid in full up front. In your own Stripe account: Dashboard, then Settings, then Payment methods, and switch on Affirm, Afterpay/Clearpay and Klarna. Try an order in Stripe's TEST mode first. The shop shows the "Pay in 4" line only on orders of $50 or more.
-4. **Check the wording in Settings and Policies.** Open Settings and read each box. Then open Policies and read each page once. Change anything that is not how you work. Nothing is final until you say so.
-5. **Check your card line.** Settings, "Card line name", "Short name" and "Domain". It is set to Heavenly Hello at heavenlyhello.co. The shop menu and the home page link to that address once the site is live. Point that domain at this site in Cloudflare when you are ready (the steps are in the deploy notes), and until then the link only works on the preview.
+4. **Check the wording in Settings and Policies.** Open Settings and read each box. When the prices are right, tick "My prices are final" under "Prices and rush". The "Before you open the shop" list on the Queue page stays until you do, and until your email and card line name are set. Then open Policies and read each page once. Change anything that is not how you work. Nothing is final until you say so.
+5. **Check your card line.** Settings, "Card line name", "Short name" and "Domain". It is set to Heavenly Hello at heavenlyhello.co. The shop menu and the home page link to that address once the site is live. Point that domain at this site in Cloudflare when you are ready, and until then the link only works on the preview.
 6. **Place one test order** with Stripe in TEST mode before you tell anyone the shop is open.
 
 ## Every day (5 minutes)
@@ -39,7 +39,7 @@ Do these in order, right after the shop is put online.
 - **Add, edit, hide or reorder a product:** the **Products** tab. Hide a product to take it off the shop without losing it. The short help line on the add-product form explains each box.
 - **Categories:** also on the Products tab.
 - **Policy pages (Terms, Privacy, Returns and Refunds, Shipping and Pickup, AI disclosure, Photo and Content Rights):** the **Policies** tab. Open a page, change the words, press Preview to see it, then Save. Every save is a new version and you can restore an older one. Blanks like your shop name or turnaround times are filled in from Settings, so you only change them once.
-- **Your password:** Settings, "Change your password". You need your current password. Forgot it? Use "Forgot password" on the sign-in page and a reset link is emailed to you.
+- **Your password:** Settings, "Change password". You need your current password. Forgot it? Use "Forgot your password?" on the sign-in page and a reset link is emailed to you.
 
 ## Money
 
