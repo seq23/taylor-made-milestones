@@ -3,7 +3,7 @@ import { page, htmlResponse, flash } from '../lib/layout.js';
 import { prettyYear } from '../lib/dates.js';
 import { startCheckout, markPaid, verifyStripeSignature, handleStripeEvent, testCheckoutAllowed, linkTokenHash } from '../lib/payments.js';
 import { sendEmail } from '../lib/email.js';
-import { TERMS_VERSION } from '../lib/config.js';
+import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { shipFee } from '../lib/pricing.js';
 import { draftAuth, notifyOwner, stageLabel, deliveryLabel } from './common.js';
 
@@ -54,9 +54,7 @@ ${S.prices_confirmed === '1' ? '' : html`<p class="small">Prices on this preview
     <label for="funeral_home_email">Funeral home email (optional)</label><input id="funeral_home_email" name="funeral_home_email" type="email" value="${v.funeral_home_email || ''}"></div>
   <div class="field"><label for="ship_to">Shipping address (only if shipping)</label><textarea id="ship_to" name="ship_to" maxlength="400">${v.ship_to || ''}</textarea></div>
   <fieldset><legend>Before you pay</legend>
-    <label class="check"><input type="checkbox" name="terms" value="1" required><span>I agree to the <a href="/terms" target="_blank">Terms</a> and have read the <a href="/privacy" target="_blank">Privacy notice</a>.</span></label>
-    <label class="check"><input type="checkbox" name="refund" value="1" required><span>I have read the <a href="/refunds" target="_blank">refund policy</a>. I understand this is a made-to-order item and my payment starts production.</span></label>
-    <label class="check"><input type="checkbox" name="photos" value="1" required><span>I took these photos or have permission to use them.</span></label>
+    ${await checkoutBox(env, S)}
   </fieldset>
   <div class="actions"><button class="btn" type="submit">Continue to pay</button>
   <p class="small">Pay in full now. Nothing is made until you approve your proof, and you can still change the words after the proof.</p></div>
@@ -82,13 +80,14 @@ async function checkoutPost(ctx, pub) {
   const shipCents = values.delivery === 'ship' ? shipFee(S, item?.ship_class) : 0;
   if (values.delivery === 'ship' && shipCents === null) return again('This item can\u2019t be shipped at checkout. Pick pickup, or ask us for a shipping price.');
   if (values.delivery === 'ship' && values.ship_to.length < 10) return again('Please enter the address to ship to.');
-  if (fd.get('terms') !== '1' || fd.get('refund') !== '1' || fd.get('photos') !== '1') return again('Please tick all three boxes so we know you have read them.');
+  if (fd.get('agree') !== '1') return again('Please tick the box to say you have read and agree to the terms and policies.');
+  const termsVersion = await policyVersionString(env);
   const now = nowIso();
   // The total is rebuilt on the server from the saved subtotal, rush and the item's own ship class; nothing here comes from the browser.
   const total = o.subtotal_cents + o.rush_fee_cents + shipCents;
   o.total_cents = total;
   await env.DB.prepare("UPDATE orders SET ship_cents=?, total_cents=?, delivery=?, funeral_home_name=?, funeral_home_email=?, ship_json=?, stage='awaiting_payment', terms_accepted_at=?, terms_version=?, photo_warrant_at=?, updated_at=? WHERE id=?")
-    .bind(shipCents, total, values.delivery, values.delivery === 'funeral_home' ? values.funeral_home_name : null, values.delivery === 'funeral_home' ? values.funeral_home_email : null, values.delivery === 'ship' ? JSON.stringify({ address: values.ship_to }) : null, now, TERMS_VERSION, now, now, o.id).run();
+    .bind(shipCents, total, values.delivery, values.delivery === 'funeral_home' ? values.funeral_home_name : null, values.delivery === 'funeral_home' ? values.funeral_home_email : null, values.delivery === 'ship' ? JSON.stringify({ address: values.ship_to }) : null, now, termsVersion, now, now, o.id).run();
   const r = await startCheckout(env, ctx.url, { order: o, kind: 'order', amountCents: o.total_cents, label: `${o.item_name} (${o.public_id})`, successPath: `/order/${pub}?t=${encodeURIComponent(t)}`, cancelPath: `/checkout/${pub}?t=${encodeURIComponent(t)}` });
   if (r.error) return again(r.error);
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${encodeURIComponent(t)}` : r.redirectUrl);

@@ -8,7 +8,7 @@ import { nowIso, money } from './lib/util.js';
 const DAY = 86400000;
 const isoDaysAgo = (now, n) => new Date(now.getTime() - n * DAY).toISOString();
 
-// Deletes ONLY the R2 objects named in the files table (and marks those rows). Never lists the bucket, never touches orders or approval_log.
+// Deletes ONLY the R2 objects named in the files table (and marks those rows). Never lists the bucket and never deletes an order row. The approval_log is cleared only by step 4, after keep_approval_years.
 // If R2 refuses, the row is left unmarked so the next night retries it. A failure is counted, never reported as deleted.
 async function deleteFileRows(env, rows) {
   let deleted = 0, failed = 0;
@@ -24,7 +24,7 @@ async function deleteFileRows(env, rows) {
 
 export async function retention(env, S, now = new Date()) {
   const keepCard = Number(S.keep_card_days) || 90, keepMem = Number(S.keep_memorial_days) || 365, unpaid = Number(S.abandoned_unpaid_days) || 30;
-  const out = { card_files: 0, card_text: 0, order_files: 0, drafts: 0, unpaid: 0, failed: 0 };
+  const out = { approval_log: 0, card_files: 0, card_text: 0, order_files: 0, drafts: 0, unpaid: 0, failed: 0 };
 
   // 1. Cards: 90 days after mailed -> the card photo is deleted and the words, memories and address are cleared.
   const cardCut = isoDaysAgo(now, keepCard);
@@ -63,6 +63,11 @@ export async function retention(env, S, now = new Date()) {
     ]);
     if (o.stage === 'draft') out.drafts++; else out.unpaid++;
   }
+  // 4. The typed-name approval log is kept keep_approval_years (default 2) and then deleted: only log rows older than that, never an order.
+  const years = Math.max(1, Math.min(10, Number(S.keep_approval_years) || 2));
+  const logCut = new Date(now.getTime() - years * 365 * DAY).toISOString();
+  const pruned = await env.DB.prepare('DELETE FROM approval_log WHERE at < ?').bind(logCut).run();
+  out.approval_log = pruned.meta?.changes || 0;
   await env.DB.prepare('INSERT INTO job_runs(job,ran_at,summary) VALUES(?,?,?)').bind('retention', nowIso(), JSON.stringify(out)).run();
   return out;
 }

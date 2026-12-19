@@ -5,7 +5,6 @@ export const AI_MODEL = 'claude-haiku-5-5';
 export const CUSTOM_INVITE = 'Make it yours: your team colors, your favorite theme, your photos and your words. Tell us what you\u2019re picturing and we\u2019ll design it.';
 export const MAX_DRAFTS_PER_CARD = 5;
 export const MAX_CARDS_PER_ORDER = 3;
-export const TERMS_VERSION = '2026-12-18-draft';
 
 // Upload limits, enforced on the real bytes on the server.
 export const UPLOAD = { maxBytes: 10 * 1024 * 1024, maxFilesPerOrder: 20, maxTotalBytes: 60 * 1024 * 1024, maxCardPhotos: 1 };
@@ -53,6 +52,7 @@ export const DEFAULT_SETTINGS = {
   ask_cap_cents: '1000',                                   // the helper's monthly spend cap (her own Claude key)
   keep_card_days: '90',
   keep_memorial_days: '365',
+  keep_approval_years: '2',                                // the typed-name proof approval log is kept this many years, then deleted
   abandoned_unpaid_days: '30',
   brief_hour_local: '7',
   last_brief_date: ''
@@ -88,6 +88,7 @@ export const NUM_SETTINGS = [
   { group: 'Turnaround and design', key: 'proof_rounds_included', label: 'Rounds of changes included in a design', kind: 'int', min: 0, max: 10 },
   { group: 'Turnaround and design', key: 'extra_round_cents', label: 'Each extra round of changes (dollars)', kind: 'dollars', min: 0, max: 200 },
   { group: 'Keeping files', key: 'keep_card_days', label: 'Keep card photos and drafts this many days after mailing', kind: 'int', min: 7, max: 3650 },
+  { group: 'Keeping files', key: 'keep_approval_years', label: 'Keep the typed-name proof approval log this many years', kind: 'int', min: 1, max: 10 },
   { group: 'Keeping files', key: 'keep_memorial_days', label: 'Keep memorial photos this many days after pickup', kind: 'int', min: 7, max: 3650 },
   { group: 'Allona', key: 'ask_cap_cents', label: 'Allona monthly spend cap (dollars)', kind: 'dollars', min: 0, max: 500 },
   { group: 'Quote helper', key: 'labor_rate_cents', label: 'Your hourly rate (dollars)', kind: 'dollars', min: 1, max: 500 },

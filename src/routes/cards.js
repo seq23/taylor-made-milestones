@@ -5,7 +5,8 @@ import { cardPrice } from '../lib/pricing.js';
 import { generateDraft, AiUnavailable } from '../lib/ai.js';
 import { startCheckout, isLocalHost, testCheckoutAllowed } from '../lib/payments.js';
 import { hit } from '../lib/db.js';
-import { MAX_DRAFTS_PER_CARD, MAX_CARDS_PER_ORDER, TERMS_VERSION } from '../lib/config.js';
+import { MAX_DRAFTS_PER_CARD, MAX_CARDS_PER_ORDER } from '../lib/config.js';
+import { checkoutBox, policyVersionString } from '../lib/policies.js';
 import { draftAuth, newDraft, priceTag } from './common.js';
 
 const HEAVEN = { heaven: true, current: 'cards' };
@@ -286,8 +287,7 @@ ${cards.length < MAX_CARDS_PER_ORDER ? html`<p><a href="/cards/${pub}/add?t=${q(
   <input type="hidden" name="t" value="${t}">
   <fieldset><legend>Before you pay</legend>
     <label class="check"><input type="checkbox" name="ai" value="1" required><span>I understand the words on my card were drafted with AI from the memories I shared, and that I edited and approved them. The card itself does not say this, and it is not ${cards[0].loved_one}\u2019s real words.</span></label>
-    <label class="check"><input type="checkbox" name="terms" value="1" required><span>I agree to the <a href="/terms" target="_blank">Terms</a> and have read the <a href="/privacy" target="_blank">Privacy notice</a>.</span></label>
-    <label class="check"><input type="checkbox" name="refund" value="1" required><span>I have read the <a href="/refunds" target="_blank">refund policy</a>. I understand a card is printed just for me once I pay.</span></label>
+    ${await checkoutBox(ctx.env, ctx.S)}
   </fieldset>
   <div class="actions"><button class="btn" type="submit" ${allReady ? '' : raw('disabled')}>Pay ${money(price)}</button>${allReady ? '' : html`<p class="err">Finish every card above first.</p>`}</div>
 </form>`;
@@ -303,11 +303,12 @@ async function checkoutPost(ctx, pub) {
   const again = (m) => checkoutGet({ ...ctx, url: new URL(`${ctx.url.origin}/cards/${pub}/checkout?t=${q(t)}`) }, pub, m);
   const { results: cards } = await env.DB.prepare("SELECT * FROM cards WHERE order_id=? AND status='draft' ORDER BY position").bind(o.id).all();
   if (!cards.length || !cards.every(cardReady)) return again('Please finish every card first.');
-  if (fd.get('ai') !== '1' || fd.get('terms') !== '1' || fd.get('refund') !== '1') return again('Please tick all three boxes.');
+  if (fd.get('ai') !== '1' || fd.get('agree') !== '1') return again('Please tick both boxes.');
+  const termsVersion = await policyVersionString(env);
   const price = cardPrice(cards.length, S);
   if (!price || price < 50) return again('This price is not set up yet. Please contact us.');
   const now = nowIso();
-  await env.DB.prepare("UPDATE orders SET stage='awaiting_payment', total_cents=?, deposit_cents=?, balance_cents=0, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, price, now, TERMS_VERSION, now, now, o.id).run();
+  await env.DB.prepare("UPDATE orders SET stage='awaiting_payment', total_cents=?, deposit_cents=?, balance_cents=0, subtotal_cents=?, terms_accepted_at=?, terms_version=?, ai_disclosure_at=?, updated_at=? WHERE id=?").bind(price, price, price, now, termsVersion, now, now, o.id).run();
   const r = await startCheckout(env, ctx.url, { order: { ...o, email: o.email }, kind: 'card', amountCents: price, label: `${S.card_line_name}: ${cards.length} card${cards.length > 1 ? 's' : ''}`, successPath: `/cards/${pub}/done?t=${q(t)}`, cancelPath: `/cards/${pub}/checkout?t=${q(t)}` });
   if (r.error) return again(r.error);
   return redirect(r.redirectUrl.startsWith('/test-checkout/') ? `${r.redirectUrl}?t=${q(t)}` : r.redirectUrl);

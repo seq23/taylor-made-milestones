@@ -7,7 +7,7 @@ before(async () => { env = await makeEnv(); });
 after(() => env.dispose());
 
 test('pages render and say the shop name', async () => {
-  for (const p of ['/', '/shop', '/shop/memorial-blanket', '/shop/photo-magnets', '/shop/photo-lighters', '/cards', '/terms', '/privacy', '/refunds', '/contact']) {
+  for (const p of ['/', '/shop', '/shop/memorial-blanket', '/shop/photo-magnets', '/shop/photo-lighters', '/cards', '/terms', '/privacy', '/returns', '/shipping', '/photo-rights', '/ai', '/contact']) {
     const r = await req(env, 'GET', p);
     assert.equal(r.status, 200, p);
     assert.match(await text(r), /Taylor-Made Milestones/, p);
@@ -22,7 +22,7 @@ test('order flow: build, pay via TEST checkout, admin sends proof, customer appr
   const ck = await req(env, 'GET', loc(o.res)); assert.equal(ck.status, 200);
   const paid = await payNow(env, o, 'funeral_home');
   assert.equal(paid.paid, false, 'funeral home needs the name');
-  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'funeral_home', funeral_home_name: 'Example Funeral Home', terms: '1', refund: '1', photos: '1' } });
+  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'funeral_home', funeral_home_name: 'Example Funeral Home', agree: '1' } });
   assert.match(loc(r), /^\/test-checkout\//);
   const row = await env.DB.prepare('SELECT * FROM orders WHERE public_id=?').bind(o.pub).first();
   assert.equal(row.paid_at, null, 'not paid until the payment itself');
@@ -81,7 +81,7 @@ test.skip('card flow: pick, memories, AI sample draft, edit, finish, checkout, p
   const s = await req(env, 'POST', `/cards/${pub}/${cid}/save?t=${t}`, { form: sv }); assert.equal(s.status, 303, await text(s));
   const f = await req(env, 'POST', `/cards/${pub}/${cid}/finish?t=${t}`, { form: { sender_name: 'Casey Demo', back_line: '', a_name: 'Mom Example', a_line1: '1 Sample Street', a_city: 'Exampleville', a_state: 'TN', a_zip: '00000', attest_family: '1', attest_welcome: '1', attest_read: '1' } });
   assert.equal(f.status, 303, await text(f));
-  const ck = await req(env, 'POST', `/cards/${pub}/checkout`, { form: { t, terms: '1', refund: '1', ai: '1' } });
+  const ck = await req(env, 'POST', `/cards/${pub}/checkout`, { form: { t, agree: '1', ai: '1' } });
   assert.match(loc(ck), /^\/test-checkout\//, await text(ck));
   const sid = loc(ck).split('?')[0].split('/').pop();
   await req(env, 'POST', `/test-checkout/${sid}`, { form: { t, result: 'pay' } });

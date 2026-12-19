@@ -70,7 +70,7 @@ export async function buildOrder(env, { slug = 'memorial-blanket', needInDays = 
   return { pub: draft, t: token, need, upload: await up.json(), res: r };
 }
 export async function payNow(env, { pub, t }, delivery = 'pickup') {
-  const r = await req(env, 'POST', `/checkout/${pub}`, { form: { t, delivery, terms: '1', refund: '1', photos: '1' } });
+  const r = await req(env, 'POST', `/checkout/${pub}`, { form: { t, delivery, agree: '1' } });
   const sess = loc(r);
   if (!sess || !sess.startsWith('/test-checkout/')) return { r, paid: false };
   const sid = sess.split('?')[0].split('/').pop();

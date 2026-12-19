@@ -1,8 +1,9 @@
+import { TOKEN_DEFAULTS } from './policies.js';
 import { DEFAULT_SETTINGS } from './config.js';
 import { nowIso } from './util.js';
 
 export async function loadSettings(env) {
-  const out = { ...DEFAULT_SETTINGS };
+  const out = { ...DEFAULT_SETTINGS, ...TOKEN_DEFAULTS };
   try {
     const { results } = await env.DB.prepare('SELECT key, value FROM settings').all();
     for (const r of results) out[r.key] = r.value;

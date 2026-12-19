@@ -1,4 +1,5 @@
 import { html, raw, esc } from './util.js';
+import { POLICY_PAGES } from "./policies.js";
 import { bannerOccasion, pretty } from './dates.js';
 
 // Everything a page needs that comes from settings. The card line's name lives in settings only (card_line_*).
@@ -36,7 +37,7 @@ ${lead}
 <main id="main"${wide ? raw(' class="wide"') : ''}>${body}</main>
 <footer class="band"><div class="in">
   <p><b>${S.store_name}</b>. ${S.business_tagline}</p>
-  <p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a> · <a href="/contact">Contact</a></p>
+  <p>${raw(POLICY_PAGES.map((p) => `<a href="${p.path}">${esc(p.label)}</a>`).join(' · '))} · <a href="/contact">Contact</a></p>
   <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
 </div></footer>
 ${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}

@@ -22,7 +22,7 @@ async function stripeOrder(env, sessionId = 'cs_test_1') {
   try {
     const o = await buildOrder(env);
     assert.equal(o.res.status, 303);
-    const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'pickup', terms: '1', refund: '1', photos: '1' } });
+    const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'pickup', agree: '1' } });
     assert.equal(loc(r), 'https://checkout.stripe.com/c/' + sessionId, 'goes to Stripe, not the local TEST page');
     const order = await orderRow(env, o.pub);
     const pay = await env.DB.prepare("SELECT * FROM payments WHERE provider_session_id=?").bind(sessionId).first();
@@ -64,13 +64,13 @@ test('a verified webhook pays once; a replay does not pay or email twice; no web
 test('the TEST checkout exists only with no Stripe key AND localhost (or the explicit flag)', async () => {
   const env = await makeEnv();
   const o = await buildOrder(env);
-  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'pickup', terms: '1', refund: '1', photos: '1' } });
+  const r = await req(env, 'POST', `/checkout/${o.pub}`, { form: { t: o.t, delivery: 'pickup', agree: '1' } });
   const sid = loc(r).split('?')[0].split('/').pop();
   const at = (host, e = env) => handle(new Request(`https://${host}/test-checkout/${sid}`, { method: 'POST', headers: { origin: `https://${host}`, 'content-type': 'application/x-www-form-urlencoded' }, body: `t=${o.t}&result=pay` }), e, {});
   assert.equal((await at('shop.example.com')).status, 404, 'a real hostname cannot use the TEST page');
   assert.equal((await orderRow(env, o.pub)).paid_at, null);
   const withFlag = await makeEnv({ ALLOW_TEST_CHECKOUT: '1' });
-  const o2 = await buildOrder(withFlag); const r2 = await req(withFlag, 'POST', `/checkout/${o2.pub}`, { form: { t: o2.t, delivery: 'pickup', terms: '1', refund: '1', photos: '1' } });
+  const o2 = await buildOrder(withFlag); const r2 = await req(withFlag, 'POST', `/checkout/${o2.pub}`, { form: { t: o2.t, delivery: 'pickup', agree: '1' } });
   assert.match(loc(r2), /^\/test-checkout\//, 'the explicit flag opens it on a preview host');
   const keyed = await makeEnv({ STRIPE_SECRET_KEY: 'sk_test_fake' });
   const sid3 = 'test_forged'; const o3 = await buildOrder(keyed);
@@ -80,11 +80,11 @@ test('the TEST checkout exists only with no Stripe key AND localhost (or the exp
   assert.equal((await orderRow(keyed, o3.pub)).paid_at, null);
 });
 
-test('no payment without the three boxes; stage "completed" cannot be set from admin', async () => {
+test('no payment without the I-agree box; stage "completed" cannot be set from admin', async () => {
   const env = await makeEnv();
   const o = await buildOrder(env);
-  for (const missing of ['terms', 'refund', 'photos']) {
-    const form = { t: o.t, delivery: 'pickup', terms: '1', refund: '1', photos: '1' }; delete form[missing];
+  for (const missing of ['agree']) {
+    const form = { t: o.t, delivery: 'pickup', agree: '1' }; delete form[missing];
     const r = await req(env, 'POST', `/checkout/${o.pub}`, { form });
     assert.equal(r.status, 400, `${missing} unchecked is refused`);
     assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM payments WHERE order_id=?').bind((await orderRow(env, o.pub)).id).first()).n, 0, 'no payment row started');
@@ -293,8 +293,8 @@ test('card checkout needs the three attestations, the AI box, terms and refund; 
   await req(env, 'POST', `/cards/${c.pub}/${c.cid}/generate?t=${c.t}`, { form: {} });
   for (const k of ['attest_family', 'attest_welcome', 'attest_read']) { const r = await finish({ [k]: '' }); assert.equal(r.status, 400, k); }
   assert.equal((await finish()).status, 303);
-  for (const k of ['terms', 'refund', 'ai']) {
-    const form = { t: c.t, terms: '1', refund: '1', ai: '1' }; delete form[k];
+  for (const k of ['agree', 'ai']) {
+    const form = { t: c.t, agree: '1', ai: '1' }; delete form[k];
     const r = await req(env, 'POST', `/cards/${c.pub}/checkout`, { form }); assert.equal(r.status, 400, k + ' unchecked');
   }
   assert.equal((await req(env, 'GET', `/cards/${c.pub}/${c.cid}/draft?t=wrong`)).status, 404);

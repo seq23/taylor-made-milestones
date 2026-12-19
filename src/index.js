@@ -11,9 +11,10 @@ import { cardRoutes } from './routes/cards.js';
 import { adminRoutes } from './routes/admin.js';
 import { productRoutes } from './routes/products.js';
 import { legalRoutes } from './routes/legal.js';
+import { policyAdminRoutes } from './routes/policies-admin.js';
 import { runScheduled } from './jobs.js';
 
-const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...legalRoutes];
+const routes = [...storeRoutes, ...customRoutes, ...orderRoutes, ...proofRoutes, ...cardRoutes, ...adminRoutes, ...productRoutes, ...policyAdminRoutes, ...legalRoutes];
 
 export function securityHeaders(env) {
   const ts = env.TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';

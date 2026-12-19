@@ -11,10 +11,11 @@ import { sendEmail, trySend } from '../lib/email.js';
 import { linkTokenHash, isLocalHost } from '../lib/payments.js';
 import { stageLabel, deliveryLabel, notifyOwner } from './common.js';
 import { createProof } from './proof.js';
+import { EDITABLE_TOKENS, tokenSettingKey } from '../lib/policies.js';
 
 const A = { admin: true, noindex: true, wide: true };
 const q = encodeURIComponent;
-const tabs = (cur) => html`<nav class="tabsnav" aria-label="Admin">${[['/admin', 'Queue', 'queue'], ['/admin/products', 'Products', 'products'], ['/admin/cards', 'Cards', 'cards'], ['/admin/ask', 'Ask', 'ask'], ['/admin/settings', 'Settings', 'settings'], ['/admin/outbox', 'Outbox', 'outbox']].map(([h, l, k]) => html`<a href="${h}"${cur === k ? raw(' aria-current="page"') : ''}>${l}</a>`)}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></nav>`;
+const tabs = (cur) => html`<nav class="tabsnav" aria-label="Admin">${[['/admin', 'Queue', 'queue'], ['/admin/products', 'Products', 'products'], ['/admin/cards', 'Cards', 'cards'], ['/admin/ask', 'Ask', 'ask'], ['/admin/policies', 'Policies', 'policies'], ['/admin/settings', 'Settings', 'settings'], ['/admin/outbox', 'Outbox', 'outbox']].map(([h, l, k]) => html`<a href="${h}"${cur === k ? raw(' aria-current="page"') : ''}>${l}</a>`)}<form method="post" action="/admin/logout"><button class="linkbtn" type="submit">Sign out</button></form></nav>`;
 export const view = (ctx, cur, title, body, status = 200) => htmlResponse(page(ctx, { title, ...A, body: html`${tabs(cur)}${body}` }), status);
 const notFound = (ctx) => view(ctx, '', 'Not found', html`<h1>Not found</h1><p><a href="/admin">Back to the queue</a></p>`, 404);
 
@@ -305,13 +306,17 @@ ${t('rush_note', 'Note shown beside rush')}
 <div class="field"><label for="cp3">3 cards</label><input id="cp3" name="cp3" inputmode="decimal" value="${money2(S.card_price_3)}"></div>
 </section>
 ${numPanels(S)}
+<section class="panel"><h2>Policy wording</h2><p class="small">These fill the blanks in your policy pages (see <a href="/admin/policies">Policies</a>). Prices, rush and shipping come from the sections above, so they always match.</p>${EDITABLE_TOKENS.map((tk) => t(tokenSettingKey(tk), tk.label))}</section>
+<section class="panel"><h2>How people pay</h2><p>Everyone pays the full price at checkout. Quoted custom orders: you send the quote, the customer pays it in full, then work starts. There is no deposit setting.</p></section>
 <section class="panel"><h2>Banner</h2>${chk('banner_enabled', 'Show the seasonal banner')}<div class="field"><label for="banner_override">Your own banner text (replaces the automatic one)</label><input id="banner_override" name="banner_override" value="${S.banner_override || ''}"></div></section>
 <section class="panel"><h2>Occasions and order-by dates</h2>${occ}</section>
 <div class="actions"><button class="btn" type="submit">Save settings</button></div></form>
 <section class="panel"><h2>Change password</h2><form method="post" action="/admin/settings/password"><div class="field"><label for="cur">Current password</label><input id="cur" name="cur" type="password" autocomplete="current-password" required></div>${newPwFields('c')}<div class="actions"><button class="btn" type="submit">Change password</button></div><p class="help">Changing it signs every other device out.</p></form></section>`;
-  return view(ctx, 'settings', 'Settings', body, msg && kind !== 'ok' ? 400 : 200);
+  const { results: log } = await env.DB.prepare('SELECT key,old_value,new_value,changed_at FROM settings_log ORDER BY id DESC LIMIT 40').all();
+  const history = html`<section class="panel"><h2>Recent changes</h2>${log.length ? html`<table class="plist"><tr><th>When</th><th>Setting</th><th>Was</th><th>Now</th></tr>${log.map((r) => html`<tr><td>${r.changed_at.slice(0, 10)}</td><td>${r.key}</td><td>${r.old_value}</td><td>${r.new_value}</td></tr>`)}</table>` : html`<p class="small">Nothing changed yet.</p>`}</section>`;
+  return view(ctx, 'settings', 'Settings', html`${body}${history}`, msg && kind !== 'ok' ? 400 : 200);
 }
-const TEXT_KEYS = ['store_name', 'business_tagline', 'business_state', 'pickup_address', 'contact_phone', 'card_line_name', 'card_line_short', 'card_line_domain', 'rush_note', 'banner_override'];
+const TEXT_KEYS = ['store_name', 'business_tagline', 'business_state', 'pickup_address', 'contact_phone', 'card_line_name', 'card_line_short', 'card_line_domain', 'rush_note', 'banner_override', ...EDITABLE_TOKENS.map(tokenSettingKey)];
 async function settingsPost(ctx) {
   const { env } = ctx;
   const fd = await formData(ctx.request);

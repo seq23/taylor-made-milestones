@@ -167,3 +167,7 @@ CREATE TABLE job_runs (
 CREATE TABLE owner_auth (id INTEGER PRIMARY KEY CHECK (id=1), hash TEXT NOT NULL, updated_at TEXT NOT NULL);
 -- One-time reset links: only the hash of the link's token is stored.
 CREATE TABLE reset_tokens (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, used_at TEXT);
+
+-- Policy pages: markdown with {{tokens}}; every saved edit is a new row in policy_versions (restore = save an old one as new).
+CREATE TABLE policies (slug TEXT PRIMARY KEY, title TEXT NOT NULL, body_md TEXT NOT NULL, version INTEGER NOT NULL, updated_at TEXT NOT NULL, effective_date TEXT NOT NULL);
+CREATE TABLE policy_versions (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, version INTEGER NOT NULL, title TEXT NOT NULL, body_md TEXT NOT NULL, saved_at TEXT NOT NULL, effective_date TEXT NOT NULL, note TEXT, UNIQUE(slug, version));
