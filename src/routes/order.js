@@ -9,7 +9,7 @@ import { shipFee, shipMayBeLate } from '../lib/pricing.js';
 import { invoiceView, invoiceText } from '../lib/invoice.js';
 import { pickupLine, taxPct, taxFor, isTnAddress, normState, normZip } from '../lib/delivery.js';
 import { draftAuth, notifyOwner, stageLabel, deliveryLabel, tokenHash } from './common.js';
-import { hit } from '../lib/db.js';
+import { hit, logEvent } from '../lib/db.js';
 import { clientIp, isEmail } from '../lib/util.js';
 
 const notFound = (ctx) => htmlResponse(page(ctx, { title: 'Not found', noindex: true, body: html`<h1>We couldn\u2019t find that order</h1><p>Please use the link from your email.</p>` }), 404);
@@ -154,7 +154,43 @@ async function findPost(ctx) {
   }
   return findPage(ctx, { msg: FIND_SAID });
 }
-async function statusGet(ctx, pub) {
+// "Ask for a change": only on a paid order that is not finished, cancelled or refunded. The words go on the order's own log first
+// (so they are never lost), then Brittny is emailed. Her reply comes by email, so this page never promises anything it cannot keep.
+const CHANGE_OPEN = (o) => Boolean(o.paid_at) && !o.refunded_at && !['completed', 'cancelled'].includes(o.stage);
+function changeBox(ctx, o) {
+  if (!CHANGE_OPEN(o)) return '';
+  const t = ctx.url.searchParams.get('t') || '';
+  return html`<section class="changebox"><h2>Need to change something?</h2>
+<form method="post" action="/order/${o.public_id}/change?t=${encodeURIComponent(t)}" data-form>
+<div class="field"><label for="change_msg">Tell us what to change</label><textarea id="change_msg" name="message" rows="4" maxlength="1000" required></textarea></div>
+<div class="actions"><button class="btn secondary" type="submit">Ask for a change</button></div></form>
+<p class="small">We read it and reply by email${ctx.S.tok_reply_hours ? html` within ${ctx.S.tok_reply_hours} hours` : ''}. A change is not made until we confirm it.</p></section>`;
+}
+
+async function changePost(ctx, pub) {
+  const { env, S } = ctx;
+  const t = ctx.url.searchParams.get('t');
+  const o = await draftAuth(env, pub, t);
+  if (!o) return notFound(ctx);
+  if (!CHANGE_OPEN(o)) return statusGet(ctx, pub, 'This order can no longer be changed from here. Please email us.', 'error', 400);
+  const rl = await hit(env, `orderchange:${o.id}:${clientIp(ctx.request)}`, 5, 3600);
+  if (!rl.allowed) return statusGet(ctx, pub, 'That is a lot of messages in a short time. Please wait a little, or email us.', 'error', 429);
+  const msg = clean(String((await formData(ctx.request)).get('message') || ''), 1000);
+  if (!msg) return statusGet(ctx, pub, 'Please write what you would like changed.', 'error', 400);
+  // The same words pressed twice (a double tap) are one request, not two emails.
+  const dup = await env.DB.prepare("SELECT 1 FROM approval_log WHERE order_id=? AND event='customer asked for a change' AND detail_json=? AND at > ? LIMIT 1")
+    .bind(o.id, JSON.stringify({ message: msg }), new Date(Date.now() - 3600000).toISOString()).first();
+  if (dup) return statusGet(ctx, pub, 'We already have that note. We will reply by email.');
+  await logEvent(env, { orderId: o.id, event: 'customer asked for a change', detail: { message: msg }, ip: null, ua: ctx.request.headers.get('user-agent') });
+  let sent = false;
+  try {
+    if (S.owner_email) sent = (await sendEmail(env, { to: S.owner_email, kind: 'change-request', orderId: o.id, subject: `CHANGE REQUEST: ${o.public_id}${o.customer_name ? ' from ' + o.customer_name : ''}`,
+      body: `${o.customer_name || 'A customer'} asked for a change on order ${o.public_id} (${o.item_name || 'order'}, stage: ${stageLabel[o.stage] || o.stage}).\n\nThey wrote:\n${msg}\n\nReply to them at ${o.email || '(no email on the order)'}. It is also on the order's log.` })).ok === true;
+  } catch { sent = false; }
+  return statusGet(ctx, pub, sent ? 'We sent your note to us. We will reply by email. Nothing changes until we confirm it.' : 'Your note is saved on your order, but our email alert did not go through right now. Please also write to us from the Contact page so it is seen quickly.', sent ? 'ok' : 'error');
+}
+
+async function statusGet(ctx, pub, note = null, noteKind = 'ok', status = 200) {
   const { env, S } = ctx;
   const t = ctx.url.searchParams.get('t');
   const o = await draftAuth(env, pub, t);
@@ -186,8 +222,9 @@ async function statusGet(ctx, pub) {
   ${o.total_cents ? html`<div class="row total"><span>Total</span><span>${money(o.total_cents)}</span></div>
   <div class="row"><span>Payment</span><span>${o.paid_at ? 'Paid' : 'Not paid yet'}</span></div>` : ''}
 </div>
+${changeBox(ctx, o)}
 <p class="small">Questions? Reply to any email from us or see <a href="/contact">Contact</a>. Keep this page\u2019s link private: it opens your order.</p>`;
-  return htmlResponse(page(ctx, { title: `Order ${o.public_id}`, noindex: true, body }));
+  return htmlResponse(page(ctx, { title: `Order ${o.public_id}`, noindex: true, body: note ? html`${flash(noteKind, note)}${body}` : body }), status);
 }
 
 // The local TEST checkout. It exists only when no Stripe key is set AND the host is localhost (or ALLOW_TEST_CHECKOUT=1).
@@ -265,7 +302,8 @@ export const orderRoutes = [
   ['POST', /^\/checkout\/([A-Z0-9-]+)$/, checkoutPost],
   ['GET', /^\/order\/find$/, findGet],
   ['POST', /^\/order\/find$/, findPost],
-  ['GET', /^\/order\/([A-Z0-9-]+)$/, statusGet],
+  ['GET', /^\/order\/([A-Z0-9-]+)$/, (ctx, pub) => statusGet(ctx, pub)],
+  ['POST', /^\/order\/([A-Z0-9-]+)\/change$/, changePost],
   ['GET', /^\/test-checkout\/([\w-]+)$/, testGet],
   ['POST', /^\/test-checkout\/([\w-]+)$/, testPost],
   ['POST', /^\/webhooks\/stripe$/, webhook],

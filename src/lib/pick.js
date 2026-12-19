@@ -24,7 +24,7 @@ export const designsFor = (designs, occ, all) => {
   return all || !own.length ? designs : own;
 };
 
-export const thumbSrc = (ref) => `/card-designs/img/${ref}/front`;
+export const thumbSrc = (ref) => `/card-designs/img/${ref}/front?s=thumb`;
 
 // Where "Start a card with this design" goes: the flow with the design chosen and the occasion when the shop has one (the one being browsed first,
 // else the design's first), otherwise the occasion page, which keeps the design. Only active shop occasions count.

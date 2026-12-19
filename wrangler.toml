@@ -28,6 +28,11 @@ migrations_dir = "migrations"
 binding = "R2"
 bucket_name = "taylor-made-milestones-files"
 
+# Cloudflare Images binding: makes the small webp thumbnails of card designs (src/routes/gallery.js thumb()). The Free plan allows
+# 5,000 unique transformations a month at no charge; past that, or with no binding, pages fall back to the full picture.
+[images]
+binding = "IMAGES"
+
 # Two crons so the 7 AM summary lands at 7 Central in both summer and winter; the job checks the local hour itself.
 # The third is the nightly clean-up (retention). All times UTC.
 [triggers]

@@ -27,7 +27,7 @@ async function gallery(ctx) {
   const styles = [...new Set(designs.map((d) => d.style))].filter((s) => STYLE_NAMES[s]).sort();
   const q = (d) => { const x = new URLSearchParams(); if (occ) x.set('occ', occ); if (style) x.set('style', style); if (lang === 'es') x.set('lang', 'es'); const t = x.toString(); return `/card-designs/${d.ref}${t ? '?' + t : ''}`; };
   const chip = (label, to, on) => html`<a class="chip" href="${to}"${on ? raw(' aria-current="true"') : ''}>${label}</a>`;
-  const card = (d) => html`<li class="gal-card"><a class="gal-link" href="${q(d)}"><img src="/card-designs/img/${d.ref}/front${lang === 'es' ? '?lang=es' : ''}" alt="${d.name}${lang === 'es' && d.headlineEs ? ': ' + d.headlineEs : d.headline ? ': ' + d.headline : ''}" width="425" height="583" loading="lazy" decoding="async">
+  const card = (d) => html`<li class="gal-card"><a class="gal-link" href="${q(d)}"><img src="/card-designs/img/${d.ref}/front?s=thumb${lang === 'es' ? '&lang=es' : ''}" alt="${d.name}${lang === 'es' && d.headlineEs ? ': ' + d.headlineEs : d.headline ? ': ' + d.headline : ''}" width="425" height="583" loading="lazy" decoding="async">
 <b>${d.name}</b><small>${STYLE_NAMES[d.style] || ''}${d.occasions[0] ? ' \u00b7 ' + occasionLabel(d.occasions[0], names) : ''}</small></a></li>`;
   const opt = (v, label, cur) => html`<option value="${v}"${cur === v ? raw(' selected') : ''}>${label}</option>`;
   const body = html`<h1>Our card designs</h1>
@@ -70,6 +70,25 @@ ${d.hasBack ? html`<figure><img src="/card-designs/img/${d.ref}/back${l}" alt="$
 }
 const chip2 = (label, to, on) => html`<a class="chip" href="${to}"${on ? raw(' aria-current="true"') : ''}>${label}</a>`;
 
+// A small webp of a design (480 px wide, about 20-60 KB), made once by the Cloudflare Images binding and kept in R2 under thumb/.
+// Returns the bytes, or null when it cannot be made, so the caller falls back to the full picture.
+const THUMB_W = 480;
+async function thumb(env, key) {
+  const tk = `thumb/${THUMB_W}/${key}.webp`;
+  try {
+    const have = await env.R2.get(tk);
+    if (have) return have.body;
+    if (!env.IMAGES) return null;
+    const src = await env.R2.get(key);
+    if (!src) return null;
+    const out = await env.IMAGES.input(src.body).transform({ width: THUMB_W }).output({ format: 'image/webp', quality: 75 });
+    const bytes = await out.response().arrayBuffer();
+    if (!bytes.byteLength) return null;
+    await env.R2.put(tk, bytes, { httpMetadata: { contentType: 'image/webp' } }).catch(() => {});
+    return bytes;
+  } catch { return null; }
+}
+
 // One picture of one design. Library designs follow Keep and Retire (a retired or waiting one is 404). If the table cannot be read, or the library
 // was never loaded, the picture is found from the catalog id alone, so the page does not break on an outage.
 async function img(ctx, ref, side) {
@@ -86,6 +105,11 @@ async function img(ctx, ref, side) {
       const d = await ctx.env.DB.prepare("SELECT 1 x FROM card_designs WHERE catalog_id=? AND status='live'").bind(ref).first().catch(() => null);
       if (d) key = previewKey(ref, side, lang);
     } else if (catalogRow(ref)) key = previewKey(ref, side, lang);
+  }
+  if (key && ctx.url.searchParams.get('s') === 'thumb') {
+    const t = await thumb(ctx.env, key);
+    if (t) return new Response(t, { headers: { ...headers('image/webp'), 'cache-control': 'public, max-age=3600', 'x-thumb': '1' } });
+    // no thumbnail could be made (no Images binding, over the free monthly limit, a bad file): the full picture, so the page never breaks
   }
   const obj = key ? await ctx.env.R2.get(key).catch(() => null) : null;
   if (!obj) return new Response('Not found', { status: 404 });
