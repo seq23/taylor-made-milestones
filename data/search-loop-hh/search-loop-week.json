@@ -3,7 +3,7 @@
   "week": "2026-W51",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-19T08:08:09.120Z",
+  "generated_at": "2026-12-19T09:01:53.669Z",
   "state": "slow",
   "published": 0,
   "indexed": 0,
@@ -15,7 +15,20 @@
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
-  "redirected": [],
+  "redirected": [
+    {
+      "query": "how to send a sympathy card",
+      "strengthen": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-19"
+    },
+    {
+      "query": "what to write in a sympathy card",
+      "strengthen": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-19"
+    }
+  ],
   "cap": {
     "max_live_pages": 5,
     "live": 0,
@@ -25,11 +38,10 @@
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD stopped early: the free model route failed twice in a row",
-    "BUILD published 0 of quota 2: 0 draft(s) failed the gate and were dropped; 1 got no answer from the free model and stay queued",
+    "BUILD distinct gate: 2 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 2: 6 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19",
-    "NAMED NOTE [NO_FREE_MODEL] every free model lane is out; 0 of 2 page(s) published, the searches stay queued for the next run (run 2 in a row since 2026-12-19T07:02:38.508Z) — every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried",
-    "NAMED STOP [ZERO_PUBLISHED] heavenlyhello.co: 0 of quota 2 published, run 2 in a row since 2026-12-19; top drop reasons: \"no answer from the free model\" x4; NO_FREE_MODEL also applies (every free model lane was out). Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
+    "NAMED STOP [ZERO_PUBLISHED] heavenlyhello.co: 0 of quota 2 published, run 3 in a row since 2026-12-19; top drop reasons: \"b5 FAQ answer is N words\" x11, \"b2 meta description is N chars\" x5, \"b4 direct answer under the H1 is N words\" x5. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
   ],
   "lanes": {
     "ratio": {
@@ -65,7 +77,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 2
+    "could_not_tell": 3
   },
   "comparison": {
     "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
@@ -74,17 +86,25 @@
     "queued": []
   },
   "zero_published": {
-    "runs": 2,
+    "runs": 3,
     "since": "2026-12-19T07:02:38.508Z",
     "quota": 2,
     "reasons": [
       {
-        "reason": "no answer from the free model",
-        "count": 4
+        "reason": "b5 FAQ answer is N words",
+        "count": 11
+      },
+      {
+        "reason": "b2 meta description is N chars",
+        "count": 5
+      },
+      {
+        "reason": "b4 direct answer under the H1 is N words",
+        "count": 5
       }
     ],
     "red": true
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50463134863"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50465185122"
 }

@@ -1,23 +1,30 @@
 {
   "last_check": "2026-12-19",
   "history": [],
-  "no_free_model": {
-    "since": "2026-12-19T07:02:38.508Z",
-    "runs": 2,
-    "last_at": "2026-12-19T08:08:09.120Z"
-  },
   "zero_published": {
     "since": "2026-12-19T07:02:38.508Z",
-    "runs": 2,
-    "last_at": "2026-12-19T08:08:09.120Z",
+    "runs": 3,
+    "last_at": "2026-12-19T09:01:53.669Z",
     "quota": 2,
     "drop_reasons": {
-      "no answer from the free model": 4
+      "no answer from the free model": 4,
+      "b2 meta description is N chars": 5,
+      "b4 direct answer under the H1 is N words": 5,
+      "b5 FAQ answer is N words": 11,
+      "facts: needs at least 2 distinct sources whose URLs answered 200": 4
     },
     "reasons": [
       {
-        "reason": "no answer from the free model",
-        "count": 4
+        "reason": "b5 FAQ answer is N words",
+        "count": 11
+      },
+      {
+        "reason": "b2 meta description is N chars",
+        "count": 5
+      },
+      {
+        "reason": "b4 direct answer under the H1 is N words",
+        "count": 5
       }
     ]
   }

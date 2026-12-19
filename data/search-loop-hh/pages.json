@@ -1,6 +1,94 @@
 {
   "schema": "search-loop-pages-v1",
   "pages": [],
-  "dropped": [],
-  "redirected": []
+  "dropped": [
+    {
+      "query": "how to support a grieving friend",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 71 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 14 words (aim 40-60)",
+        "b5 FAQ answer is 18 words (aim 40-60): \"What if I don't know what to say\"",
+        "b5 FAQ answer is 17 words (aim 40-60): \"How long does grief last\"",
+        "b5 FAQ answer is 18 words (aim 40-60): \"Can I help with practical tasks\""
+      ]
+    },
+    {
+      "query": "how to send a sympathy card via email",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.ftc.gov/news-events/media-resources/consumer-faq (HTTP 403: this site refuses automated checks, so cite a different publisher); https://www.consumerfinance.gov/consumer-tools/auto-loans/what-is-the-electronic-fund-transfer-act/ (HTTP 404)"
+      ]
+    },
+    {
+      "query": "what to say to someone who lost a loved one",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 80 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 17 words (aim 40-60)",
+        "b5 FAQ answer is 28 words (aim 40-60): \"Can I still send a message if it's been a while?\""
+      ]
+    },
+    {
+      "query": "what to say to someone who lost a loved one quotes",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 83 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 16 words (aim 40-60)",
+        "b5 FAQ answer is 25 words (aim 40-60): \"What if I don't know what to say?\"",
+        "b5 FAQ answer is 27 words (aim 40-60): \"How can I be supportive?\"",
+        "b5 FAQ answer is 25 words (aim 40-60): \"What if I'm not sure about the person's relationsh\""
+      ]
+    },
+    {
+      "query": "what to write in a sympathy card to a friend",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 76 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 18 words (aim 40-60)",
+        "b5 FAQ answer is 29 words (aim 40-60): \"What if I don't know what to say?\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"How can I make sure my message is sincere?\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://about.usps.com/newsroom/statements/first-class-mail-delivery-time.htm (HTTP 404)"
+      ]
+    },
+    {
+      "query": "what to write in a sympathy card for a coworker",
+      "at": "2026-12-19",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 72 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 18 words (aim 40-60)",
+        "b5 FAQ answer is 23 words (aim 40-60): \"What if I didn't know the person who passed away w\"",
+        "b5 FAQ answer is 20 words (aim 40-60): \"How soon should I send a sympathy card?\"",
+        "b5 FAQ answer is 25 words (aim 40-60): \"Can I include a gift or donation with my sympathy \""
+      ]
+    }
+  ],
+  "redirected": [
+    {
+      "query": "how to send a sympathy card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "what to write in a sympathy card",
+      "at": "2026-12-19",
+      "url": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
+      "route": "/a-card-for-a-widow-or-widower",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "A Card for a Widow or Widower: What to Write | Heavenly Hello",
+      "stage": "search"
+    }
+  ]
 }
