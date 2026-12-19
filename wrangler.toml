@@ -1,6 +1,6 @@
 # Taylor-Made Milestones: ONE Worker serves the pages, the API and the scheduled jobs (Pages has no cron).
 # Local: `npm run dev` (wrangler dev --test-scheduled). Nothing here points at a real account yet:
-# the database_id below is a placeholder that `npm run setup` / the README replaces when Brittany deploys.
+# database_id is Brittany's production D1 (created 18 Dec 2026).
 name = "taylor-made-milestones"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
@@ -13,7 +13,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "taylor-made-milestones"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "97782667-8620-4d11-bfe3-ad73a371d871"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
