@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS = {
   card_line_domain: 'heavenlyhello.co',
   bnpl_note_min_cents: '5000',     // pay-later is shown only on orders of $50 or more (Stripe applies each method's own limits)
   timezone: 'America/Chicago',
-  prices_confirmed: '0',           // 0 = show "sample price - Brittany confirms" beside every price
+  prices_confirmed: '1',           // prices are final (Sequoia 18 Dec 2026: "dont mark prices sample make them real"); 0 brings back the sample label
   rush_open: '1',
   rush_pct: '25',                  // rush = this % of the subtotal when the need-by date is faster than the item's standard turnaround
   rush_min_cents: '1000',          // ...but never less than this

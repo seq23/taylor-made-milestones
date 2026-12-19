@@ -33,7 +33,7 @@ export function page(ctx, { title, body, heaven = false, wide = false, admin = f
       <a class="nav-cta" href="${L.shop('/custom')}"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a>
       <a class="nav-cards" href="${L.cards}"${current === 'cards' ? raw(' aria-current="page"') : ''}><span class="nav-app-name">${S.card_line_short}</span><span class="nav-app-sub">Cards app ${raw('&#8599;')}</span></a></nav>`;
   const preview = ctx.preview
-    ? html`<div class="preview-flag">Local preview. Prices are samples and every order here is a TEST: nothing is charged.</div>` : '';
+    ? html`<div class="preview-flag">Local preview. Every order here is a TEST: nothing is charged.</div>` : '';
   const out = html`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
