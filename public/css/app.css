@@ -154,3 +154,8 @@ pre.mail{white-space:pre-wrap;background:var(--surface);padding:12px;border-radi
 .cols{display:grid;gap:var(--space-4)} @media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
 .words{white-space:pre-wrap;font:inherit;background:var(--surface);padding:var(--space-3);border-radius:12px}
 .narrow{max-width:420px}
+
+/* The card line link: stands out in the menu and on the home page. */
+.nav a.nav-cards{color:var(--pink);border-bottom:2px solid var(--pink)}
+a.card.card-line{border-color:var(--pink);background:var(--pink-tint);color:#0b0b0c}
+a.card.card-line:hover{border-color:var(--pink-ink)}

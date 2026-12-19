@@ -1,6 +1,21 @@
 import { html, raw, esc } from './util.js';
 import { POLICY_PAGES } from "./policies.js";
 import { bannerOccasion, pretty } from './dates.js';
+import { isLocalHost } from './payments.js';
+
+// Where links go. The card line has its own address (card_line_domain). Off a local host that address is where the card links lead;
+// on localhost they stay on /cards so the preview works. When a page is served on the card line's own host, links back to the shop
+// use the main domain (MAIN_HOST) so policies and contact live in one place. With no MAIN_HOST set they stay on the current host.
+export function hostLinks(ctx) {
+  const { S, env = {}, url } = ctx;
+  if (!url) return { cards: '/cards', shop: (p) => p };
+  const local = isLocalHost(url);
+  const onCards = !!env.CARDS_HOST && url.hostname === env.CARDS_HOST;
+  const domain = String(S.card_line_domain || '').trim();
+  const offsite = !local && !onCards && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain);
+  const main = !local && onCards && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(env.MAIN_HOST || '') ? `https://${env.MAIN_HOST}` : '';
+  return { cards: offsite ? `https://${domain}/` : '/cards', shop: (p) => `${main}${p}`, offsite };
+}
 
 // Everything a page needs that comes from settings. The card line's name lives in settings only (card_line_*).
 export function names(S) {
@@ -11,11 +26,12 @@ const monogram = (S) => (S.store_name || 'T').trim().charAt(0).toUpperCase();
 
 export function page(ctx, { title, body, heaven = false, wide = false, admin = false, noindex = false, current = '', scripts = [], desc = '', lead = '' }) {
   const S = ctx.S;
+  const L = hostLinks(ctx);
   const nav = admin ? '' : html`<nav class="nav" aria-label="Main">
-      <a href="/shop"${current === 'shop' ? raw(' aria-current="page"') : ''}>Shop</a>
-      <a href="/cards"${current === 'cards' ? raw(' aria-current="page"') : ''}>${S.card_line_short}</a>
-      <a href="/contact"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
-      <a class="btn nav-cta" href="/custom"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a></nav>`;
+      <a href="${L.shop('/shop')}"${current === 'shop' ? raw(' aria-current="page"') : ''}>Shop</a>
+      <a class="nav-cards" href="${L.cards}"${current === 'cards' ? raw(' aria-current="page"') : ''}>${S.card_line_short}</a>
+      <a href="${L.shop('/contact')}"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
+      <a class="btn nav-cta" href="${L.shop('/custom')}"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a></nav>`;
   const preview = ctx.preview
     ? html`<div class="preview-flag">Local preview. Prices are samples and every order here is a TEST: nothing is charged.</div>` : '';
   const out = html`<!doctype html>
@@ -30,14 +46,14 @@ ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''
 <a class="skip" href="#main">Skip to the page</a>
 ${preview}
 <header class="top"><div class="top-in">
-  <a class="brand" href="${admin ? '/admin' : '/'}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${monogram(S)}</span>
+  <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}"><span class="mono" aria-hidden="true">${monogram(S)}</span>
   <span class="mark"><b>Taylor-Made</b><span>Milestones</span></span></a>${nav}
 </div></header>
 ${lead}
 <main id="main"${wide ? raw(' class="wide"') : ''}>${body}</main>
 <footer class="band"><div class="in">
   <p><b>${S.store_name}</b>. ${S.business_tagline}</p>
-  <p>${raw(POLICY_PAGES.map((p) => `<a href="${p.path}">${esc(p.label)}</a>`).join(' · '))} · <a href="/contact">Contact</a></p>
+  <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/contact')}">Contact</a></p>
   <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
 </div></footer>
 ${raw(scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}
@@ -58,8 +74,8 @@ export function bannerHtml(ctx) {
   if (!b) return '';
   const { o, s } = b;
   const text = s.pastCutoff
-    ? html`${o.name} is ${pretty(s.date)}. Orders placed now may arrive after it. <a href="/cards">Choose a different occasion</a> or order anyway.`
-    : html`${o.name} cards: order by ${pretty(s.orderBy)} so it can be mailed in time for ${pretty(s.date)}. <a href="/cards">${S.card_line_short} cards</a>`;
+    ? html`${o.name} is ${pretty(s.date)}. Orders placed now may arrive after it. <a href="${hostLinks(ctx).cards}">Choose a different occasion</a> or order anyway.`
+    : html`${o.name} cards: order by ${pretty(s.orderBy)} so it can be mailed in time for ${pretty(s.date)}. <a href="${hostLinks(ctx).cards}">${S.card_line_short} cards</a>`;
   return html`<div class="band-promo">${text}</div>`;
 }
 

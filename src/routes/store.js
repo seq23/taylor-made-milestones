@@ -1,5 +1,5 @@
 import { html, raw, money, clean, isEmail, toInt, json, redirect, formData, field, nowIso, esc } from '../lib/util.js';
-import { page, htmlResponse, bannerHtml, flash } from '../lib/layout.js';
+import { page, htmlResponse, bannerHtml, flash, hostLinks } from '../lib/layout.js';
 import { needByCheck, priceLines, totals, rushFee, addonLines } from '../lib/pricing.js';
 import { prettyYear, addDays } from '../lib/dates.js';
 import { storeUpload } from '../lib/uploads.js';
@@ -21,7 +21,7 @@ async function home(ctx) {
   <p class="gold-line small on-band">Handmade, one order at a time</p>
   <h1>Keepsakes made by hand, for the moments you want to keep.</h1>
   <p>Memorial blankets, framed photos and photo magnets, plus custom gifts for graduations, weddings and milestones. Tell us the date you need it, send your photos, and approve a proof before anything is made.</p>
-  <a class="btn" href="/shop">See what we make</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a>
+  <a class="btn" href="/shop">See what we make</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a> <a class="btn ghost on-band" href="${hostLinks(ctx).cards}">${S.card_line_name} cards</a>
   <p class="small on-band">${CUSTOM_INVITE}</p>
 </div></section>`;
   const body = html`
@@ -29,7 +29,7 @@ async function home(ctx) {
   <a class="card" href="/shop#memorial"><h3>Memorial keepsakes</h3><p>Blankets, framed photos and magnets from the photos your family chooses. We can deliver to the funeral home.</p></a>
   <a class="card" href="/shop#gifts"><h3>Gifts and milestones</h3><p>Handbags, wrapping paper, magnets, jewelry and lighters. Ask for a quote and we will reply by message.</p></a>
 </div>
-<a class="card" href="/cards"><h3>${S.card_line_name}</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed to them.</p></a>
+<a class="card card-line" href="${hostLinks(ctx).cards}"><h3>${S.card_line_name}</h3><p>A keepsake greeting card written from your own memories of someone you miss, for a person you love. Printed and mailed to them.</p></a>
 <h2>How it works</h2>
 <ol>
   <li><b>Pick the date you need it by.</b> We tell you right away whether we can make it, and whether rush is open.</li>

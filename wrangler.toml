@@ -27,4 +27,6 @@ crons = ["0 12 * * *", "0 13 * * *", "15 8 * * *"]
 
 [vars]
 # Non-secret. Secrets (ADMIN_SESSION_KEY, STRIPE_SECRET_KEY, ...) go in .dev.vars locally and `wrangler secret put` in production.
-CARDS_HOST = ""
+CARDS_HOST = "heavenlyhello.co"
+# The main shop's own domain, used for links back to the shop from the card line's address. Fill in once the shop domain is bought; empty keeps links on the current host.
+MAIN_HOST = ""

@@ -10,7 +10,7 @@ Do these in order, right after the shop is put online.
 2. **Enter your email.** The setup asks for the email where you want order alerts. It is stored only inside the shop, never in the code. (If you ever need to change it: Settings, "Your shop".)
 3. **Turn on pay later in Stripe.** Customers can split bigger orders into four payments with Klarna, Afterpay or Affirm, and you are paid in full up front. In your own Stripe account: Dashboard, then Settings, then Payment methods, and switch on Affirm, Afterpay/Clearpay and Klarna. Try an order in Stripe's TEST mode first. The shop shows the "Pay in 4" line only on orders of $50 or more.
 4. **Check the wording in Settings and Policies.** Open Settings and read each box. Then open Policies and read each page once. Change anything that is not how you work. Nothing is final until you say so.
-5. **Name your card line.** Settings, "Card line name". The card pages will not be allowed to go live while the placeholder name "Heaven Cards" is still there.
+5. **Check your card line.** Settings, "Card line name", "Short name" and "Domain". It is set to Heavenly Hello at heavenlyhello.co. The shop menu and the home page link to that address once the site is live. Point that domain at this site in Cloudflare when you are ready (the steps are in the deploy notes), and until then the link only works on the preview.
 6. **Place one test order** with Stripe in TEST mode before you tell anyone the shop is open.
 
 ## Every day (5 minutes)

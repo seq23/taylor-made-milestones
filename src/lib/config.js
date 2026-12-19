@@ -9,7 +9,7 @@ export const MAX_CARDS_PER_ORDER = 3;
 // Upload limits, enforced on the real bytes on the server.
 export const UPLOAD = { maxBytes: 10 * 1024 * 1024, maxFilesPerOrder: 20, maxTotalBytes: 60 * 1024 * 1024, maxCardPhotos: 1 };
 
-export const CARD_LINE_PLACEHOLDER = 'Heaven Cards';
+export const CARD_LINE_PLACEHOLDER = 'Heaven Cards'; // the guard value: the launch check fails while a name is still this
 
 // Defaults for every editable setting. Brittany changes these in /admin/settings; nothing here is hard-coded in a page.
 export const DEFAULT_SETTINGS = {
@@ -22,9 +22,9 @@ export const DEFAULT_SETTINGS = {
   owner_email: '',                 // where order alerts and the 7 AM summary go
   // The card line's name is NOT decided. NAME TBD: set before launch (Settings, "Card line"). Every page, email, card back,
   // Terms and doc reads these three values; the launch check below fails while the placeholder is still set.
-  card_line_name: CARD_LINE_PLACEHOLDER,
-  card_line_short: CARD_LINE_PLACEHOLDER,
-  card_line_domain: '',
+  card_line_name: 'Heavenly Hello',
+  card_line_short: 'Heavenly Hello',
+  card_line_domain: 'heavenlyhello.co',
   bnpl_note_min_cents: '5000',     // pay-later is shown only on orders of $50 or more (Stripe applies each method's own limits)
   timezone: 'America/Chicago',
   prices_confirmed: '0',           // 0 = show "sample price - Brittany confirms" beside every price
