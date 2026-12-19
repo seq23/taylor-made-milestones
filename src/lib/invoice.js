@@ -3,7 +3,7 @@
 // the customer's pay page and the Stripe checkout all show the same lines, so the total cannot differ between them.
 // All money is whole cents. The tax rate comes from Settings (tn_tax_pct); the shipping fee from Settings (ship_small_cents). Nothing here sets a price.
 import { taxFor } from './delivery.js';
-import { shipFee } from './pricing.js';
+import { shipFee, rushFee } from './pricing.js';
 import { clean, money } from './util.js';
 
 export const MAX_LINES = 6;
@@ -19,7 +19,7 @@ export function parseCents(s) {
 }
 
 // rows: [{ label, qty, each }] as typed. A row left completely empty is skipped; a half-filled row is refused, never guessed.
-export function buildInvoice(S, rows, { shipping = false, taxable = false } = {}) {
+export function buildInvoice(S, rows, { shipping = false, taxable = false, rush = null } = {}) {  // rush: { needBy, today } adds the Settings rush fee on the lines
   const lines = [];
   for (let i = 0; i < rows.length; i++) {
     const label = clean(rows[i].label, 120), qtyS = String(rows[i].qty ?? '').trim(), eachS = String(rows[i].each ?? '').trim();
@@ -40,11 +40,12 @@ export function buildInvoice(S, rows, { shipping = false, taxable = false } = {}
     ship = f;
   }
   const subtotal = lines.reduce((a, l) => a + l.line_cents, 0);
-  const tax = taxFor(S, subtotal + ship, Boolean(taxable));
-  const total = subtotal + ship + tax;
+  const rushCents = rush ? rushFee(S, subtotal, rush.needBy, rush.today) : 0;
+  const tax = taxFor(S, subtotal + rushCents + ship, Boolean(taxable));
+  const total = subtotal + rushCents + ship + tax;
   if (total < 100) return { ok: false, error: 'The total must be at least $1.' };
   if (total > MAX_TOTAL_CENTS) return { ok: false, error: `The total is over ${money(MAX_TOTAL_CENTS)}. Check the quantities and prices.` };
-  return { ok: true, lines, subtotal_cents: subtotal, ship_cents: ship, tax_cents: tax, total_cents: total };
+  return { ok: true, lines, subtotal_cents: subtotal, rush_fee_cents: rushCents, ship_cents: ship, tax_cents: tax, total_cents: total };
 }
 
 // Read a saved order back as display rows. A quote saved before invoices existed has no lines: it shows as one line for its total.
@@ -52,11 +53,12 @@ export function buildInvoice(S, rows, { shipping = false, taxable = false } = {}
 export function invoiceView(o, S = {}) {
   let saved = [];
   try { saved = JSON.parse(o.lines_json || '[]'); } catch { saved = []; }
-  const total = Number(o.total_cents) || 0, ship = Number(o.ship_cents) || 0, tax = Number(o.tax_cents) || 0;
+  const total = Number(o.total_cents) || 0, ship = Number(o.ship_cents) || 0, tax = Number(o.tax_cents) || 0, rush = Number(o.rush_fee_cents) || 0;
   let lines = saved.filter((l) => l && Number.isInteger(l.line_cents));
-  if (!lines.length && total > 0 && !ship && !tax) lines = [{ label: o.item_name || 'Your order', qty: 1, each_cents: total, line_cents: total }];
-  const sum = lines.reduce((a, l) => a + l.line_cents, 0) + ship + tax;
+  if (!lines.length && total > 0 && !ship && !tax && !rush) lines = [{ label: o.item_name || 'Your order', qty: 1, each_cents: total, line_cents: total }];
+  const sum = lines.reduce((a, l) => a + l.line_cents, 0) + rush + ship + tax;
   const rows = lines.map((l) => ({ text: l.qty > 1 ? `${l.label} \u00d7 ${l.qty} at ${money(l.each_cents ?? Math.round(l.line_cents / l.qty))} each` : l.label, cents: l.line_cents }));
+  if (rush) rows.push({ text: 'Rush fee (needed sooner than our usual turnaround)', cents: rush });
   if (ship) rows.push({ text: 'Shipping (flat fee)', cents: ship });
   if (tax) rows.push({ text: 'Tennessee sales tax', cents: tax });
   return { rows, total_cents: total, consistent: lines.length > 0 && sum === total };

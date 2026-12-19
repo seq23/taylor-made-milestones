@@ -1,7 +1,13 @@
 {
-  "_read_me": "Taylor-Made Milestones and Heavenly Hello: what a customer comes to do, walked in a real browser on every PR (seq-bin journeys.yml). Locally both sites are one server; /cards and /card-designs are the Heavenly Hello pages. A journey never presses pay: it ends at stop_before.",
-  "sites": { "shop": "http://localhost:8787" },
-  "buy_paths": ["/shop", "/cards", "/card-designs"],
+  "_read_me": "Taylor-Made Milestones and Heavenly Hello: what a customer comes to do, walked in a real browser on every PR (seq-bin journeys.yml). Locally both sites are one server; /cards and /card-designs are the Heavenly Hello pages. A journey never presses pay: it ends at stop_before. Find-my-order journeys came from the wave D branch; on the local server both sites answer at one address.",
+  "sites": {
+    "shop": "http://localhost:8787"
+  },
+  "buy_paths": [
+    "/shop",
+    "/cards",
+    "/card-designs"
+  ],
   "journeys": [
     {
       "id": "hh-card-from-design",
@@ -9,15 +15,37 @@
       "who": "A granddaughter on her phone the week before Valentine's Day, picking a Heavenly Hello card from her late grandmother",
       "must": true,
       "steps": [
-        { "go": "/card-designs" },
-        { "see": "Our card designs" },
-        { "go": "/card-designs/valentines-signature-01" },
-        { "see": "Crimson Garden Roses" },
-        { "tap": "Start a card with this design" },
-        { "see": "Who will get the card" },
-        { "fill": { "Who will get the card": "Mom" } },
-        { "select": { "Card language": "Español (Spanish)" } },
-        { "stop_before": "Write my first draft" }
+        {
+          "go": "/card-designs"
+        },
+        {
+          "see": "Our card designs"
+        },
+        {
+          "go": "/card-designs/valentines-signature-01"
+        },
+        {
+          "see": "Crimson Garden Roses"
+        },
+        {
+          "tap": "Start a card with this design"
+        },
+        {
+          "see": "Who will get the card"
+        },
+        {
+          "fill": {
+            "Who will get the card": "Mom"
+          }
+        },
+        {
+          "select": {
+            "Card language": "Español (Spanish)"
+          }
+        },
+        {
+          "stop_before": "Write my first draft"
+        }
       ]
     },
     {
@@ -26,10 +54,67 @@
       "who": "A daughter planning her father's celebration of life, ordering a memorial blanket from the shop",
       "must": true,
       "steps": [
-        { "go": "/shop" },
-        { "see": "Memorial" },
-        { "go": "/shop/memorial-blanket" },
-        { "stop_before": "Continue to checkout" }
+        {
+          "go": "/shop"
+        },
+        {
+          "see": "Memorial"
+        },
+        {
+          "go": "/shop/memorial-blanket"
+        },
+        {
+          "stop_before": "Continue to checkout"
+        }
+      ]
+    },
+    {
+      "id": "shop-find-order",
+      "site": "shop",
+      "who": "A customer who lost the email with her order link, on her phone",
+      "must": true,
+      "steps": [
+        {
+          "go": "/order/find"
+        },
+        {
+          "see": "Lost the email with your order link"
+        },
+        {
+          "fill": {
+            "Order number": "TMM-TEST00",
+            "Email you ordered with": "test@example.com"
+          }
+        },
+        {
+          "stop_before": "Email me my order link"
+        }
+      ]
+    },
+    {
+      "id": "hh-find-order-to-cancel",
+      "site": "shop",
+      "who": "A buyer who ordered a sympathy card an hour ago and wants to cancel it: the Cancel button is on her order page, which she reaches through Find my order",
+      "must": true,
+      "steps": [
+        {
+          "go": "/cards"
+        },
+        {
+          "tap": "Find my order"
+        },
+        {
+          "see": "Lost the email with your order link"
+        },
+        {
+          "fill": {
+            "Order number": "HH-TEST00",
+            "Email you ordered with": "test@example.com"
+          }
+        },
+        {
+          "stop_before": "Email me my order link"
+        }
       ]
     }
   ]

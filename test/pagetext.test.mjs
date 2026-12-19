@@ -227,7 +227,7 @@ test('Allona: a text suggestion and an attached photo become cards with before a
   await req(env, 'POST', '/admin/ask', { cookie, form: { q: 'Shorten the home page top line' } });
   const fd = new FormData(); fd.set('q', 'Put this on the banner tile'); fd.set('photo', fileOf(png(), 'b.png', 'image/png'));
   await req(env, 'POST', '/admin/ask', { cookie, form: fd });
-  const lastUser = calls[2].messages.at(-1).content[0].text; assert.match(lastUser, /\[photo attached: #1\]/);
+  const lastUser = calls[2].messages.at(-1).content.find((b) => b.type === 'text').text; assert.match(lastUser, /\[photo attached: #1\]/);
   assert.ok(calls[0].tools.some((t) => t.name === 'propose_text_change') && calls[0].tools.some((t) => t.name === 'propose_photo_change'));
   assert.match(calls[0].system, /nothing is on the site until she presses Apply/i);
   const rows = await pending(env); assert.deepEqual(rows.map((r) => r.kind), ['text', 'photo']);

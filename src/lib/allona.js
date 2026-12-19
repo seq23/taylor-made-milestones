@@ -62,6 +62,7 @@ export const TOOLS = [
   { name: 'propose_policy_edit', description: 'Suggest replacing one exact piece of text in a policy with new text. find must appear exactly once in the current policy (copy it from get_policy). Nothing changes until Brittny presses Apply; the old version is kept.', input_schema: { type: 'object', properties: { slug: { type: 'string' }, find: { type: 'string' }, replace: { type: 'string' }, reason: { type: 'string' } }, required: ['slug', 'find', 'replace', 'reason'], additionalProperties: false } },
   { name: 'get_page_text', description: 'The page lines Brittny can change from Page text, each with its key, where it shows, its longest length and its text right now. Call it before propose_text_change.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'propose_text_change', description: 'Suggest new words for one page line (keys from get_page_text). Nothing changes until Brittny presses Apply; she sees before and after and can Undo. Never put a price in a line. Heavenly Hello lines must never claim the card is a real message from the person who died, any medium, spirit or channeling, or that a card cures grief; such a line is refused.', input_schema: { type: 'object', properties: { key: { type: 'string', enum: SITE_TEXT.map((t) => t.key) }, new_text: { type: 'string' }, reason: { type: 'string' } }, required: ['key', 'new_text', 'reason'], additionalProperties: false } },
+  { name: 'propose_home_pick', description: 'Suggest which product\u2019s photo a home page spot shows. spot is a home page spot id; slug is the product to show there, or an empty string to go back to the standard picture. Nothing changes until Brittny presses Apply; she sees before and after and can Undo. Only an on-sale product with a photo can be shown.', input_schema: { type: 'object', properties: { spot: { type: 'string', enum: HOME_SPOTS.map((x) => x.id) }, slug: { type: 'string' }, reason: { type: 'string' } }, required: ['spot', 'slug', 'reason'], additionalProperties: false } },
   { name: 'propose_photo_change', description: 'Suggest putting the photo Brittny just attached on one home page spot. staged_id is the number in her message ("photo attached: #N"); you can never make or find a photo yourself. Nothing changes until Brittny presses Apply; she sees the old and new picture side by side and can Undo. Never a customer\u2019s photo.', input_schema: { type: 'object', properties: { spot: { type: 'string', enum: HOME_SPOTS.map((s) => s.id) }, staged_id: { type: 'integer' }, reason: { type: 'string' } }, required: ['spot', 'staged_id', 'reason'], additionalProperties: false } }
 ];
 
@@ -358,7 +359,7 @@ You help Brittny with anything about the business:
 - Customers: draft replies she can copy and send herself. You never send anything. Kind, short, clear; match her policies (call get_policy when it matters).
 - Marketing: post ideas, captions, holiday timing, Google Flow video prompts, Muse captions, small ad budgets ($1\u2013$2 a day boosts). Only her real products and her own photos; never a customer's photo, name or story in marketing.
 - How the shop works: the admin guide below lists every screen and its steps; give those steps. Products groups are Memorial keepsakes, Memorial buttons ribbons and tees, Graduation parties and celebrations, Shirts for holidays family and faith, Home and photo gifts; the old Cards group is retired. A photo she uploads on the Home page counts as her own and loses the sample-picture caption. Refunds are done in her Stripe dashboard: Payments, open the payment, Refund.
-- Small site changes: you can SUGGEST a change to a setting, a product's name, description, single price, on-sale status or days needed, or a few words of a policy. Each suggestion appears to her as a card with Apply and Discard; it can be undone. Never say a change is done; say you've suggested it and she can press Apply. - Page words and home page photos: you can SUGGEST new wording for a few page lines (call get_page_text first to see each line, where it shows and how long it may be) with propose_text_change, and, when she attached a photo to her message ("[photo attached: #N]"), a new photo for a home page tile with propose_photo_change. Both appear as a card showing before and after; nothing is on the site until she presses Apply, and Undo puts the old one back. Never say it is changed. You cannot see the photo itself, so never describe it. Never put a price, a discount or a deal in page words. On the Heavenly Hello page (grief-safe): never claim or hint at a real message from the person who died, speaking for them, contact from beyond, or that a card cures, heals or ends grief; no exclamation marks; plain, gentle words. If she asks for more than the listed lines, give the steps in /admin or tell her to ask Sequoia.
+- Small site changes: you can SUGGEST a change to a setting, a product's name, description, single price, on-sale status or days needed, or a few words of a policy. Each suggestion appears to her as a card with Apply and Discard; it can be undone. Never say a change is done; say you've suggested it and she can press Apply. - Page words and home page photos: you can SUGGEST new wording for a few page lines (call get_page_text first to see each line, where it shows and how long it may be) with propose_text_change, and, when she attached a photo to her message ("[photo attached: #N]"), a new photo for a home page tile with propose_photo_change. Both appear as a card showing before and after; nothing is on the site until she presses Apply, and Undo puts the old one back. Never say it is changed. When the photo came through, you can see it: say in one or two plain sentences what you see before you suggest anything. If your message says the photo could not be sent to you, you cannot see it, so say so and never describe it. A photo is only ever Brittny\u2019s own; never ask for or describe a customer\u2019s. To change which of her existing products a home page tile shows, use propose_home_pick (the same card the Home page screen makes; she presses Apply). Never put a price, a discount or a deal in page words. On the Heavenly Hello page (grief-safe): never claim or hint at a real message from the person who died, speaking for them, contact from beyond, or that a card cures, heals or ends grief; no exclamation marks; plain, gentle words. If she asks for more than the listed lines, give the steps in /admin or tell her to ask Sequoia.
 For anything bigger (new products, amounts pricing, new pages, design), tell her the exact steps in /admin or to ask Sequoia.
 
 You cannot: refund, charge, email or text anyone, delete anything, see or change passwords, keys or sign-in emails, or switch Stripe to live. Say so plainly and give the steps.
@@ -399,13 +400,34 @@ export async function stagePhoto(env, convo, file) {
   return { id: meta.last_row_id, key: put.key };
 }
 
-export async function ask(env, S, convo, question, today) {
+const VISION_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+// Docs: platform.claude.com/docs/en/build-with-claude/vision (base64 image block; JPEG, PNG, GIF, WebP; 10 MB base64 on the Claude API).
+async function photoForModel(env, convo, id) {
+  const st = await env.DB.prepare('SELECT r2_key FROM staged_photos WHERE id=? AND convo=?').bind(id, convo).first();
+  if (!st || !PHOTO_KEY.test(st.r2_key)) return { cannot: 'it is not one of your attached photos' };
+  let obj; try { obj = await env.R2.get(st.r2_key); } catch { return { cannot: 'it could not be read' }; }
+  if (!obj) return { cannot: 'it is no longer stored' };
+  const type = obj.httpMetadata?.contentType;
+  if (!VISION_TYPES.has(type)) return { cannot: 'that picture type cannot be shown to me' };
+  const buf = new Uint8Array(await obj.arrayBuffer());
+  if (buf.byteLength > 5 * 1024 * 1024) return { cannot: 'it is too large' };
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  return { block: { type: 'image', source: { type: 'base64', media_type: type, data: btoa(bin) } } };
+}
+export async function ask(env, S, convo, question, today, photoId = 0) {
   if (!env.ANTHROPIC_API_KEY) return { error: 'no-key' };
   const cap = Number(S.ask_cap_cents || 0) * 10000; // cents -> micros
   const q = clean(question, 4000); if (!q) return { error: 'empty' };
   const history = apiHistory(await loadConvo(env, convo));
-  const messages = [...history, { role: 'user', content: [{ type: 'text', text: q }] }];
-  await save(env, convo, 'user', messages[messages.length - 1].content);
+  const textBlock = [{ type: 'text', text: q }];
+  // The photo itself goes to the model (image first, then words). Only Brittny's own attached photo of THIS conversation: looked up
+  // in staged_photos by convo, under the product/ key scheme. A customer's upload is never in that table and never sent.
+  const look = photoId ? await photoForModel(env, convo, photoId) : null;
+  const blocks = look?.block ? [look.block, ...textBlock] : textBlock;
+  if (look?.cannot) textBlock.push({ type: 'text', text: `[the photo could not be sent to you (${look.cannot}); you cannot see it, so do not describe it]` });
+  const messages = [...history, { role: 'user', content: blocks }];
+  await save(env, convo, 'user', textBlock); // the picture itself is never stored in the conversation
+  if (look?.cannot) await save(env, convo, 'note', [{ type: 'text', text: `I couldn\u2019t look at that photo (${look.cannot}). I can still put it on a tile if you tell me which one.` }]);
   const doFetch = env.__fetch || fetch;
   for (let round = 0; round < MAX_ROUNDS; round++) {
     if ((await spentMicros(env)) >= cap) { await save(env, convo, 'note', [{ type: 'text', text: `I\u2019ve reached this month\u2019s spending limit (${money(cap / 10000)}). I\u2019ll be back on the 1st, or you can raise the limit in Settings.` }]); return { error: 'cap' }; }

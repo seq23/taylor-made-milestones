@@ -1,11 +1,12 @@
 // Scheduled work. Three crons in wrangler.toml: 12:00 and 13:00 UTC (the 7 AM summary; whichever one lands on the shop's
-// 7 o'clock in its timezone sends it, and last_brief_date makes it once a day through the clock change) and 08:15 UTC (retention).
+// 7 o'clock in its timezone sends it, and last_brief_date makes it once a day through the clock change) and 08:15 UTC (retention, then the orphan-photo cleanup: src/lib/photoclean.js).
 import { loadSettings, setSetting } from './lib/db.js';
 import { todayIn, hourIn, addDays, diffDays, pretty } from './lib/dates.js';
 import { notifyOwner, stageLabel } from './routes/common.js';
 import { nowIso, money } from './lib/util.js';
 import { runCardPrints } from './lib/cardprint.js';
 import { dueReminders, markReminded } from './lib/frontdesk.js';
+import { retirePhotos } from './lib/photoclean.js';
 
 const DAY = 86400000;
 const isoDaysAgo = (now, n) => new Date(now.getTime() - n * DAY).toISOString();
@@ -108,7 +109,12 @@ export async function dailyBrief(env, S, now = new Date(), { force = false } = {
 export async function runScheduled(event, env) {
   const S = await loadSettings(env);
   try {
-    if (event.cron === '15 8 * * *') return await retention(env, S);
+    if (event.cron === '15 8 * * *') {
+      const r = await retention(env, S);
+      // Own try/catch: a photo-cleanup failure is logged and must never stop (or hide) the retention run above.
+      try { await retirePhotos(env); } catch (e) { console.error('photo cleanup failed', e && e.stack || e); try { await env.DB.prepare('INSERT INTO job_runs(job,ran_at,summary) VALUES(?,?,?)').bind('FAILED photo-clean', nowIso(), String(e.message || e).slice(0, 300)).run(); } catch { /* nothing else to do */ } }
+      return r;
+    }
     if (event.cron === '*/10 * * * *') return await runCardPrints(env);
     return await dailyBrief(env, S);
   } catch (e) {

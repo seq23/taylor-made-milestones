@@ -34,7 +34,7 @@ export function securityHeaders(env, pathname = '', search = '') {
   const cl = pathname && clarityCsp(pathname, search) ? ' https://*.clarity.ms' : '';
   const ts = env.TURNSTILE_SITE_KEY ? ' https://challenges.cloudflare.com' : '';
   return {
-    'content-security-policy': `default-src 'self'; script-src 'self'${ts}${cl}; style-src 'self'; img-src 'self' data: blob:${cl}; font-src 'self'; connect-src 'self'${cl}; frame-src ${ts ? 'https://challenges.cloudflare.com' : "'none'"}; form-action 'self' https://checkout.stripe.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'`,
+    'content-security-policy': `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'${ts}${cl}; style-src 'self'; img-src 'self' data: blob:${cl}; font-src 'self'; connect-src 'self'${cl}; frame-src ${ts ? 'https://challenges.cloudflare.com' : "'none'"}; form-action 'self' https://checkout.stripe.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'`,
     'strict-transport-security': 'max-age=31536000',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
