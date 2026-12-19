@@ -1,0 +1,109 @@
+{
+  "_read_me": "The must-have list of both sites: Taylor-Made Milestones (shop) and Heavenly Hello (hh). Walked by the journeys check (.github/workflows/journeys.yml) in a real browser at phone size. It reads the LIVE sites, so it never writes: every journey ends at stop_before, a button that is checked and never pressed. Honest limits: the walk stops BEFORE anything that saves a card or an order (the words, address and pay steps, a real cancel link), because there is no preview database to write to; the card words page also loads a Cloudflare Turnstile frame, which the walker treats as leaving the site, so the card journey ends at the design page; the shop product is opened by its address because the product tiles have no stable text to tap.",
+  "sites": {
+    "shop": "https://taylormademilestones.com",
+    "hh": "https://heavenlyhello.co"
+  },
+  "buy_paths": [
+    "/shop",
+    "/card-designs",
+    "/cards"
+  ],
+  "journeys": [
+    {
+      "id": "hh-card-design",
+      "site": "hh",
+      "who": "A daughter on her phone, choosing a sympathy card design for her mother's friend after the funeral",
+      "must": true,
+      "steps": [
+        {
+          "go": "/card-designs"
+        },
+        {
+          "see": "Our card designs"
+        },
+        {
+          "tap": "Crimson Garden Roses"
+        },
+        {
+          "see": "Start a card with this design"
+        },
+        {
+          "stop_before": "Start a card with this design"
+        }
+      ]
+    },
+    {
+      "id": "shop-product",
+      "site": "shop",
+      "who": "A mother on her phone, ordering memorial buttons to hand out at her father's service",
+      "must": true,
+      "steps": [
+        {
+          "go": "/shop"
+        },
+        {
+          "see": "Memorial buttons"
+        },
+        {
+          "go": "/shop/memorial-buttons"
+        },
+        {
+          "see": "Round photo buttons to hand out at the service"
+        },
+        {
+          "stop_before": "Continue to checkout"
+        }
+      ]
+    },
+    {
+      "id": "shop-find-order",
+      "site": "shop",
+      "who": "A customer who lost the email with her order link, on her phone",
+      "must": true,
+      "steps": [
+        {
+          "go": "/order/find"
+        },
+        {
+          "see": "Lost the email with your order link"
+        },
+        {
+          "fill": {
+            "Order number": "TMM-TEST00",
+            "Email you ordered with": "test@example.com"
+          }
+        },
+        {
+          "stop_before": "Email me my order link"
+        }
+      ]
+    },
+    {
+      "id": "hh-find-order-to-cancel",
+      "site": "hh",
+      "who": "A buyer who ordered a sympathy card an hour ago and wants to cancel it: the Cancel button is on her order page, which she reaches through Find my order",
+      "must": true,
+      "steps": [
+        {
+          "go": "/cards"
+        },
+        {
+          "tap": "Find my order"
+        },
+        {
+          "see": "Lost the email with your order link"
+        },
+        {
+          "fill": {
+            "Order number": "HH-TEST00",
+            "Email you ordered with": "test@example.com"
+          }
+        },
+        {
+          "stop_before": "Email me my order link"
+        }
+      ]
+    }
+  ]
+}

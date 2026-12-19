@@ -1,0 +1,16 @@
+# Customer journeys (her yes 19 Dec 2026): walks journeys.json in a real browser at phone size.
+# It reads the DEPLOYED sites named in journeys.json, so it checks what customers see today, not this PR's code
+# (there is no preview database yet). Every journey ends at stop_before: nothing is saved, sent or paid.
+name: journeys
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  journeys:
+    uses: seq23/seq-bin/.github/workflows/journeys.yml@v1
+    with:
+      config: journeys.json
+      dead_ends: true
+      strict: false

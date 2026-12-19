@@ -34,7 +34,7 @@ bucket_name = "taylor-made-milestones-files"
 binding = "IMAGES"
 
 # Two crons so the 7 AM summary lands at 7 Central in both summer and winter; the job checks the local hour itself.
-# The third is the nightly clean-up (retention). All times UTC.
+# The third is the nightly clean-up (retention, then the orphan-photo cleanup that moves unused photos to retired/). All times UTC.
 [triggers]
 crons = ["0 12 * * *", "0 13 * * *", "15 8 * * *", "*/10 * * * *"]
 
