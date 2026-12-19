@@ -6,6 +6,7 @@ import { storeUpload } from '../lib/uploads.js';
 import { UPLOAD } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
+import { stripeCheckoutProbe } from '../lib/payments.js';
 import { loadSiteText } from '../lib/sitetext.js';
 import { pickupLine } from '../lib/delivery.js';
 import { GROUPS, LEGACY_ANCHORS, HOME_SETTING, resolveSpots } from '../lib/catalog-layout.js';
@@ -344,7 +345,13 @@ async function apiNeedBy(ctx) {
 async function checkoutHealth(ctx) {
   const { results } = await ctx.env.DB.prepare("SELECT slug, config_json FROM items WHERE active=1 AND kind='checkout' ORDER BY sort, id").all();
   const products = results.map((r) => { const cfg = JSON.parse(r.config_json || '{}'); return { slug: r.slug, addon: !!cfg.addon, first_price_cents: cfg.addon ? (cfg.lines?.[0]?.unit_cents ?? 0) : firstPrice(cfg) }; });
-  const res = json({ ok: products.length > 0 && products.every((p) => p.first_price_cents > 0), count: products.length, products });
+  const productsOk = products.length > 0 && products.every((p) => p.first_price_cents > 0);
+  // The card line (Heavenly Hello) sells through the same Worker: its three posted prices must be real too.
+  const S = ctx.S;
+  const cardPrices = [1, 2, 3].map((n) => toInt(S['card_price_' + n], 0));
+  const cards = { line: S.card_line_name, ok: cardPrices.every((c) => c > 0), prices_cents: cardPrices };
+  const stripe = await stripeCheckoutProbe(ctx.env, ctx.url);
+  const res = json({ ok: productsOk && cards.ok && stripe.ok, count: products.length, stripe, cards, products });
   res.headers.set('x-robots-tag', 'noindex');
   return res;
 }

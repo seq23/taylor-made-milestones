@@ -52,3 +52,27 @@ test('a failing mail provider never turns the request into an error page', async
     assert.ok(m && m.status !== 'sent');
   } finally { globalThis.fetch = real; e2.dispose(); }
 });
+
+// Hostile review 19 Dec 2026: "no order lookup without the emailed token link".
+import { buildOrder as bo2, payNow as pn2, outbox as ob2 } from './helper.mjs';
+test('find my order: a match emails a fresh link to the order\'s own address that opens it; a miss says the same and sends nothing; the first link still works', async () => {
+  const env = await makeEnv();
+  const o = await bo2(env); await pn2(env, o);
+  const pub = o.pub;
+  assert.match(await text(await req(env, 'GET', '/order/find')), /Find my order/);
+  const before = (await ob2(env)).length;
+  const miss = await text(await req(env, 'POST', '/order/find', { form: { pub, email: 'someone@else.com' } }));
+  assert.match(miss, /If that order number and email match/);
+  assert.equal((await ob2(env)).length, before, 'a miss sends nothing');
+  const hitRes = await text(await req(env, 'POST', '/order/find', { form: { pub: pub.toLowerCase(), email: 'PAT@example.com' } }));
+  assert.match(hitRes, /If that order number and email match/);
+  const mail = (await ob2(env)).find((m) => m.kind === 'order-link');
+  assert.equal(mail.to_addr, 'pat@example.com');
+  const link = mail.body.match(/\/order\/[A-Z0-9-]+\?t=[\w%-]+/)[0];
+  assert.equal((await req(env, 'GET', link)).status, 200, 'the emailed link opens the order');
+  assert.equal((await req(env, 'GET', `/order/${pub}?t=${o.t}`)).status, 200, 'the first link still works');
+  assert.equal((await req(env, 'GET', `/order/${pub}?t=wrong`)).status, 404);
+  for (let i = 0; i < 4; i++) await req(env, 'POST', '/order/find', { form: { pub, email: 'x@y.com' } });
+  assert.equal((await req(env, 'POST', '/order/find', { form: { pub, email: 'pat@example.com' } })).status, 429, 'five tries an hour');
+  await env.dispose();
+});

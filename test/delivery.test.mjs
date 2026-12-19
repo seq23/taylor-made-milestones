@@ -92,6 +92,25 @@ test('the pickup line always reads as a meeting spot, never a workplace, with or
   }
 });
 
+// Hostile review 19 Dec 2026: a date 3 days out passed with shipping, with no word that the mail takes days too.
+test('checkout warns when a shipped order may land after the need-by date, and needs "ship it anyway" to go on; a far date is not warned', async () => {
+  const env = await makeEnv();
+  await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ship_transit_days','20') ON CONFLICT(key) DO UPDATE SET value='20'").run();
+  const ship = { delivery: 'ship', agree: '1', addr_line1: '1 Example Way', addr_city: 'Memphis', addr_state: 'TN', addr_zip: '38103' };
+  const near = await buildOrder(env, { needInDays: 7 });
+  const page = await text(await req(env, 'GET', `/checkout/${near.pub}?t=${near.t}`));
+  assert.match(page, /may arrive after/);
+  const refused = await req(env, 'POST', `/checkout/${near.pub}`, { form: { t: near.t, ...ship } });
+  assert.equal(refused.status, 400); assert.match(await text(refused), /Ship it anyway/);
+  const ok = await req(env, 'POST', `/checkout/${near.pub}`, { form: { t: near.t, ...ship, late_ok: '1' } });
+  assert.equal(ok.status, 303, 'with the tick it goes on to pay');
+  const pick = await buildOrder(env, { needInDays: 7 });
+  assert.equal((await req(env, 'POST', `/checkout/${pick.pub}`, { form: { t: pick.t, delivery: 'pickup', agree: '1' } })).status, 303, 'pickup is never held');
+  const far = await buildOrder(env, { needInDays: 60 });
+  assert.doesNotMatch(await text(await req(env, 'GET', `/checkout/${far.pub}?t=${far.t}`)), /may arrive after/);
+  assert.equal((await req(env, 'POST', `/checkout/${far.pub}`, { form: { t: far.t, ...ship } })).status, 303);
+});
+
 // Sequoia 19 Dec 2026: "some things have ask for a quote the first option". On a priced item, checkout is the one button; customizing is a small link.
 test('a priced product page has one main button, Continue to checkout; customizing is a small link, not a button', async () => {
   const env = await makeEnv();

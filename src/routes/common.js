@@ -16,8 +16,10 @@ export async function itemBySlug(env, slug) {
 export async function draftAuth(env, pub, token) {
   if (!pub || !token) return null;
   const o = await env.DB.prepare('SELECT * FROM orders WHERE public_id=?').bind(String(pub)).first();
-  if (!o || !o.draft_token_hash) return null;
-  if (!safeEqual(o.draft_token_hash, await tokenHash(token))) return null;
+  if (!o || (!o.draft_token_hash && !o.lookup_token_hash)) return null;
+  const h = await tokenHash(token);
+  // The first link, or the one "Find my order" emailed to the order's own address.
+  if (!(o.draft_token_hash && safeEqual(o.draft_token_hash, h)) && !(o.lookup_token_hash && safeEqual(o.lookup_token_hash, h))) return null;
   return o;
 }
 
