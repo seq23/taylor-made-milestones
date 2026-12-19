@@ -91,3 +91,12 @@ test('the pickup line always reads as a meeting spot, never a workplace, with or
     assert.ok(!/Free pickup:.*Free pickup/i.test(line), 'no doubled prefix');
   }
 });
+
+// Sequoia 19 Dec 2026: "some things have ask for a quote the first option". On a priced item, checkout is the one button; customizing is a small link.
+test('a priced product page has one main button, Continue to checkout; customizing is a small link, not a button', async () => {
+  const env = await makeEnv();
+  const p = await text(await req(env, 'GET', '/shop/memorial-blanket'));
+  assert.match(p, /<button class="btn" type="submit">Continue to checkout/);
+  assert.doesNotMatch(p, /class="btn[^"]*" href="\/custom\?item=/, 'no button-styled customize link');
+  assert.match(p, /Ask us to customize it<\/a>/);
+});
