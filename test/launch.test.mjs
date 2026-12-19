@@ -1,0 +1,33 @@
+// The launch check fails while the card line still has its placeholder name (her ruling, 18 Dec 2026).
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeEnv, req, login, loc, text, disposeAll } from './helper.mjs';
+import { launchProblems, DEFAULT_SETTINGS, CARD_LINE_PLACEHOLDER } from '../src/lib/config.js';
+import { checkRows } from '../scripts/launch-check.mjs';
+
+after(() => disposeAll());
+const ready = { ...DEFAULT_SETTINGS, card_line_name: 'Real Name', card_line_short: 'Real', owner_email: 'owner@example.com', prices_confirmed: '1' };
+
+test('launchProblems fails on the placeholder card-line name, an empty one, or the short name, and passes when all are set', () => {
+  assert.equal(DEFAULT_SETTINGS.card_line_name, CARD_LINE_PLACEHOLDER);
+  assert.deepEqual(launchProblems(ready), []);
+  for (const over of [{ card_line_name: CARD_LINE_PLACEHOLDER }, { card_line_name: '' }, { card_line_short: CARD_LINE_PLACEHOLDER }, { owner_email: '' }, { prices_confirmed: '0' }]) {
+    assert.ok(launchProblems({ ...ready, ...over }).length >= 1, JSON.stringify(over));
+  }
+});
+
+test('launch-check script: placeholder row fails, real rows pass, the owner secret counts as an email', () => {
+  assert.ok(checkRows([]).some((p) => /placeholder/.test(p)), 'empty settings = placeholder = fail');
+  const rows = [['card_line_name', 'Real Name'], ['card_line_short', 'Real'], ['prices_confirmed', '1']].map(([key, value]) => ({ key, value }));
+  assert.ok(checkRows(rows).some((p) => /email/.test(p)));
+  assert.deepEqual(checkRows(rows, { OWNER_EMAIL: 'owner@example.com' }), []);
+});
+
+test('the admin queue shows the "before you open" list while the placeholder is set, and not after it is renamed', async () => {
+  const env = await makeEnv(); const cookie = await login(env);
+  const q1 = await text(await req(env, 'GET', '/admin', { cookie }));
+  assert.match(q1, /Before you open the shop/); assert.match(q1, /placeholder name/);
+  await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('card_line_name','Real Name'),('card_line_short','Real'),('prices_confirmed','1')").run();
+  const q2 = await text(await req(env, 'GET', '/admin', { cookie }));
+  assert.doesNotMatch(q2, /placeholder name/);
+});

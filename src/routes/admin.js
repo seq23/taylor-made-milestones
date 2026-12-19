@@ -1,7 +1,7 @@
 import { zipSync } from 'fflate';
 import { html, raw, money, clean, isEmail, toInt, redirect, formData, field, nowIso, clientIp, randomToken, dollarsToCents, esc } from '../lib/util.js';
 import { page, htmlResponse, flash } from '../lib/layout.js';
-import { NUM_SETTINGS, parseNumSetting } from '../lib/config.js';
+import { NUM_SETTINGS, parseNumSetting, launchProblems } from '../lib/config.js';
 import { suggestPrice } from '../lib/quotecalc.js';
 import { diffDays, pretty, prettyYear, isDate, occasionStatus } from '../lib/dates.js';
 import { setSetting, logEvent } from '../lib/db.js';
@@ -95,7 +95,8 @@ async function queue(ctx) {
 <span class="what"><b>${o.item_name || 'Order'}</b> <small>${o.public_id}${o.customer_name ? ' \u00b7 ' + o.customer_name : ''}${o.rush ? ' \u00b7 RUSH' : ''}${o.delivery === 'funeral_home' ? ' \u00b7 funeral home' : ''}</small></span>
 <span class="chip">${stageLabel[o.stage] || o.stage}</span></a>`;
   };
-  return view(ctx, 'queue', 'Queue', html`<h1>Orders, soonest need-by first</h1>
+  const todo = launchProblems(ctx.S);
+  return view(ctx, 'queue', 'Queue', html`${todo.length ? html`<section class="panel launch" aria-label="Before you open the shop"><h2>Before you open the shop</h2><ul>${todo.map((x) => html`<li>${x}</li>`)}</ul><p class="small"><a href="/admin/settings">Open Settings</a></p></section>` : ''}<h1>Orders, soonest need-by first</h1>
 ${waiting[0].n ? html`<p><a href="/admin/cards">${waiting[0].n} card${waiting[0].n === 1 ? '' : 's'} waiting to print or mail</a></p>` : ''}
 <div class="qlist">${results.length ? results.map(row) : html`<p>No open orders yet.</p>`}</div>`);
 }
