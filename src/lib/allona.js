@@ -24,7 +24,7 @@ export const ALLONA_MODEL = 'claude-sonnet-5-5';
 // USD per million tokens for ALLONA_MODEL = micro-dollars per token (pricing page, 18 Dec 2026): input $2, output $10.
 export const PRICE_MICROS = { input: 2, output: 10, cache_read: 0.2, cache_write: 2.5 };
 const MAX_ROUNDS = 8;
-const PAID_STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'completed'];
+const PAID_STAGES = ['paid', 'proof_sent', 'approved', 'in_production', 'ready', 'shipped', 'completed'];
 
 // Settings Allona may suggest changing. Never: owner/contact emails (password resets go there), card prices' launch
 // switch, or anything about keys. Numbers go through the same parser the Settings page uses.
