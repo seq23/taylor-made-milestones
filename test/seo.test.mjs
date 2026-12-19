@@ -2,11 +2,13 @@
 import { HH_PAGES } from '../src/lib/landing-content.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { makeEnv, req, text, disposeAll } from './helper.mjs';
 
 after(() => disposeAll());
 const SHOP = 'https://shop.example';
 const HOSTS = { CARDS_HOST: 'heavenlyhello.co', MAIN_HOST: 'taylormademilestones.com' };
+const QS = JSON.parse(readFileSync(new URL('../public/_q/hh/index.json', import.meta.url), 'utf8')).pages;
 const ld = (h) => [...h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 
 test('robots.txt blocks the private paths and names the sitemap on the real host', async () => {
@@ -25,7 +27,11 @@ test('sitemap lists shop pages on the shop host and only the card line\u2019s ow
   assert.match(s, /<loc>https:\/\/taylormademilestones\.com\/<\/loc>/); assert.match(s, /\/shop\/memorial-bundle<\/loc>/); assert.match(s, /\/terms<\/loc>/);
   assert.doesNotMatch(s, /\/admin|\/checkout|\/order|\/cards|heavenlyhello/);
   const c = await text(await req(env, 'GET', '/sitemap.xml', { origin: 'https://heavenlyhello.co' }));
-  assert.deepEqual([...c.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), ['https://heavenlyhello.co/', ...HH_PAGES.map((p) => `https://heavenlyhello.co/${p.slug}`)]);
+  assert.deepEqual([...c.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]), [
+    'https://heavenlyhello.co/', ...HH_PAGES.map((p) => `https://heavenlyhello.co/${p.slug}`),
+    // the search loop's question pages (public/_q/hh/index.json) are listed too: the hub, then each page
+    ...(QS.length ? ['https://heavenlyhello.co/questions/', ...QS.map((q) => `https://heavenlyhello.co/questions/${q.slug}/`)] : []),
+  ]);
 });
 
 test('sitemap leaves out inactive items and escapes what it prints', async () => {
