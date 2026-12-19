@@ -260,24 +260,22 @@ test('Page text is a listed screen with how-to steps, and Allona\u2019s guide na
 });
 
 // ---- About, Questions and the footer line (item 1 of the "Not built" list, 19 Dec 2026)
-test('About and Questions blocks are hidden until Brittny applies words; Apply shows them escaped; Undo hides them again', async () => {
+test('About and Questions show the standard words; her own words replace them escaped; Undo brings the standard words back', async () => {
   const env = await makeEnv(); const cookie = await login(env);
   let [, t] = await page(env);
-  assert.ok(!t.includes('Who makes this') && !t.includes('Questions people ask'), 'nothing shown with no words written');
+  assert.ok(t.includes('Who makes this') && t.includes('Brittny makes every order by hand'), 'standard About shown with nothing written');
+  assert.ok(t.includes('Questions people ask') && t.includes('Will I see it before you make it?'), 'standard questions shown');
   await propose(env, cookie, 'home_about', 'I am Brittny. I make every order <script>alert(1)</script> by hand.');
   const [ab] = await pending(env);
-  assert.ok(!(await page(env))[1].includes('Who makes this'), 'a suggestion alone shows nothing');
+  assert.ok(!(await page(env))[1].includes('I am Brittny.'), 'a suggestion alone changes nothing');
   await act(env, cookie, ab.id, 'apply');
   [, t] = await page(env);
-  assert.ok(t.includes('Who makes this') && t.includes('I am Brittny.') && !t.includes('<script>alert(1)'), 'shown, and the script is escaped');
+  assert.ok(t.includes('I am Brittny.') && !t.includes('<script>alert(1)') && !t.includes('one at a time, from the photos'), 'her words replace the standard ones, escaped');
   await propose(env, cookie, 'home_faq_1_q', 'Who makes the programs?');
   await act(env, cookie, (await pending(env))[0].id, 'apply');
-  assert.ok(!(await page(env))[1].includes('Questions people ask'), 'a question with no answer stays hidden');
-  await propose(env, cookie, 'home_faq_1_a', 'Brittny does, in Bartlett.');
-  await act(env, cookie, (await pending(env))[0].id, 'apply');
-  assert.ok((await page(env))[1].includes('Who makes the programs?'));
+  assert.ok((await page(env))[1].includes('Who makes the programs?'), 'her question shows with the standard answer');
   await act(env, cookie, ab.id, 'undo');
-  assert.ok(!(await page(env))[1].includes('Who makes this'), 'Undo hides the About block again');
+  assert.ok((await page(env))[1].includes('Brittny makes every order by hand'), 'Undo brings the standard About back');
 });
 
 test('the footer line is a suggestion: not live until Apply, a settings_log row on Apply and on Undo, no prices', async () => {
