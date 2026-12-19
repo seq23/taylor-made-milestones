@@ -1,0 +1,24 @@
+{
+  "last_check": "2026-12-19",
+  "history": [],
+  "no_free_model": {
+    "since": "2026-12-19T07:02:38.508Z",
+    "runs": 1,
+    "last_at": "2026-12-19T07:02:38.508Z"
+  },
+  "zero_published": {
+    "since": "2026-12-19T07:02:38.508Z",
+    "runs": 1,
+    "last_at": "2026-12-19T07:02:38.508Z",
+    "quota": 2,
+    "drop_reasons": {
+      "no answer from the free model": 2
+    },
+    "reasons": [
+      {
+        "reason": "no answer from the free model",
+        "count": 2
+      }
+    ]
+  }
+}

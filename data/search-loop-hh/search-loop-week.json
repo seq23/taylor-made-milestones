@@ -1,0 +1,94 @@
+{
+  "schema": "search-loop-week-v1",
+  "week": "2026-W51",
+  "site": "heavenlyhello.co",
+  "tier": "friend",
+  "generated_at": "2026-12-19T07:02:38.508Z",
+  "state": "slow",
+  "published": 0,
+  "indexed": 0,
+  "pace": 2,
+  "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
+  "ai_bot_hits": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
+  "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
+  "wins": 0,
+  "undone": 0,
+  "merged": 0,
+  "held_by_cap": 0,
+  "redirected": [],
+  "cap": {
+    "max_live_pages": 5,
+    "live": 0,
+    "room": 5,
+    "why": "held at 5: no Search Console numbers to judge results (Search Console: no Search Console property configured (gsc.site_url / its env var)); the cap never grows without data"
+  },
+  "notes": [
+    "site config lowers the mode to slow",
+    "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
+    "FIND search_console: not read: no Search Console property configured (gsc.site_url / its env var)",
+    "FIND comparison_pull: not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
+    "FIND easy_wins: not read: no Search Console property configured (gsc.site_url / its env var)",
+    "FIND relevance_screen: not read: every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried (lexical floor only)",
+    "NAMED NOTE [CAP_HELD_NO_DATA] cap held at 5: no Search Console numbers to judge results (Search Console: no Search Console property configured (gsc.site_url / its env var)); the cap never grows without data",
+    "BUILD stopped early: the free model route failed twice in a row",
+    "BUILD published 0 of quota 2: 0 draft(s) failed the gate and were dropped; 1 got no answer from the free model and stay queued",
+    "NAMED NOTE [NO_FREE_MODEL] every free model lane is out; 0 of 2 page(s) published, the searches stay queued for the next run (run 1 in a row since 2026-12-19T07:02:38.508Z) — every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set; openrouter_free:nvidia/nemotron-3-ultra-550b-a55b:free: timed out after 90s (skipped this run) (openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried"
+  ],
+  "lanes": {
+    "ratio": {
+      "can_be_one": 2,
+      "striking": 1
+    },
+    "can_be_one": {
+      "pages": 0,
+      "measured": 0,
+      "top3": 0,
+      "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
+    },
+    "striking": {
+      "pages": 0,
+      "measured": 0,
+      "top3": 0,
+      "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
+    },
+    "weights": {
+      "neighbour": 35,
+      "unanswered": 30,
+      "weak_top10": 40,
+      "demand": 10
+    },
+    "weight_changes": [],
+    "competition": "ok: 15 top-10 read(s) via brave"
+  },
+  "ai_misses": {
+    "read": "not read: no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)",
+    "week": null,
+    "misses": 0,
+    "strengthened": [],
+    "new_candidates": [],
+    "skipped": [],
+    "rejected": [],
+    "could_not_tell": 1
+  },
+  "comparison": {
+    "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "candidates": 0,
+    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
+    "queued": []
+  },
+  "zero_published": {
+    "runs": 1,
+    "since": "2026-12-19T07:02:38.508Z",
+    "quota": 2,
+    "reasons": [
+      {
+        "reason": "no answer from the free model",
+        "count": 2
+      }
+    ],
+    "red": false
+  },
+  "seeds": "not read: this site has no seeds in its config",
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50457555789"
+}
