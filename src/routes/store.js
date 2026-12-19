@@ -3,7 +3,7 @@ import { page, htmlResponse, bannerHtml, flash, hostLinks, siteOrigin } from '..
 import { needByCheck, priceLines, totals, rushFee, addonLines } from '../lib/pricing.js';
 import { prettyYear, addDays } from '../lib/dates.js';
 import { storeUpload } from '../lib/uploads.js';
-import { UPLOAD, CUSTOM_INVITE } from '../lib/config.js';
+import { UPLOAD } from '../lib/config.js';
 import { hit } from '../lib/db.js';
 import { clientIp } from '../lib/util.js';
 import { loadSiteText } from '../lib/sitetext.js';
@@ -149,7 +149,7 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
       ${l.options?.length ? html`<label for="opt_${l.key}">${l.option_label || 'Option'}</label><select id="opt_${l.key}" name="opt_${l.key}">${l.options.map((o) => html`<option value="${o.id}"${v['opt_' + l.key] === o.id ? raw(' selected') : ''}>${o.label}${o.delta_cents ? ` (+${money(o.delta_cents)})` : ''}</option>`)}</select>` : ''}</div>`;
   });
   const bnpl = !isQuote && firstPrice(cfg) >= toInt(S.bnpl_note_min_cents, 5000) ? html`<p class="small bnpl">Pay in 4 with Klarna, Afterpay or Affirm at checkout, where eligible.</p>` : '';
-  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${bnpl}${shipHint}${item.customizable ? html`<div class="invite"><p>${CUSTOM_INVITE}</p><p><a class="btn ghost" href="/custom?item=${item.slug}">Customize this</a></p></div>` : ''}</div></div>
+  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${bnpl}${shipHint}${item.customizable && !isQuote ? html`<p class="small invite">Order it below as shown, with your photos and words. Want something different? <a href="/custom?item=${item.slug}">Ask us to customize it</a>.</p>` : ''}</div></div>
 ${error ? flash('error', error) : ''}
 <form method="post" action="/shop/${item.slug}" data-form data-clarity-mask="true" novalidate>
   <input type="hidden" name="draft" value="${v.draft || ''}"><input type="hidden" name="token" value="${v.token || ''}">
