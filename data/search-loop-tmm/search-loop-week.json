@@ -3,7 +3,7 @@
   "week": "2026-W51",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-19T14:15:20.591Z",
+  "generated_at": "2026-12-20T00:10:40.330Z",
   "state": "slow",
   "published": 12,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
@@ -225,7 +225,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 6
+    "could_not_tell": 7
   },
   "comparison": {
     "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
@@ -234,5 +234,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50497633318"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50557790144"
 }
