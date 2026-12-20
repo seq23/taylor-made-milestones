@@ -353,17 +353,6 @@ async function proofPost(ctx, id) {
   return orderGet(ctx, id, 'Proof sent. It is in the Outbox until email is switched on.');
 }
 
-// Makes a fresh payment link for the order's saved total (the old link stops working) and emails it if the customer has an email.
-// Returns the link (shown to her once; only a hash of it is stored) and what happened to the email.
-async function payLink(env, order, kind, amount, label, origin, S, extra = '') {
-  const token = randomToken(20);
-  await env.DB.prepare("UPDATE payments SET status='superseded' WHERE order_id=? AND kind=? AND status='link'").bind(order.id, kind).run();
-  await env.DB.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,link_token_hash,created_at) VALUES(?,?,?,'link',?,?)").bind(order.id, kind, amount, await linkTokenHash(token), nowIso()).run();
-  const url = `${origin}/pay/${token}`;
-  const mail = await sendEmail(env, { to: order.email, kind: 'paylink', orderId: order.id, subject: `${label} (${order.public_id})`,
-    body: `Hello ${order.customer_name || ''},\n\n${extra}${extra ? '\n\n' : ''}You can pay ${money(amount)} here:\n\n${url}\n\n${S.store_name}` });
-  return { url, mail };
-}
 async function quotePost(ctx, id) {
   const o = await ctx.env.DB.prepare("SELECT * FROM orders WHERE id=? AND stage IN ('quote_requested','quote_sent') AND paid_at IS NULL").bind(toInt(id)).first();
   if (!o) return orderGet(ctx, id, 'This order is not waiting for an invoice.', 'err');
@@ -376,14 +365,26 @@ async function quotePost(ctx, id) {
     ctx.preview = inv;
     return orderGet(ctx, id, inv.ok ? null : 'The invoice is not ready: fix the line below.', inv.ok ? 'ok' : 'err');
   }
-  await ctx.env.DB.prepare("UPDATE orders SET lines_json=?, subtotal_cents=?, rush=?, rush_fee_cents=?, ship_cents=?, tax_cents=?, total_cents=?, stage='quote_sent', updated_at=? WHERE id=?")
-    .bind(JSON.stringify(inv.lines), inv.subtotal_cents, inv.rush_fee_cents ? 1 : 0, inv.rush_fee_cents, inv.ship_cents, inv.tax_cents, inv.total_cents, nowIso(), o.id).run();
-  const v = invoiceView({ lines_json: JSON.stringify(inv.lines), rush_fee_cents: inv.rush_fee_cents, ship_cents: inv.ship_cents, tax_cents: inv.tax_cents, total_cents: inv.total_cents });
+  const db = ctx.env.DB;
+  const token = randomToken(20);
+  const tokenHash = await linkTokenHash(token);
+  const now = nowIso();
+  const linesJson = JSON.stringify(inv.lines);
+  await db.batch([
+    db.prepare("UPDATE orders SET lines_json=?, subtotal_cents=?, rush=?, rush_fee_cents=?, ship_cents=?, tax_cents=?, total_cents=?, stage='quote_sent', updated_at=? WHERE id=?")
+      .bind(linesJson, inv.subtotal_cents, inv.rush_fee_cents ? 1 : 0, inv.rush_fee_cents, inv.ship_cents, inv.tax_cents, inv.total_cents, now, o.id),
+    db.prepare("UPDATE payments SET status='superseded' WHERE order_id=? AND kind='order' AND status='link'").bind(o.id),
+    db.prepare("INSERT INTO payments(order_id,kind,amount_cents,status,link_token_hash,created_at) VALUES(?,'order',?,'link',?,?)")
+      .bind(o.id, inv.total_cents, tokenHash, now),
+  ]);
+  const v = invoiceView({ lines_json: linesJson, rush_fee_cents: inv.rush_fee_cents, ship_cents: inv.ship_cents, tax_cents: inv.tax_cents, total_cents: inv.total_cents });
   const note = field(fd, 'note', 600);
-  const sent = await payLink(ctx.env, { ...o, total_cents: inv.total_cents }, 'order', inv.total_cents, 'Your invoice', ctx.url.origin, ctx.S,
-    `Here is your invoice. Pay it in full with the link below and we start your order.\n\n${invoiceText(v)}${note ? '\n\n' + note : ''}`);
-  ctx.formVals = null; ctx.payUrl = sent.url; ctx.payTotal = inv.total_cents;
-  const how = sent.mail.ok ? 'Invoice emailed with a payment link.' : sent.mail.reason === 'no-recipient' ? 'Invoice saved. This order has no email, so nothing was emailed: send the link below by text.' : 'Invoice saved. Email is not switched on yet, so it is waiting in the Outbox: send the link below by text.';
+  const url = `${ctx.url.origin}/pay/${token}`;
+  const extra = `Here is your invoice. Pay it in full with the link below and we start your order.\n\n${invoiceText(v)}${note ? '\n\n' + note : ''}`;
+  const mail = await sendEmail(ctx.env, { to: o.email, kind: 'paylink', orderId: o.id, subject: `Your invoice (${o.public_id})`,
+    body: `Hello ${o.customer_name || ''},\n\n${extra}\n\nYou can pay ${money(inv.total_cents)} here:\n\n${url}\n\n${ctx.S.store_name}` });
+  ctx.formVals = null; ctx.payUrl = url; ctx.payTotal = inv.total_cents;
+  const how = mail.ok ? 'Invoice emailed with a payment link.' : mail.reason === 'no-recipient' ? 'Invoice saved. This order has no email, so nothing was emailed: send the link below by text.' : 'Invoice saved. Email is not switched on yet, so it is waiting in the Outbox: send the link below by text.';
   return orderGet(ctx, id, how);
 }
 

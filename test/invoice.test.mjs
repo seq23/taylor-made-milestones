@@ -148,6 +148,39 @@ test('a refused invoice saves nothing and shows why', async () => {
   assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM payments WHERE order_id=?').bind(id).first()).n, 0);
 });
 
+test('a failed payment link insert preserves the invoice and its previous link', async () => {
+  const id = await startOrder();
+  const path = `/admin/orders/${id}/quote`;
+  const send = (form) => req(env, 'POST', path, { cookie, form });
+  const payments = async () => (await env.DB.prepare('SELECT * FROM payments WHERE order_id=? ORDER BY id').bind(id).all()).results;
+  const failInsert = () => env.DB.prepare(`CREATE TRIGGER test_reject_payment_link BEFORE INSERT ON payments
+    WHEN NEW.order_id = ${id} AND NEW.status = 'link'
+    BEGIN SELECT RAISE(ABORT, 'TEST payment link insert failed'); END`).run();
+  const sendWithFailedInsert = async (form) => {
+    const order = await orderOf(id);
+    const links = await payments();
+    const mails = (await outbox(env)).length;
+    await failInsert();
+    try {
+      assert.equal((await send(form)).status, 500);
+    } finally {
+      await env.DB.prepare('DROP TRIGGER test_reject_payment_link').run();
+    }
+    assert.deepEqual(await orderOf(id), order, 'the saved invoice is unchanged');
+    assert.deepEqual(await payments(), links, 'the previous link keeps its status');
+    assert.equal((await outbox(env)).length, mails, 'no email was queued');
+  };
+
+  await sendWithFailedInsert(inv({ act: 'send' }));
+  assert.equal((await send(inv({ act: 'send' }))).status, 200, 'a retry succeeds');
+  const mail = (await outbox(env)).filter((m) => m.order_id === id && m.kind === 'paylink').at(-1);
+  const payPath = new URL(mail.body.match(/https?:\/\/\S+\/pay\/[\w-]+/)[0]).pathname;
+  await sendWithFailedInsert({ d0: 'Programs', q0: '10', p0: '3', act: 'send' });
+  const payPage = await req(env, 'GET', payPath);
+  assert.equal(payPage.status, 200);
+  assert.match(await text(payPage), /Pay \$493\.88/);
+});
+
 test('sending again replaces the old link; a paid invoice cannot be changed', async () => {
   const id = await startOrder();
   const send = async (f) => req(env, 'POST', `/admin/orders/${id}/quote`, { cookie, form: f });
