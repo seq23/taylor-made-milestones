@@ -6,10 +6,10 @@ import { makeEnv, req, login, text, loc, outbox, disposeAll } from './helper.mjs
 import { smsHref, fullText, factsOf, QUICK_BY_ID, menuOrder } from '../src/lib/quicktexts.js';
 import { dailyBrief } from '../src/jobs.js';
 import { loadSettings, setSetting } from '../src/lib/db.js';
+import { addDays, todayIn } from '../src/lib/dates.js';
 
 after(disposeAll);
 const soon = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
-const today = new Date().toISOString().slice(0, 10);
 const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, String(v)); return f; };
 const good = { source: 'instagram', name: 'Jordan Demo', phone: '1 (901) 555-0100', sms_ok: '1', email: '', what: '12 tote bags', need_by: soon, notes: 'Navy and gold', remind_on: '' };
 async function setup() { const env = await makeEnv(); const cookie = await login(env); return { env, cookie }; }
@@ -64,12 +64,18 @@ test('Remind me: the morning email lists the order on its day, once; the calenda
   await add(env, cookie, good);
   const o = await env.DB.prepare('SELECT * FROM orders WHERE source IS NOT NULL').first();
   assert.equal(loc(await req(env, 'POST', `/admin/orders/${o.id}/remind`, { form: form({ remind_on: '2020-01-01' }), cookie })), `/admin/orders/${o.id}?m=remind-bad`);
-  await req(env, 'POST', `/admin/orders/${o.id}/remind`, { form: form({ remind_on: today }), cookie });
+  const shopToday = todayIn();
+  const reminderDay = addDays(shopToday, 1);
+  const response = await req(env, 'POST', `/admin/orders/${o.id}/remind`, { form: form({ remind_on: reminderDay }), cookie });
+  assert.equal(loc(response), `/admin/orders/${o.id}?m=remind-set`);
   await setSetting(env, 'owner_email', 'owner@example.com');
-  await dailyBrief(env, await loadSettings(env), new Date(), { force: true });
+  await dailyBrief(env, await loadSettings(env), new Date(`${shopToday}T18:00:00Z`), { force: true });
+  assert.doesNotMatch((await outbox(env)).filter((m) => m.kind === 'brief').at(-1).body, /Reminders for today/, 'does not remind early');
+  const reminderTime = new Date(`${reminderDay}T18:00:00Z`);
+  await dailyBrief(env, await loadSettings(env), reminderTime, { force: true });
   const mail = (await outbox(env)).filter((m) => m.kind === 'brief');
   assert.match(mail.at(-1).body, new RegExp(`Reminders for today:\\n- ${o.public_id} 12 tote bags for Jordan Demo`));
-  await dailyBrief(env, await loadSettings(env), new Date(), { force: true });
+  await dailyBrief(env, await loadSettings(env), reminderTime, { force: true });
   assert.doesNotMatch((await outbox(env)).filter((m) => m.kind === 'brief').at(-1).body, /Reminders for today/, 'reminds once');
   const cal = await text(await req(env, 'GET', `/admin/calendar?m=${soon.slice(0, 7)}`, { cookie }));
   assert.match(cal, new RegExp(`href="/admin/orders/${o.id}">12 tote bags \u00b7 Jordan`));

@@ -3,7 +3,7 @@
   "week": "2026-W51",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-20T00:10:40.330Z",
+  "generated_at": "2026-12-20T14:36:44.460Z",
   "state": "slow",
   "published": 12,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
@@ -188,7 +188,7 @@
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD: today's limit (3) already published",
+    "BUILD published 0 of quota 3: 4 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19"
   ],
   "lanes": {
@@ -225,7 +225,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 7
+    "could_not_tell": 8
   },
   "comparison": {
     "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
@@ -233,6 +233,26 @@
     "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
   },
+  "zero_published": {
+    "runs": 1,
+    "since": "2026-12-20T14:36:44.460Z",
+    "quota": 3,
+    "reasons": [
+      {
+        "reason": "b5 FAQ answer is N words",
+        "count": 12
+      },
+      {
+        "reason": "b4 direct answer under the H1 is N words",
+        "count": 4
+      },
+      {
+        "reason": "b2 meta description is N chars",
+        "count": 2
+      }
+    ],
+    "red": false
+  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50557790144"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50638383823"
 }
