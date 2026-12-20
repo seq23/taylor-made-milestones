@@ -89,17 +89,22 @@ export async function galleryDesigns(env, { occasion = '', style = '' } = {}) {
 export async function addDesign(env, { name, style, occasions, front, back, source = 'upload', printJson = null }) {
   const key = (side, c) => `design/${randomToken(12)}-${side}.${c.ext}`;
   const fk = key('front', front), bk = back ? key('back', back) : null;
-  await env.R2.put(fk, front.buf, { httpMetadata: { contentType: front.type } });
-  if (bk) await env.R2.put(bk, back.buf, { httpMetadata: { contentType: back.type } });
-  const now = nowIso();
-  const low = (await env.DB.prepare("SELECT MIN(sort) m FROM card_designs WHERE source='upload'").first())?.m ?? 0;
-  const warning = [front.warning, back?.warning && 'Back: ' + back.warning].filter(Boolean).join(' ');
+  const stored = [];
   try {
+    await env.R2.put(fk, front.buf, { httpMetadata: { contentType: front.type } });
+    stored.push(fk);
+    if (bk) {
+      await env.R2.put(bk, back.buf, { httpMetadata: { contentType: back.type } });
+      stored.push(bk);
+    }
+    const now = nowIso();
+    const low = (await env.DB.prepare("SELECT MIN(sort) m FROM card_designs WHERE source='upload'").first())?.m ?? 0;
+    const warning = [front.warning, back?.warning && 'Back: ' + back.warning].filter(Boolean).join(' ');
     const r = await env.DB.prepare("INSERT INTO card_designs(name,source,style,occasions,status,sort,front_key,back_key,front_type,back_type,width,height,warning,print_json,created_at,updated_at) VALUES(?,?,?,?,'draft',?,?,?,?,?,?,?,?,?,?,?)")
       .bind(clean(name, 60), source === 'ai' ? 'ai' : 'upload', style, occasionString(occasions), low - 1, fk, bk, front.type, back?.type ?? null, front.width, front.height, warning, printJson, now, now).run();
     return { id: r.meta.last_row_id };
   } catch (e) {
-    await env.R2.delete(fk); if (bk) await env.R2.delete(bk); // never leave art with no row
+    await Promise.allSettled(stored.map(async (key) => env.R2.delete(key)));
     throw e;
   }
 }

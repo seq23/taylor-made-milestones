@@ -39,6 +39,35 @@ test('upload: a good full-size card becomes a waiting draft, not live, with its 
   assert.equal(pic.status, 200); assert.equal(pic.headers.get('content-type'), 'image/png'); assert.equal(pic.headers.get('x-content-type-options'), 'nosniff');
 });
 
+test('TEST upload removes stored art when the back write or database operation fails', async (t) => {
+  for (const failure of ['back write', 'sort lookup', 'insert']) {
+    await t.test(failure, async () => {
+      const { env, cookie } = await setup();
+      const failingEnv = {
+        ...env,
+        R2: {
+          put(key, ...args) {
+            if (failure === 'back write' && key.endsWith('-back.png')) throw new Error('TEST back write failed');
+            return env.R2.put(key, ...args);
+          },
+          delete: env.R2.delete.bind(env.R2),
+        },
+        DB: {
+          prepare(sql) {
+            if (failure === 'sort lookup' && sql.startsWith('SELECT MIN(sort)')) throw new Error('TEST sort lookup failed');
+            if (failure === 'insert' && sql.startsWith('INSERT INTO card_designs')) throw new Error('TEST insert failed');
+            return env.DB.prepare(sql);
+          },
+        },
+      };
+      const response = await upload(failingEnv, cookie, { name: 'TEST card', back: file(FULL()) });
+      assert.equal(response.status, 400);
+      assert.equal(await count(env), 0);
+      assert.equal((await env.R2.list({ prefix: 'design/' })).objects.length, 0, 'no orphaned card art');
+    });
+  }
+});
+
 test('upload refuses what is not a good card picture, on the real bytes, and stores nothing', async () => {
   const { env, cookie } = await setup();
   const bad = [
