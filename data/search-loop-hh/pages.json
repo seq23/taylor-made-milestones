@@ -55,7 +55,12 @@
         "how to sign a sympathy card for a neighbor",
         "how to sign a sympathy card for a coworker",
         "sympathy card messages for a friend",
-        "sympathy card sayings for a friend"
+        "sympathy card sayings for a friend",
+        "sympathy card wording for a friend",
+        "sympathy card verses for a friend",
+        "sympathy flower card messages for a friend",
+        "short sympathy card messages for a friend",
+        "sympathy card message for a dear friend"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -195,16 +200,16 @@
       ],
       "checks": {},
       "extra_queries": [
-        "what to write in a sympathy card for mother",
-        "what to write in a sympathy card for pet loss",
-        "what to write in a sympathy card for a client",
-        "what to write in a sympathy card uk",
-        "what to write in a sympathy card for patient",
-        "what to write in a sympathy card loss of dad",
-        "what to write in a sympathy card for a dog",
         "what to write in a sympathy card message",
         "what to write in a sympathy card for husband",
-        "what to write in a sympathy card for a pet"
+        "what to write in a sympathy card for a pet",
+        "how to start a sympathy card",
+        "do you respond to sympathy cards",
+        "sympathy card for coworker loss of father",
+        "sympathy card for coworker loss of family member",
+        "sympathy card for coworker loss of parent",
+        "sympathy card for coworker loss of husband",
+        "sympathy card for coworker printable"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -291,7 +296,8 @@
         "how to support a grieving friend from afar",
         "how to support a grieving friend during xmas",
         "how to support a grieving friend megan devine",
-        "how to support a grieving friend from far away"
+        "how to support a grieving friend from far away",
+        "how to support a friend who is grieving"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -330,7 +336,8 @@
       "checks": {},
       "extra_queries": [
         "how to help a grieving friend who lost her husband",
-        "how to help a grieving friend video"
+        "how to help a grieving friend video",
+        "what to send a grieving friend"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -459,7 +466,10 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-19"
+      "indexnow_at": "2026-12-19",
+      "extra_queries": [
+        "how to comfort a grieving friend"
+      ]
     }
   ],
   "dropped": [
@@ -536,6 +546,58 @@
       "reason": [
         "b2 meta description is 32 chars (aim 120-160)",
         "a claim this site never makes: \"message from beyond\""
+      ]
+    },
+    {
+      "query": "simple sympathy card messages for a friend who lost",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 22 words (aim 40-60)"
+      ]
+    },
+    {
+      "query": "how to support a grieving person",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 16 words (aim 40-60)",
+        "b5 FAQ answer is 18 words (aim 40-60): \"What do I say to a grieving person?\"",
+        "b5 FAQ answer is 20 words (aim 40-60): \"How can I help a grieving person?\"",
+        "b5 FAQ answer is 18 words (aim 40-60): \"What if I'm not sure what to do?\"",
+        "b5 FAQ answer is 16 words (aim 40-60): \"How can I support a grieving friend from far away?\""
+      ]
+    },
+    {
+      "query": "how to offer support to someone grieving",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 13 words (aim 40-60)",
+        "b5 FAQ answer is 13 words (aim 40-60): \"What should I say to someone who is grieving?\"",
+        "b5 FAQ answer is 15 words (aim 40-60): \"How can I support a grieving friend from far away?\"",
+        "b5 FAQ answer is 17 words (aim 40-60): \"What if I don't know what to say?\"",
+        "b5 FAQ answer is 12 words (aim 40-60): \"How can I celebrate the life of the person who pas\""
+      ]
+    },
+    {
+      "query": "how to support someone grieving",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 88 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 15 words (aim 40-60)",
+        "b5 FAQ answer is 26 words (aim 40-60): \"What kind of support is most helpful for someone w\"",
+        "b5 FAQ answer is 27 words (aim 40-60): \"How can I help a grieving friend from far away\""
+      ]
+    },
+    {
+      "query": "how to support grieving people",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 19 words (aim 40-60)",
+        "b5 FAQ answer is 29 words (aim 40-60): \"How can I support a grieving child?\""
       ]
     }
   ],
@@ -1188,6 +1250,176 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.71 >= 0.5)",
       "matched_text": "What to Say to Someone Who Lost a Loved One by Text",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card wording for a friend",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card verses for a friend",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy flower card messages for a friend",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "short sympathy card messages for a friend",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card message for a dear friend",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to support a friend who is grieving",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "route": "/questions/how-to-support-a-grieving-friend-long-distance/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to support a grieving friend long distance",
+      "stage": "search"
+    },
+    {
+      "query": "how to support someone whos grieving",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
+      "route": "/what-to-send-someone-who-is-grieving",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What to Send Someone Who Is Grieving | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "what to send a grieving friend",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "route": "/questions/how-to-help-a-grieving-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to help a grieving friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to comfort a grieving friend",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/what-do-you-say-to-comfort-a-grieving-friend/",
+      "route": "/questions/what-do-you-say-to-comfort-a-grieving-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what do you say to comfort a grieving friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to start a sympathy card",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "can i send a sympathy card late",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "route": "/is-it-too-late-to-send-a-sympathy-card",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "matched_text": "Is It Too Late to Send a Sympathy Card? | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "do you respond to sympathy cards",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card for coworker loss of father",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card for coworker loss of family member",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card for coworker loss of parent",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card for coworker loss of husband",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
+      "stage": "search"
+    },
+    {
+      "query": "sympathy card for coworker printable",
+      "at": "2026-12-20",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "sympathy card for a coworker",
       "stage": "search"
     }
   ]

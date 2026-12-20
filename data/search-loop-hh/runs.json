@@ -1,4 +1,29 @@
 {
   "last_check": "2026-12-19",
-  "history": []
+  "history": [],
+  "zero_published": {
+    "since": "2026-12-20T16:01:04.280Z",
+    "runs": 1,
+    "last_at": "2026-12-20T16:01:04.280Z",
+    "quota": 2,
+    "drop_reasons": {
+      "b2 meta description is 88 chars": 1,
+      "b4 direct answer under the H1 is N words": 5,
+      "b5 FAQ answer is N words": 10
+    },
+    "reasons": [
+      {
+        "reason": "b5 FAQ answer is N words",
+        "count": 10
+      },
+      {
+        "reason": "b4 direct answer under the H1 is N words",
+        "count": 5
+      },
+      {
+        "reason": "b2 meta description is 88 chars",
+        "count": 1
+      }
+    ]
+  }
 }

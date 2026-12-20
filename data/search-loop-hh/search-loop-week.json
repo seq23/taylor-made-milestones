@@ -3,7 +3,7 @@
   "week": "2026-W51",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-20T00:10:56.617Z",
+  "generated_at": "2026-12-20T16:01:04.280Z",
   "state": "slow",
   "published": 10,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
@@ -405,6 +405,108 @@
       "strengthen": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
       "matched_by": "high token overlap (0.71 >= 0.5)",
       "at": "2026-12-19"
+    },
+    {
+      "query": "sympathy card wording for a friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy card verses for a friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy flower card messages for a friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "short sympathy card messages for a friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy card message for a dear friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "how to support a friend who is grieving",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "how to support someone whos grieving",
+      "strengthen": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "what to send a grieving friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "how to comfort a grieving friend",
+      "strengthen": "https://heavenlyhello.co/questions/what-do-you-say-to-comfort-a-grieving-friend/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "how to start a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "can i send a sympathy card late",
+      "strengthen": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "do you respond to sympathy cards",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy card for coworker loss of father",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy card for coworker loss of family member",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy card for coworker loss of parent",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy card for coworker loss of husband",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-20"
+    },
+    {
+      "query": "sympathy card for coworker printable",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-20"
     }
   ],
   "cap": {
@@ -416,7 +518,8 @@
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD: today's limit (2) already published",
+    "BUILD distinct gate: 17 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 2: 5 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19"
   ],
   "lanes": {
@@ -453,7 +556,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 7
+    "could_not_tell": 8
   },
   "comparison": {
     "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
@@ -461,6 +564,26 @@
     "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
   },
+  "zero_published": {
+    "runs": 1,
+    "since": "2026-12-20T16:01:04.280Z",
+    "quota": 2,
+    "reasons": [
+      {
+        "reason": "b5 FAQ answer is N words",
+        "count": 10
+      },
+      {
+        "reason": "b4 direct answer under the H1 is N words",
+        "count": 5
+      },
+      {
+        "reason": "b2 meta description is 88 chars",
+        "count": 1
+      }
+    ],
+    "red": false
+  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50557793895"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50639810969"
 }
