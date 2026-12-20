@@ -591,6 +591,51 @@
       "reason": [
         "off-audience: This search is about marking a dog's grave, which means stones, markers and garden pieces. Taylor-Made Milestones makes "
       ]
+    },
+    {
+      "query": "cemetery memorial ideas",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 17 words (aim 40-60)",
+        "b5 FAQ answer is 27 words (aim 40-60): \"Can I add custom printed keepsakes to my cemetery \""
+      ]
+    },
+    {
+      "query": "headstone memorial ideas",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 22 words (aim 40-60)",
+        "b5 FAQ answer is 22 words (aim 40-60): \"What is a headstone memorial?\"",
+        "b5 FAQ answer is 20 words (aim 40-60): \"How do I choose a headstone memorial?\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"Where can I find inspiration for headstone memoria\"",
+        "b5 FAQ answer is 15 words (aim 40-60): \"How do I create a custom headstone memorial?\""
+      ]
+    },
+    {
+      "query": "funeral keepsake ideas",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 78 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 15 words (aim 40-60)",
+        "b5 FAQ answer is 11 words (aim 40-60): \"What is a funeral keepsake?\"",
+        "b5 FAQ answer is 12 words (aim 40-60): \"How do I choose a funeral keepsake?\"",
+        "b5 FAQ answer is 9 words (aim 40-60): \"Can I create my own funeral keepsake?\""
+      ]
+    },
+    {
+      "query": "memorial keepsakes ideas",
+      "at": "2026-12-20",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 77 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 13 words (aim 40-60)",
+        "b5 FAQ answer is 27 words (aim 40-60): \"What is a memorial keepsake?\"",
+        "b5 FAQ answer is 23 words (aim 40-60): \"Where can I find memorial keepsakes?\"",
+        "b5 FAQ answer is 25 words (aim 40-60): \"How do I choose a memorial keepsake?\""
+      ]
     }
   ],
   "redirected": [
