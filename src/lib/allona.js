@@ -259,15 +259,16 @@ async function currentValue(env, S, ch) {
   if (ch.kind === 'photo') { const it = await env.DB.prepare('SELECT photo_key, real_photo_key FROM items WHERE id=?').bind(Number(ch.target)).first(); return it ? photoPair(it) : null; }
   return null;
 }
-async function writeValue(env, S, ch, value, note, undo = false) {
+async function writeValue(env, S, ch, value, note, undo, commit) {
   if (ch.kind === 'text') {
     // Applying re-checks the words; undo puts back exactly what was there (it passed when it went live), so it can never be refused for wording.
     let v = value;
     if (!undo && v !== '') { const c = checkText(ch.target, v); if (c.error) return c.error; v = c.value; }
     if (!TEXT_BY_KEY[ch.target]) return 'That line can\u2019t be changed here.';
-    if (v === '') await env.DB.prepare('DELETE FROM site_text WHERE key=?').bind(ch.target).run();
-    else await env.DB.prepare('INSERT INTO site_text(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at').bind(ch.target, v, nowIso()).run();
-    return null;
+    const edit = v === ''
+      ? env.DB.prepare('DELETE FROM site_text WHERE key=? AND changes()=1').bind(ch.target)
+      : env.DB.prepare('INSERT INTO site_text(key,value,updated_at) SELECT ?,?,? WHERE changes()=1 ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at').bind(ch.target, v, nowIso());
+    return commit(edit);
   }
   if (ch.kind === 'photo') {
     let v; try { v = JSON.parse(value); } catch { return 'That photo change is damaged, so nothing was changed.'; }
@@ -275,8 +276,7 @@ async function writeValue(env, S, ch, value, note, undo = false) {
     if (!v || !ok(v.photo_key) || !ok(v.real_photo_key)) return 'That photo change is damaged, so nothing was changed.';
     if (!undo && (!PHOTO_KEY.test(v.photo_key || '') || v.real_photo_key !== v.photo_key)) return 'That is not a photo this site stored, so nothing was changed.';
     for (const k of new Set([v.photo_key, v.real_photo_key])) if (k && !(await env.R2.head(k))) return undo ? 'The earlier photo file is no longer stored, so it cannot be put back. Nothing was changed.' : 'The new photo file is no longer stored, so nothing was changed.';
-    await env.DB.prepare('UPDATE items SET photo_key=?, real_photo_key=? WHERE id=?').bind(v.photo_key, v.real_photo_key, Number(ch.target)).run();
-    return null;
+    return commit(env.DB.prepare('UPDATE items SET photo_key=?, real_photo_key=? WHERE id=? AND changes()=1').bind(v.photo_key, v.real_photo_key, Number(ch.target)));
   }
   if (ch.kind === 'homepick') {
     if (!HOME_SPOTS.some((x) => x.id === ch.target)) return 'That spot is not on the home page, so nothing was changed.';
@@ -323,21 +323,34 @@ async function dropStagedPhoto(env, ch) {
 export async function decide(env, S, id, action) {
   const ch = await env.DB.prepare('SELECT * FROM ask_changes WHERE id=?').bind(id).first();
   if (!ch) return { error: 'That suggestion is gone.' };
-  const set = (status) => env.DB.prepare('UPDATE ask_changes SET status=?, decided_at=? WHERE id=?').bind(status, nowIso(), id).run();
-  if (action === 'discard') { if (ch.status !== 'pending') return { error: 'Already decided.' }; await set('discarded'); if (ch.kind === 'photo') await dropStagedPhoto(env, ch); return { ok: 'Discarded. Nothing changed.' }; }
+  const statusUpdate = (from, to) => env.DB.prepare('UPDATE ask_changes SET status=?, decided_at=? WHERE id=? AND status=?').bind(to, nowIso(), id, from);
+  if (action === 'discard') {
+    if ((await statusUpdate('pending', 'discarded').run()).meta.changes !== 1) return { error: 'Already decided.' };
+    if (ch.kind === 'photo') await dropStagedPhoto(env, ch);
+    return { ok: 'Discarded. Nothing changed.' };
+  }
   const cur = await currentValue(env, S, ch);
-  // Each press first CLAIMS the row (pending -> applying, applied -> undoing) in one statement, so two taps or two tabs can never both write.
-  const claim = async (from, to) => (await env.DB.prepare('UPDATE ask_changes SET status=? WHERE id=? AND status=?').bind(to, id, from).run()).meta.changes === 1;
   const run = async (from, mid, done, undo) => {
-    if (!(await claim(from, mid))) return { error: 'Already decided.' };
+    const atomic = ch.kind === 'text' || ch.kind === 'photo';
+    if (!atomic && (await statusUpdate(from, mid).run()).meta.changes !== 1) return { error: 'Already decided.' };
+    // For page text and photos, the site write runs only if this batch wins the status update.
+    // D1 rolls both statements back if either fails, so there's no intermediate claim to get stuck in.
+    const commit = async (edit) => {
+      const [decision] = await env.DB.batch([statusUpdate(from, done), edit]);
+      return decision.meta.changes === 1 ? null : 'Already decided.';
+    };
     let err;
-    try { err = await writeValue(env, S, ch, undo ? ch.old_value : ch.new_value, `${undo ? 'Undo of ' : ''}Allona suggestion #${ch.id}`, undo); } catch (e) { err = 'That did not save (' + String(e?.message || e).slice(0, 80) + '). Nothing was changed.'; }
-    if (err) { await env.DB.prepare('UPDATE ask_changes SET status=? WHERE id=?').bind(from, id).run(); return { error: err }; }
-    await set(done); return { ok: undo ? 'Undone. It is back to how it was.' : 'Done. ' + ch.label };
+    try { err = await writeValue(env, S, ch, undo ? ch.old_value : ch.new_value, `${undo ? 'Undo of ' : ''}Allona suggestion #${ch.id}`, undo, commit); } catch (e) { err = 'That did not save (' + String(e?.message || e).slice(0, 80) + '). Nothing was changed.'; }
+    if (err) {
+      if (!atomic) await statusUpdate(mid, from).run();
+      return { error: err };
+    }
+    if (!atomic) await statusUpdate(mid, done).run();
+    return { ok: undo ? 'Undone. It is back to how it was.' : 'Done. ' + ch.label };
   };
   if (action === 'apply') {
     if (ch.status !== 'pending') return { error: 'Already decided.' };
-    if (cur !== ch.old_value) { await set('stale'); return { error: 'This was changed since Allona suggested it, so nothing was applied. Ask her again.' }; }
+    if (cur !== ch.old_value) { await statusUpdate('pending', 'stale').run(); return { error: 'This was changed since Allona suggested it, so nothing was applied. Ask her again.' }; }
     return run('pending', 'applying', 'applied', false);
   }
   if (action === 'undo') {
