@@ -133,6 +133,43 @@ test('Apply twice at once changes the site once (the second press is refused)', 
   assert.equal((await rowOf(env, 'home_hero')).value, 'One calm sentence.');
 });
 
+test('a failed card status write rolls back Apply and Undo so both can be retried', async () => {
+  const env = await makeEnv();
+  const cookie = await login(env);
+  const S = await loadSettings(env);
+  const line = 'A TEST line for the home page.';
+  await propose(env, cookie, 'home_hero', line);
+  const [ch] = await pending(env);
+  const status = async () => (await env.DB.prepare('SELECT status FROM ask_changes WHERE id=?').bind(ch.id).first()).status;
+
+  for (const [action, from, done, before, after] of [
+    ['apply', 'pending', 'applied', null, line],
+    ['undo', 'applied', 'undone', line, null]
+  ]) {
+    await env.DB.prepare(`CREATE TRIGGER fail_decision BEFORE UPDATE OF status ON ask_changes
+      WHEN NEW.status = '${done}' BEGIN SELECT RAISE(ABORT, 'TEST status write failure'); END`).run();
+    // Read the resulting state even when the older implementation throws.
+    const result = await decide(env, S, ch.id, action).catch((error) => ({ error: error.message }));
+    assert.equal((await rowOf(env, 'home_hero'))?.value ?? null, before);
+    assert.equal(await status(), from);
+    assert.match(result.error, /TEST status write failure/);
+
+    await env.DB.prepare('DROP TRIGGER fail_decision').run();
+    const event = action === 'apply' ? 'INSERT' : 'DELETE';
+    await env.DB.prepare(`CREATE TRIGGER fail_page_write BEFORE ${event} ON site_text
+      BEGIN SELECT RAISE(ABORT, 'TEST page write failure'); END`).run();
+    const pageFailure = await decide(env, S, ch.id, action);
+    assert.match(pageFailure.error, /TEST page write failure/);
+    assert.equal((await rowOf(env, 'home_hero'))?.value ?? null, before);
+    assert.equal(await status(), from);
+    await env.DB.prepare('DROP TRIGGER fail_page_write').run();
+
+    assert.ok((await decide(env, S, ch.id, action)).ok);
+    assert.equal((await rowOf(env, 'home_hero'))?.value ?? null, after);
+    assert.equal(await status(), done);
+  }
+});
+
 test('the text store down: both home pages still answer 200 with today\u2019s text, never blank', async () => {
   const env = await hhEnv();
   await env.DB.prepare('DROP TABLE site_text').run();
