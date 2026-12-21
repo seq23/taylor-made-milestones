@@ -240,7 +240,9 @@
       "extra_queries": [
         "memorial buttons for funeral",
         "memorial pins for funerals near me",
-        "memorial pins for funeral nearby"
+        "memorial pins for funeral nearby",
+        "memorial blankets for funerals",
+        "funeral memorial blanket with photo and name"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -429,7 +431,10 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-19"
+      "indexnow_at": "2026-12-19",
+      "extra_queries": [
+        "custom funeral program printing"
+      ]
     },
     {
       "slug": "gravesite-memorial-ideas",
@@ -635,6 +640,27 @@
         "b5 FAQ answer is 27 words (aim 40-60): \"What is a memorial keepsake?\"",
         "b5 FAQ answer is 23 words (aim 40-60): \"Where can I find memorial keepsakes?\"",
         "b5 FAQ answer is 25 words (aim 40-60): \"How do I choose a memorial keepsake?\""
+      ]
+    },
+    {
+      "query": "gift shops memphis tn",
+      "at": "2026-12-21",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 18 words (aim 40-60)",
+        "b5 FAQ answer is 28 words (aim 40-60): \"What type of gifts are available in Memphis gift s\"",
+        "b5 FAQ answer is 26 words (aim 40-60): \"How do I choose a gift shop in Memphis\"",
+        "b5 FAQ answer is 18 words (aim 40-60): \"What occasions are custom printed gifts suitable f\"",
+        "b5 FAQ answer is 25 words (aim 40-60): \"Can I find unique gifts in Memphis gift shops\""
+      ]
+    },
+    {
+      "query": "t shirt printing in memphis tn",
+      "at": "2026-12-21",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 67 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 16 words (aim 40-60)"
       ]
     }
   ],
@@ -908,6 +934,206 @@
       "matched_by": "high token overlap (0.67 >= 0.5)",
       "matched_text": "pet grave memorial ideas",
       "stage": "search"
+    },
+    {
+      "query": "custom funeral program printing",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "custom gifts for funeral",
+      "stage": "draft"
+    },
+    {
+      "query": "t shirts for memorial",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial t shirts with pictures",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "custom memorial t shirts",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial t shirt designs",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial t shirt template",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial t shirt design template",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "draft"
+    },
+    {
+      "query": "memorial blankets made with clothes",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial blankets made with pictures",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "same wording",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial blankets with pictures",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "same wording",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial blankets and throws",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "personalized memorial blankets with photos",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "draft"
+    },
+    {
+      "query": "memorial blankets for deceased",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "memorial blankets for funerals",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "route": "/questions/memorial-pins-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "memorial pins for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "personalized memorial blankets with hearts",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "draft"
+    },
+    {
+      "query": "photo blanket for memorial",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "funeral memorial blanket with photo and name",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "route": "/questions/memorial-pins-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "memorial pins for a funeral",
+      "stage": "draft"
+    },
+    {
+      "query": "best place to get memorial blanket made",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "woven memorial blankets with pictures",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "personalized memorial blankets with messages",
+      "at": "2026-12-21",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "draft"
     }
   ]
 }

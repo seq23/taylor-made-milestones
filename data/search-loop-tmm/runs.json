@@ -3,27 +3,28 @@
   "history": [],
   "zero_published": {
     "since": "2026-12-20T14:36:44.460Z",
-    "runs": 1,
-    "last_at": "2026-12-20T14:36:44.460Z",
+    "runs": 2,
+    "last_at": "2026-12-21T17:57:20.115Z",
     "quota": 3,
     "drop_reasons": {
       "b9 407 words of visible text": 1,
-      "b2 meta description is N chars": 2,
-      "b4 direct answer under the H1 is N words": 4,
-      "b5 FAQ answer is N words": 12
+      "b5 FAQ answer is N words": 16,
+      "same intent as an existing page, so no new page": 6,
+      "b2 meta description is N chars": 3,
+      "b4 direct answer under the H1 is N words": 6
     },
     "reasons": [
       {
         "reason": "b5 FAQ answer is N words",
-        "count": 12
+        "count": 16
       },
       {
         "reason": "b4 direct answer under the H1 is N words",
-        "count": 4
+        "count": 6
       },
       {
-        "reason": "b2 meta description is N chars",
-        "count": 2
+        "reason": "same intent as an existing page, so no new page",
+        "count": 6
       }
     ]
   }

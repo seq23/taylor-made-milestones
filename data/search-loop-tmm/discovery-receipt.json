@@ -1,27 +1,27 @@
 {
   "schema": "search-loop-discovery-v1",
   "site": "taylormademilestones.com",
-  "week": "2026-W51",
-  "generated_at": "2026-12-19T07:06:58.803Z",
+  "week": "2026-W52",
+  "generated_at": "2026-12-21T17:57:20.115Z",
   "paid_calls": 0,
   "cost_usd": 0,
   "hosts": {
     "searchconsole.googleapis.com": {
-      "calls": 1,
-      "ok": 0,
-      "failed": 1,
+      "calls": 2,
+      "ok": 2,
+      "failed": 0,
       "cost_usd": 0
     },
     "suggestqueries.google.com": {
-      "calls": 77,
-      "ok": 77,
+      "calls": 40,
+      "ok": 40,
       "failed": 0,
       "cost_usd": 0
     },
     "api.bing.com": {
-      "calls": 3,
-      "ok": 0,
-      "failed": 3,
+      "calls": 40,
+      "ok": 40,
+      "failed": 0,
       "cost_usd": 0
     },
     "api.search.brave.com": {
@@ -32,32 +32,31 @@
     }
   },
   "sources": {
-    "search_console": "not read: no Search Console property configured (gsc.site_url / its env var)",
-    "comparison_pull": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "search_console": "ok: 0 rows",
+    "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
-    "easy_wins": "not read: no Search Console property configured (gsc.site_url / its env var)",
+    "easy_wins": "ok: 0 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
-    "api.bing.com": "not read: unavailable after 3 failures (last http 204)",
-    "relevance_screen": "not read: every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried (lexical floor only)",
+    "api.bing.com": "ok",
+    "relevance_screen": "ok: kept 97 of 150 (free model)",
     "top10": "ok: 15 top-10 read(s) via brave"
   },
   "seeds": {
     "planned": 744,
-    "asked": 77,
+    "asked": 40,
     "topics": 15,
     "topics_asked": 15,
     "priority_topics": 4,
-    "priority_targets": 0
+    "priority_targets": 27
   },
   "notes": [
-    "autocomplete stopped at its budget of 80 calls (77 of 744 planned questions asked)",
-    "NAMED NOTE [FIND_PRIORITY_EMPTY] the site's 4 priority topic(s) produced no new search this week (0 candidate(s) before the site-coverage check and the relevance screen); the other topics still build"
+    "autocomplete stopped at its budget of 80 calls (40 of 744 planned questions asked)"
   ],
   "competition": "ok: 15 top-10 read(s) via brave",
   "comparison": {
-    "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "pulled": "ok: 0 row(s)",
     "candidates": 0,
-    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
+    "confirmed": 0,
     "queued": []
   },
   "lanes": {
@@ -65,8 +64,8 @@
       "can_be_one": 2,
       "striking": 1
     },
-    "can_be_one": 2,
-    "striking": 50,
+    "can_be_one": 7,
+    "striking": 90,
     "weights": {
       "neighbour": 35,
       "unanswered": 30,
@@ -75,9 +74,9 @@
     }
   },
   "counts": {
-    "candidates": 52,
-    "targets": 52,
-    "strengthen_candidates": 0,
+    "candidates": 303,
+    "targets": 97,
+    "strengthen_candidates": 11,
     "dropped_shared_audience": 0
   }
 }

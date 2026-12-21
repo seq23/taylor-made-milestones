@@ -1,9 +1,9 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W51",
+  "week": "2026-W52",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-20T14:36:44.460Z",
+  "generated_at": "2026-12-21T17:57:20.115Z",
   "state": "slow",
   "published": 12,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
@@ -177,19 +177,143 @@
       "strengthen": "https://taylormademilestones.com/questions/pet-grave-memorial-ideas/",
       "matched_by": "high token overlap (0.67 >= 0.5)",
       "at": "2026-12-19"
+    },
+    {
+      "query": "custom funeral program printing",
+      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "t shirts for memorial",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial t shirts with pictures",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "custom memorial t shirts",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial t shirt designs",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial t shirt template",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial t shirt design template",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial blankets made with clothes",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial blankets made with pictures",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "same wording",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial blankets with pictures",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "same wording",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial blankets and throws",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "personalized memorial blankets with photos",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial blankets for deceased",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "memorial blankets for funerals",
+      "strengthen": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "personalized memorial blankets with hearts",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "photo blanket for memorial",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "funeral memorial blanket with photo and name",
+      "strengthen": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "best place to get memorial blanket made",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "woven memorial blankets with pictures",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "personalized memorial blankets with messages",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-21"
     }
   ],
   "cap": {
     "max_live_pages": 30,
     "live": 12,
     "room": 18,
-    "why": "held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data"
+    "why": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data"
   },
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD published 0 of quota 3: 4 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
-    "CHECK runs weekly in mode=slow; last ran 2026-12-19"
+    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
+    "NAMED NOTE [CAP_HELD_NO_DATA] cap held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data",
+    "BUILD distinct gate: 20 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 3: 2 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
+    "CHECK runs weekly in mode=slow; last ran 2026-12-19",
+    "NAMED STOP [ZERO_PUBLISHED] taylormademilestones.com: 0 of quota 3 published, run 2 in a row since 2026-12-20; top drop reasons: \"b5 FAQ answer is N words\" x16, \"b4 direct answer under the H1 is N words\" x6, \"same intent as an existing page, so no new page\" x6. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
   ],
   "lanes": {
     "ratio": {
@@ -225,34 +349,34 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 8
+    "could_not_tell": 9
   },
   "comparison": {
-    "pulled": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "pulled": "ok: 0 row(s)",
     "candidates": 0,
-    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
+    "confirmed": 0,
     "queued": []
   },
   "zero_published": {
-    "runs": 1,
+    "runs": 2,
     "since": "2026-12-20T14:36:44.460Z",
     "quota": 3,
     "reasons": [
       {
         "reason": "b5 FAQ answer is N words",
-        "count": 12
+        "count": 16
       },
       {
         "reason": "b4 direct answer under the H1 is N words",
-        "count": 4
+        "count": 6
       },
       {
-        "reason": "b2 meta description is N chars",
-        "count": 2
+        "reason": "same intent as an existing page, so no new page",
+        "count": 6
       }
     ],
-    "red": false
+    "red": true
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50638383823"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50863554541"
 }
