@@ -1,102 +1,24 @@
 {
   "schema": "search-loop-targets-v1",
   "site": "heavenlyhello.co",
-  "week": "2026-W51",
-  "generated_at": "2026-12-19T07:02:38.508Z",
+  "week": "2026-W52",
+  "generated_at": "2026-12-21T18:57:16.847Z",
   "sources": {
-    "search_console": "not read: no Search Console property configured (gsc.site_url / its env var)",
-    "comparison_pull": "not read: comparison pull: couldn't read Search Console (no Search Console property configured (gsc.site_url / its env var)); the normal pick is unchanged",
+    "search_console": "ok: 0 rows",
+    "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
-    "easy_wins": "not read: no Search Console property configured (gsc.site_url / its env var)",
+    "easy_wins": "ok: 0 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
     "api.bing.com": "ok",
-    "relevance_screen": "not read: every $0 lane of kind 4 is out — workers_ai_cf2: not read: CF2_ACCOUNT_ID or CF2_WORKERS_AI_TOKEN is not set (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried (lexical floor only)",
+    "relevance_screen": "not read: every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried (lexical floor only)",
     "top10": "ok: 15 top-10 read(s) via brave"
   },
   "targets": [
     {
-      "query": "how to support a grieving friend",
+      "query": "how to sign a sympathy card for a neighbor",
       "variants": [],
       "signals": {
-        "words": 6,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.23,
-          "counts": {
-            "results": 10,
-            "directories": 1,
-            "forums": 1,
-            "off_target_national": 0,
-            "thin_or_old": 1,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 1 directories, 1 forums, 0 off-target national, 1 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "priority": "how to support a grieving friend",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 19.2
-      },
-      "score": 19.2,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
-        "weak top 10 (0.23): 1 directories, 1 forums, 0 off-target national, 1 thin or old, 2 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "what to write in a sympathy card",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 1,
-            "exact_answer": 7
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 7 answer the exact question"
-          ]
-        }
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 0
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)",
-        "can-be-#1 evidence too thin (0 < 15)"
-      ]
-    },
-    {
-      "query": "how to send a sympathy card via email",
-      "variants": [
-        "send sympathy card via email"
-      ],
-      "signals": {
-        "words": 8,
+        "words": 9,
         "question": true,
         "google_suggest": true,
         "bing_suggest": true,
@@ -108,11 +30,11 @@
             "directories": 0,
             "forums": 0,
             "off_target_national": 0,
-            "thin_or_old": 2,
+            "thin_or_old": 3,
             "exact_answer": 0
           },
           "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 2 thin or old, 0 answer the exact question"
+            "top 10: 0 directories, 0 forums, 0 off-target national, 3 thin or old, 0 answer the exact question"
           ]
         }
       },
@@ -126,47 +48,7 @@
       "lane": "can_be_one",
       "reasons": [
         "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "weak top 10 (0.23): 0 directories, 0 forums, 0 off-target national, 2 thin or old, 0 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "what to say to someone who lost a loved one",
-      "variants": [
-        "how to say to someone who lost a loved one"
-      ],
-      "signals": {
-        "words": 10,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.15,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 1,
-            "off_target_national": 0,
-            "thin_or_old": 2,
-            "exact_answer": 5
-          },
-          "reasons": [
-            "top 10: 0 directories, 1 forums, 0 off-target national, 2 thin or old, 5 answer the exact question"
-          ]
-        }
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 16
-      },
-      "score": 16,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "weak top 10 (0.15): 0 directories, 1 forums, 0 off-target national, 2 thin or old, 5 answer the exact question",
+        "weak top 10 (0.23): 0 directories, 0 forums, 0 off-target national, 3 thin or old, 0 answer the exact question",
         "people search it (autocomplete or impressions)"
       ]
     },
@@ -213,143 +95,18 @@
       ]
     },
     {
-      "query": "what to say to someone who lost a loved one quotes",
+      "query": "how to send a sympathy card via email",
       "variants": [
-        "quotes to say to someone who lost a loved one"
+        "send sympathy card via email"
       ],
       "signals": {
-        "words": 11,
+        "words": 8,
         "question": true,
         "google_suggest": true,
         "bing_suggest": true,
         "top10": {
           "provider": "brave",
           "weakness": 0.15,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 1,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 16
-      },
-      "score": 16,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "weak top 10 (0.15): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 2 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "how to send a sympathy card",
-      "variants": [
-        "sending a sympathy card",
-        "why send a sympathy card"
-      ],
-      "signals": {
-        "words": 6,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.15,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 2,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 2 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 16
-      },
-      "score": 16,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "weak top 10 (0.15): 0 directories, 0 forums, 0 off-target national, 2 thin or old, 2 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "what to write in a sympathy card for a coworker",
-      "variants": [
-        "what to write in a sympathy card for coworker",
-        "how to write a sympathy card for a coworker",
-        "what to write in sympathy card for a coworker",
-        "what do you write in a sympathy card to a coworker",
-        "what can i write in a sympathy card for a coworker"
-      ],
-      "signals": {
-        "words": 10,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.08,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 1,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 0 directories, 1 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 13.2
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)",
-        "can-be-#1 evidence too thin (13.2 < 15)"
-      ]
-    },
-    {
-      "query": "how to sign sympathy card to friend",
-      "variants": [
-        "how to sign a sympathy card for a friend"
-      ],
-      "signals": {
-        "words": 7,
-        "question": true,
-        "bing_suggest": true,
-        "google_suggest": true,
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.08,
           "counts": {
             "results": 10,
             "directories": 0,
@@ -366,7 +123,47 @@
       "priority": "what to write in a sympathy card",
       "scores": {
         "striking": 45,
-        "can_be_one": 13.2
+        "can_be_one": 16
+      },
+      "score": 16,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "weak top 10 (0.15): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "what to write in a sympathy card for loss of pet",
+      "variants": [
+        "what to write in a sympathy card for pet loss"
+      ],
+      "signals": {
+        "words": 11,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 1
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question"
+          ]
+        }
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
       },
       "score": 45,
       "kind": "new",
@@ -374,7 +171,7 @@
       "reasons": [
         "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
         "autocomplete demand (google/bing)",
-        "can-be-#1 evidence too thin (13.2 < 15)"
+        "can-be-#1 evidence too thin (0 < 15)"
       ]
     },
     {
@@ -396,10 +193,10 @@
             "forums": 0,
             "off_target_national": 0,
             "thin_or_old": 0,
-            "exact_answer": 3
+            "exact_answer": 2
           },
           "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 3 answer the exact question"
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
           ]
         }
       },
@@ -418,130 +215,6 @@
       ]
     },
     {
-      "query": "what to write in a card for a funeral",
-      "variants": [
-        "how to write a funeral card"
-      ],
-      "signals": {
-        "words": 9,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 0
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to write in a flower card for a funeral",
-      "variants": [
-        "what to write in a card for funeral flowers",
-        "what to write on a funeral flower card",
-        "how to write a card for funeral flowers"
-      ],
-      "signals": {
-        "words": 10,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 0
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to sign a sympathy card for a neighbor",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 0
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to write in sympathy card for a neighbor",
-      "variants": [
-        "what to write in a sympathy card for neighbor",
-        "how to write a sympathy card for a neighbor"
-      ],
-      "signals": {
-        "words": 9,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 0
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say in a sympathy card for a neighbor",
-      "variants": [],
-      "signals": {
-        "words": 10,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 45,
-        "can_be_one": 0
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "how to sign a sympathy card for a coworker",
       "variants": [
         "sign sympathy card for coworker"
@@ -551,19 +224,34 @@
         "question": true,
         "google_suggest": true,
         "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.08,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 1,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 1
+          },
+          "reasons": [
+            "top 10: 0 directories, 1 forums, 0 off-target national, 0 thin or old, 1 answer the exact question"
+          ]
+        }
       },
       "priority": "what to write in a sympathy card",
       "scores": {
         "striking": 45,
-        "can_be_one": 0
+        "can_be_one": 13.2
       },
       "score": 45,
       "kind": "new",
       "lane": "striking",
       "reasons": [
         "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (13.2 < 15)"
       ]
     },
     {
@@ -579,7 +267,21 @@
         "question": false,
         "google_suggest": true,
         "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 1
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question"
+          ]
+        }
       },
       "priority": "what to write in a sympathy card",
       "scores": {
@@ -591,7 +293,8 @@
       "lane": "striking",
       "reasons": [
         "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
       ]
     },
     {
@@ -604,7 +307,21 @@
         "question": false,
         "google_suggest": true,
         "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
       },
       "priority": "what to write in a sympathy card",
       "scores": {
@@ -616,35 +333,8 @@
       "lane": "striking",
       "reasons": [
         "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "sympathy card for a coworker",
-      "variants": [
-        "how to end a sympathy card for a coworker",
-        "sympathy card coworker",
-        "sympathy cards for coworkers",
-        "sympathy card for coworker"
-      ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
       ]
     },
     {
@@ -855,138 +545,6 @@
       ]
     },
     {
-      "query": "what to write in a sympathy card for loss of son",
-      "variants": [],
-      "signals": {
-        "words": 11,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say to someone who lost a loved one over text",
-      "variants": [],
-      "signals": {
-        "words": 12,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say to someone who lost a loved one professionally",
-      "variants": [],
-      "signals": {
-        "words": 11,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say to someone who lost a loved one in spanish",
-      "variants": [],
-      "signals": {
-        "words": 12,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say to someone who lost a loved one in a card",
-      "variants": [],
-      "signals": {
-        "words": 13,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say to someone who lost a loved one islam",
-      "variants": [],
-      "signals": {
-        "words": 11,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "what to say to someone who lost a loved one a year ago",
       "variants": [],
       "signals": {
@@ -1005,50 +563,6 @@
       "lane": "striking",
       "reasons": [
         "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say to someone who lost a loved one suddenly",
-      "variants": [],
-      "signals": {
-        "words": 11,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to support a grieving friend long distance",
-      "variants": [],
-      "signals": {
-        "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "how to support a grieving friend",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
         "autocomplete demand (google/bing)"
       ]
     },
@@ -1097,54 +611,10 @@
       ]
     },
     {
-      "query": "how to support a grieving friend megan devine",
+      "query": "how to help a grieving friend megan devine",
       "variants": [],
       "signals": {
         "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "how to support a grieving friend",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to support a grieving friend from far away",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "how to support a grieving friend",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to help a grieving friend",
-      "variants": [],
-      "signals": {
-        "words": 6,
         "question": true,
         "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
@@ -1229,28 +699,6 @@
       ]
     },
     {
-      "query": "how long to send a sympathy card",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "how to send a sympathy card via text",
       "variants": [],
       "signals": {
@@ -1273,7 +721,7 @@
       ]
     },
     {
-      "query": "how long do you have to send a sympathy card",
+      "query": "how long is too long to send a sympathy card",
       "variants": [],
       "signals": {
         "words": 10,
@@ -1295,7 +743,7 @@
       ]
     },
     {
-      "query": "how long is too long to send a sympathy card",
+      "query": "how long is it appropriate to send a sympathy card",
       "variants": [],
       "signals": {
         "words": 10,
@@ -1449,28 +897,6 @@
       ]
     },
     {
-      "query": "what to write in a thank you card for a funeral gift",
-      "variants": [],
-      "signals": {
-        "words": 12,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "what to write in a thank you card for a funeral plant",
       "variants": [],
       "signals": {
@@ -1493,10 +919,10 @@
       ]
     },
     {
-      "query": "what to write in a sympathy card for neighbor who passed",
+      "query": "what to write in a thank you card for a funeral gift",
       "variants": [],
       "signals": {
-        "words": 11,
+        "words": 12,
         "question": true,
         "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
@@ -1737,28 +1163,6 @@
       ]
     },
     {
-      "query": "what do you say to comfort a grieving friend",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "how to support a grieving friend",
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "what to write in a sympathy card for family",
       "variants": [],
       "signals": {
@@ -1785,28 +1189,6 @@
       "variants": [],
       "signals": {
         "words": 9,
-        "question": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to write in a sympathy card for pet loss",
-      "variants": [],
-      "signals": {
-        "words": 10,
         "question": true,
         "bing_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
@@ -2005,30 +1387,6 @@
       "variants": [],
       "signals": {
         "words": 10,
-        "question": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to say when someone lost a loved one",
-      "variants": [
-        "what to say to someone that lost a loved one"
-      ],
-      "signals": {
-        "words": 9,
         "question": true,
         "bing_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
@@ -2337,52 +1695,6 @@
       ]
     },
     {
-      "query": "how to comfort a grieving friend",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "how to support a grieving friend",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to start a sympathy card",
-      "variants": [
-        "what is a sympathy card"
-      ],
-      "signals": {
-        "words": 6,
-        "question": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "can i send a sympathy card late",
       "variants": [],
       "signals": {
@@ -2515,32 +1827,10 @@
       ]
     },
     {
-      "query": "sympathy card for coworker printable",
+      "query": "sympathy card for coworker loss of grandmother",
       "variants": [],
       "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "sympathy card for a neighbor",
-      "variants": [],
-      "signals": {
-        "words": 5,
+        "words": 7,
         "question": false,
         "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
@@ -2735,50 +2025,6 @@
       ]
     },
     {
-      "query": "things to say to someone who lost a loved one",
-      "variants": [],
-      "signals": {
-        "words": 10,
-        "question": false,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "words to say to someone who lost a loved one",
-      "variants": [],
-      "signals": {
-        "words": 10,
-        "question": false,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to say to someone who lost a loved one",
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to say to someone who lost a loved one\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "sympathy card message for a friend",
       "variants": [],
       "signals": {
@@ -2942,33 +2188,6 @@
       "variants": [],
       "signals": {
         "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "signing a sympathy card",
-      "variants": [
-        "how to sign a card for sympathy",
-        "good way to sign a sympathy card",
-        "ways to sign a sympathy card",
-        "sign a sympathy card"
-      ],
-      "signals": {
-        "words": 4,
         "question": false,
         "bing_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
@@ -3256,31 +2475,6 @@
       ]
     },
     {
-      "query": "sympathy card for friend",
-      "variants": [
-        "sympathy card to friend",
-        "sympathy card for a friend"
-      ],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "messages to put in a sympathy card",
       "variants": [],
       "signals": {
@@ -3373,28 +2567,6 @@
       "variants": [
         "sympathy message in a card"
       ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "what to write in a sympathy card",
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "wording for a sympathy card",
-      "variants": [],
       "signals": {
         "words": 5,
         "question": false,
@@ -3600,11 +2772,11 @@
             "directories": 0,
             "forums": 0,
             "off_target_national": 0,
-            "thin_or_old": 1,
-            "exact_answer": 2
+            "thin_or_old": 0,
+            "exact_answer": 1
           },
           "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 2 answer the exact question"
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question"
           ]
         }
       },
@@ -3712,11 +2884,11 @@
             "directories": 0,
             "forums": 0,
             "off_target_national": 0,
-            "thin_or_old": 0,
+            "thin_or_old": 1,
             "exact_answer": 7
           },
           "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 7 answer the exact question"
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 7 answer the exact question"
           ]
         }
       },
@@ -3742,17 +2914,32 @@
         "question": true,
         "google_suggest": true,
         "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.08,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 2,
+            "exact_answer": 2
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 2 thin or old, 2 answer the exact question"
+          ]
+        }
       },
       "scores": {
         "striking": 45,
-        "can_be_one": 0
+        "can_be_one": 13.2
       },
       "score": 45,
       "kind": "new",
       "lane": "striking",
       "reasons": [
-        "autocomplete demand (google/bing)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (13.2 < 15)"
       ]
     },
     {
@@ -3768,7 +2955,21 @@
         "question": false,
         "google_suggest": true,
         "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 2
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
+          ]
+        }
       },
       "scores": {
         "striking": 40,
@@ -3778,7 +2979,8 @@
       "kind": "new",
       "lane": "striking",
       "reasons": [
-        "autocomplete demand (google/bing)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
       ]
     },
     {
@@ -3912,26 +3114,6 @@
         "can_be_one": 0
       },
       "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how soon to send condolence card",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
       "kind": "new",
       "lane": "striking",
       "reasons": [
@@ -4168,26 +3350,6 @@
       ]
     },
     {
-      "query": "what to say on the anniversary of a parents death",
-      "variants": [],
-      "signals": {
-        "words": 10,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "what to say on the anniversary of a babys death",
       "variants": [],
       "signals": {
@@ -4209,6 +3371,26 @@
     },
     {
       "query": "what to say on the anniversary of a friends death",
+      "variants": [],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "what to say on the anniversary of a parents death",
       "variants": [],
       "signals": {
         "words": 10,
@@ -4449,26 +3631,6 @@
       ]
     },
     {
-      "query": "memorial gifts that are not flowers",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
       "query": "sympathy gifts not flowers or food",
       "variants": [],
       "signals": {
@@ -4530,6 +3692,26 @@
     },
     {
       "query": "sympathy gifts besides flowers",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "memorial gifts not flowers",
       "variants": [],
       "signals": {
         "words": 4,
@@ -4687,746 +3869,1270 @@
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
+    },
+    {
+      "query": "what to say after 1 year death anniversary",
+      "variants": [],
+      "signals": {
+        "words": 8,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "what to write on anniversary of death",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "what to say one year death anniversary",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to cope with anniversary of death",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to celebrate a death anniversary",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how do you say death anniversary politely",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to greet a death anniversary",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "sympathy note for a coworker",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "condolence card for a coworker",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "sympathy note for a neighbor",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "memorial gift ideas loss of son",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "sympathy gift ideas nearby",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "sympathy gift ideas loss of father",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "words of encouragement for someone who is grieving",
+      "variants": [],
+      "signals": {
+        "words": 8,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "spiritual words of encouragement for someone who is grieving",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "words of encouragement for someone who is bereaved",
+      "variants": [],
+      "signals": {
+        "words": 8,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "word to comfort someone who is grieving bible verse",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "words of comfort for someone in grief",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "words of encouragement for someone grieving who passed away",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "quotes to comfort someone who is grieving",
+      "variants": [
+        "how to comfort someone who is grieving quotes"
+      ],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to comfort someone who is grieving",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "other than flowers what can you send for sympathy",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to make a memorial card",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to create a memorial card",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to make a memorial card free",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to sign a memorial card",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "how to make memorial cards for funeral",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "what to put on a memorial card",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "do it yourself memorial cards",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "words of comfort to a grieving person",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "giving comfort to someone who is grieving",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "alternative to flowers for sympathy",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "where to buy memorial cards",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "sympathy message for a friend",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "sympathy gifts instead of flowers",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
     }
   ],
   "strengthen": [
     {
-      "query": "sympathy card for coworker printable",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "sympathy card for coworker loss of husband",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "sympathy card for coworker loss of parent",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "sympathy card for coworker loss of family member",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
+      "query": "sympathy card messages for jewish friends",
+      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "score": 20,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-20"
+      "at": "2026-12-21"
     },
     {
-      "query": "sympathy card for coworker loss of father",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
+      "query": "sympathy card message for a friend",
+      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "score": 20,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-20"
+      "at": "2026-12-21"
     },
     {
-      "query": "do you respond to sympathy cards",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "query": "words to comfort someone who lost a loved one",
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
+      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
       "score": 25,
       "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-20"
+      "matched_by": "high token overlap (0.56 >= 0.5)",
+      "at": "2026-12-21"
     },
     {
-      "query": "can i send a sympathy card late",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.80 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "how to start a sympathy card",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "how to comfort a grieving friend",
+      "query": "words to comfort a grieving friend",
       "page": "/questions/what-do-you-say-to-comfort-a-grieving-friend/",
       "url": "https://heavenlyhello.co/questions/what-do-you-say-to-comfort-a-grieving-friend/",
       "score": 25,
       "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "what to send a grieving friend",
-      "page": "/questions/how-to-help-a-grieving-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "how to support someone whos grieving",
-      "page": "/what-to-send-someone-who-is-grieving",
-      "url": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
-      "score": 25,
-      "from": "distinct-gate",
       "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-20"
+      "at": "2026-12-21"
     },
     {
-      "query": "how to support a friend who is grieving",
-      "page": "/questions/how-to-support-a-grieving-friend-long-distance/",
-      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "sympathy card message for a dear friend",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "short sympathy card messages for a friend",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "sympathy flower card messages for a friend",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "sympathy card verses for a friend",
+      "query": "how to properly sign a sympathy card",
       "page": "/questions/how-to-sign-sympathy-card-to-friend/",
       "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
       "score": 25,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-20"
+      "at": "2026-12-21"
     },
     {
-      "query": "sympathy card wording for a friend",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-20"
-    },
-    {
-      "query": "what to say when someone lost a loved one",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.71 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say to somebody who lost a loved one",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.63 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for a pet",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for husband",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card message",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for a dog",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card loss of dad",
+      "query": "how to address a sympathy card",
       "page": "/questions/sympathy-card-for-a-coworker/",
       "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
       "score": 25,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
+      "at": "2026-12-21"
     },
     {
-      "query": "what to write in a sympathy card for patient",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card uk",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for a client",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for pet loss",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for mother",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for family",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for a colleague",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a condolence card coworker",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for a coworkers family member",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to put on a sympathy card for a coworker",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say in sympathy card for a coworker",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to write a sympathy note for a coworker",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to sign off a sympathy card for a coworker",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to sign a sympathy card for a coworker quotes",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to sign a sympathy card for a coworkers family member",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what do i write in a sympathy card for a neighbour",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a thank you card for a funeral plant",
-      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a thank you card for a funeral gift",
-      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a thank you card for a funeral director",
-      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a thank you card for a funeral donation",
-      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a thank you card for a funeral",
-      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a donation card for a funeral",
-      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for a funeral",
-      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how long is too late to send a sympathy card",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.83 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how long is too long to send a sympathy card",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to send a sympathy card via text",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how long to send a sympathy card",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how soon to send a sympathy card",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to help a grieving friend video",
-      "page": "/questions/how-to-help-a-grieving-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to help a grieving friend who lost her husband",
-      "page": "/questions/how-to-help-a-grieving-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to support a grieving friend from far away",
-      "page": "/questions/how-to-support-a-grieving-friend-long-distance/",
-      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "same wording",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to support a grieving friend megan devine",
-      "page": "/questions/how-to-support-a-grieving-friend-long-distance/",
-      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to support a grieving friend during xmas",
-      "page": "/questions/how-to-support-a-grieving-friend-long-distance/",
-      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to support a grieving friend from afar",
-      "page": "/questions/how-to-support-a-grieving-friend-long-distance/",
-      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-friend-long-distance/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say to someone who lost a loved one suddenly",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say to someone who lost a loved one a year ago",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say to someone who lost a loved one islam",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say to someone who lost a loved one in a card",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say to someone who lost a loved one in spanish",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to say to someone who lost a loved one professionally",
-      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for loss of son",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for loss of wife",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for a family member",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for loss",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for loss of husband",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for loss of father",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a sympathy card for loss of mother",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 30,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "sympathy card messages for a neighbor",
-      "page": "/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
-      "url": "https://heavenlyhello.co/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "sympathy card for coworker loss of mother",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "sympathy card message for a coworker",
-      "page": "/questions/sympathy-card-for-a-coworker/",
-      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "sympathy card sayings for a friend",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "sympathy card messages for a friend",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to sign a sympathy card for a coworker",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 45,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "how to sign a sympathy card for a neighbor",
-      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
-      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "score": 45,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
-    },
-    {
-      "query": "what to write in a card for a funeral",
+      "query": "how to write a memorial card",
       "page": "/a-card-for-a-widow-or-widower",
       "url": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
-      "score": 45,
+      "score": 25,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
+      "at": "2026-12-21"
     },
     {
-      "query": "how to send a sympathy card online",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 45,
+      "query": "words of comfort for a friend who is grieving",
+      "page": "/questions/what-do-you-say-to-comfort-a-grieving-friend/",
+      "url": "https://heavenlyhello.co/questions/what-do-you-say-to-comfort-a-grieving-friend/",
+      "score": 25,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
+      "at": "2026-12-21"
+    },
+    {
+      "query": "sympathy card for loss of neighbor",
+      "page": "/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
+      "url": "https://heavenlyhello.co/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "sympathy card for coworker loss of grandmother",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "how long is it appropriate to send a sympathy card",
+      "page": "/questions/how-long-do-you-have-to-send-a-sympathy-card/",
+      "url": "https://heavenlyhello.co/questions/how-long-do-you-have-to-send-a-sympathy-card/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-21"
+    },
+    {
+      "query": "how to help a grieving friend megan devine",
+      "page": "/questions/how-to-help-a-grieving-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-21"
     },
     {
       "query": "what to write in a sympathy card",
-      "page": "/a-card-for-a-widow-or-widower",
-      "url": "https://heavenlyhello.co/a-card-for-a-widow-or-widower",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
       "score": 45,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-19"
+      "page": "/questions/sympathy-card-for-a-coworker/"
+    },
+    {
+      "query": "what to write in a sympathy card for a coworker",
+      "variants": [
+        "what to write in a sympathy card for coworker",
+        "how to write a sympathy card for a coworker",
+        "what to write in sympathy card for a coworker",
+        "what do you write in a sympathy card to a coworker",
+        "what can i write in a sympathy card for a coworker"
+      ],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "score": 45,
+      "page": "/questions/sympathy-card-for-a-coworker/"
+    },
+    {
+      "query": "what to say to someone who lost a loved one",
+      "variants": [
+        "how to say to someone who lost a loved one"
+      ],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "score": 45,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "what to say to someone who lost a loved one quotes",
+      "variants": [
+        "quotes to say to someone who lost a loved one"
+      ],
+      "signals": {
+        "words": 11,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "score": 45,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "how to support a grieving friend",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "how to support a grieving friend",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "score": 45,
+      "page": "/questions/how-to-support-a-grieving-friend-long-distance/"
     },
     {
       "query": "how to send a sympathy card",
-      "page": "/is-it-too-late-to-send-a-sympathy-card",
-      "url": "https://heavenlyhello.co/is-it-too-late-to-send-a-sympathy-card",
-      "score": 16,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-19"
+      "variants": [
+        "sending a sympathy card",
+        "why send a sympathy card"
+      ],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "score": 45,
+      "page": "/questions/how-long-do-you-have-to-send-a-sympathy-card/"
+    },
+    {
+      "query": "what to write in a card for a funeral",
+      "variants": [
+        "how to write a funeral card"
+      ],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "score": 45,
+      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/"
+    },
+    {
+      "query": "what to write in sympathy card for a neighbor",
+      "variants": [
+        "what to write in a sympathy card for neighbor",
+        "how to write a sympathy card for a neighbor"
+      ],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "score": 45,
+      "page": "/questions/what-to-write-in-a-sympathy-card-for-neighbor-who-passed/"
+    },
+    {
+      "query": "what to say to someone who lost a loved one in a card",
+      "variants": [],
+      "signals": {
+        "words": 13,
+        "question": true,
+        "google_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "what to say to someone who lost a loved one professionally",
+      "variants": [],
+      "signals": {
+        "words": 11,
+        "question": true,
+        "google_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "what to say to someone who lost a loved one islam",
+      "variants": [],
+      "signals": {
+        "words": 11,
+        "question": true,
+        "google_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "what to say to someone who lost a loved one in spanish",
+      "variants": [],
+      "signals": {
+        "words": 12,
+        "question": true,
+        "google_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "what to say to someone who lost a loved one suddenly",
+      "variants": [],
+      "signals": {
+        "words": 11,
+        "question": true,
+        "google_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "how to support a grieving friend from far away",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true
+      },
+      "priority": "how to support a grieving friend",
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "page": "/questions/how-to-support-a-grieving-friend-long-distance/"
+    },
+    {
+      "query": "how long to send a sympathy card",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "google_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "page": "/questions/how-long-do-you-have-to-send-a-sympathy-card/"
+    },
+    {
+      "query": "what to say when someone lost a loved one",
+      "variants": [
+        "what to say to someone that lost a loved one"
+      ],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "bing_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "how to comfort a grieving friend",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true
+      },
+      "priority": "how to support a grieving friend",
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/what-do-you-say-to-comfort-a-grieving-friend/"
+    },
+    {
+      "query": "how to start a sympathy card",
+      "variants": [
+        "what is a sympathy card"
+      ],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/how-long-do-you-have-to-send-a-sympathy-card/"
+    },
+    {
+      "query": "sympathy card for a neighbor",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "page": "/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/"
+    },
+    {
+      "query": "things to say to someone who lost a loved one",
+      "variants": [],
+      "signals": {
+        "words": 10,
+        "question": false,
+        "bing_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "words to say to someone who lost a loved one",
+      "variants": [],
+      "signals": {
+        "words": 10,
+        "question": false,
+        "bing_suggest": true
+      },
+      "priority": "what to say to someone who lost a loved one",
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "page": "/questions/what-to-say-to-someone-who-lost-a-loved-one-over-text/"
+    },
+    {
+      "query": "signing a sympathy card",
+      "variants": [
+        "how to sign a card for sympathy",
+        "good way to sign a sympathy card",
+        "ways to sign a sympathy card",
+        "sign a sympathy card"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "page": "/questions/how-to-sign-sympathy-card-to-friend/"
+    },
+    {
+      "query": "words of sympathy for a neighbor",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "page": "/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/"
+    },
+    {
+      "query": "sympathy card for friend",
+      "variants": [
+        "sympathy card to friend",
+        "sympathy card for a friend"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "page": "/questions/how-to-sign-sympathy-card-to-friend/"
+    },
+    {
+      "query": "wording for a sympathy card",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true
+      },
+      "priority": "what to write in a sympathy card",
+      "scores": {
+        "striking": 20,
+        "can_be_one": 0
+      },
+      "score": 20,
+      "page": "/questions/what-to-say-in-a-sympathy-card-for-a-neighbor/"
+    },
+    {
+      "query": "funeral card ideas",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "score": 15,
+      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/"
     }
   ]
 }

@@ -3,13 +3,14 @@
   "history": [],
   "zero_published": {
     "since": "2026-12-20T16:01:04.280Z",
-    "runs": 1,
-    "last_at": "2026-12-20T16:01:04.280Z",
+    "runs": 2,
+    "last_at": "2026-12-21T18:57:16.847Z",
     "quota": 2,
     "drop_reasons": {
       "b2 meta description is 88 chars": 1,
       "b4 direct answer under the H1 is N words": 5,
-      "b5 FAQ answer is N words": 10
+      "b5 FAQ answer is N words": 10,
+      "no answer from the free model": 2
     },
     "reasons": [
       {
@@ -21,9 +22,14 @@
         "count": 5
       },
       {
-        "reason": "b2 meta description is 88 chars",
-        "count": 1
+        "reason": "no answer from the free model",
+        "count": 2
       }
     ]
+  },
+  "no_free_model": {
+    "since": "2026-12-21T18:57:16.847Z",
+    "runs": 1,
+    "last_at": "2026-12-21T18:57:16.847Z"
   }
 }

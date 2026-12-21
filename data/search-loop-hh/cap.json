@@ -2,8 +2,8 @@
   "schema": "search-loop-cap-v1",
   "max_live_pages": 30,
   "config_value": 30,
-  "reason": "held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data",
-  "last_eval_week": "2026-W51",
+  "reason": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data",
+  "last_eval_week": "2026-W52",
   "history": [
     {
       "at": "2026-12-19T12:58:53.043Z",
@@ -17,6 +17,13 @@
       "from": 30,
       "to": 30,
       "reason": "held at 30: no Search Console numbers to judge results (Search Console: GSC_SERVICE_ACCOUNT_JSON is not set); the cap never grows without data"
+    },
+    {
+      "at": "2026-12-21T18:57:16.847Z",
+      "week": "2026-W52",
+      "from": 30,
+      "to": 30,
+      "reason": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data"
     }
   ],
   "held": {}
