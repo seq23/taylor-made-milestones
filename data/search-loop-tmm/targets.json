@@ -2321,6 +2321,96 @@
   ],
   "strengthen": [
     {
+      "query": "memorial shirts for loved ones",
+      "page": "/memorial-shirts-memphis",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "memorial funeral shirt designs",
+      "page": "/memorial-shirts-memphis",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "custom memorial shirts near me",
+      "page": "/memorial-shirts-memphis",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "how to make a funeral program template",
+      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "what to put on a memory table at a funeral",
+      "page": "/questions/memory-table-ideas-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "how to set up a memorial table at a funeral",
+      "page": "/questions/how-to-set-up-a-memorial-table/",
+      "url": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "how to make a funeral program in google docs",
+      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "score": 19.2,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "personalized memorial gifts keepsakes",
+      "page": "/questions/memorial-gifts-near-me/",
+      "url": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "funeral memorial gifts keepsakes",
+      "page": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "memorial gifts with pictures",
+      "page": "/memorial-blanket-with-pictures",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
       "query": "personalized memorial blankets with messages",
       "page": "/memorial-blanket-with-pictures",
       "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",

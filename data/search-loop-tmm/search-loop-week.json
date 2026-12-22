@@ -3,9 +3,9 @@
   "week": "2026-W52",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-21T17:57:20.115Z",
+  "generated_at": "2026-12-22T15:56:23.586Z",
   "state": "slow",
-  "published": 12,
+  "published": 13,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -297,23 +297,80 @@
       "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
       "matched_by": "high token overlap (0.67 >= 0.5)",
       "at": "2026-12-21"
+    },
+    {
+      "query": "memorial gifts with pictures",
+      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "funeral memorial gifts keepsakes",
+      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "personalized memorial gifts keepsakes",
+      "strengthen": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "how to make a funeral program in google docs",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "how to set up a memorial table at a funeral",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "what to put on a memory table at a funeral",
+      "strengthen": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "how to make a funeral program template",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "custom memorial shirts near me",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "memorial funeral shirt designs",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "memorial shirts for loved ones",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-22"
     }
   ],
   "cap": {
     "max_live_pages": 30,
-    "live": 12,
-    "room": 18,
+    "live": 13,
+    "room": 17,
     "why": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data"
   },
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
-    "NAMED NOTE [CAP_HELD_NO_DATA] cap held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data",
-    "BUILD distinct gate: 20 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD published 0 of quota 3: 2 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
+    "BUILD distinct gate: 10 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19",
-    "NAMED STOP [ZERO_PUBLISHED] taylormademilestones.com: 0 of quota 3 published, run 2 in a row since 2026-12-20; top drop reasons: \"b5 FAQ answer is N words\" x16, \"b4 direct answer under the H1 is N words\" x6, \"same intent as an existing page, so no new page\" x6. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
+    "IndexNow: 1 new page(s) not live yet; submitted when they answer 200"
   ],
   "lanes": {
     "ratio": {
@@ -327,7 +384,7 @@
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 12,
+      "pages": 13,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -349,7 +406,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 9
+    "could_not_tell": 10
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -357,26 +414,6 @@
     "confirmed": 0,
     "queued": []
   },
-  "zero_published": {
-    "runs": 2,
-    "since": "2026-12-20T14:36:44.460Z",
-    "quota": 3,
-    "reasons": [
-      {
-        "reason": "b5 FAQ answer is N words",
-        "count": 16
-      },
-      {
-        "reason": "b4 direct answer under the H1 is N words",
-        "count": 6
-      },
-      {
-        "reason": "same intent as an existing page, so no new page",
-        "count": 6
-      }
-    ],
-    "red": true
-  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50863554541"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51102123075"
 }

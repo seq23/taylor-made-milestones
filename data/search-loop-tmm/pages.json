@@ -147,7 +147,10 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-19"
+      "indexnow_at": "2026-12-19",
+      "extra_queries": [
+        "how to set up a memorial table at a funeral"
+      ]
     },
     {
       "slug": "how-to-make-a-funeral-program-in-canva",
@@ -202,7 +205,9 @@
         "how to make a funeral program in photoshop",
         "how to make a funeral program in publisher",
         "how to make a funeral program in powerpoint",
-        "how to make a funeral program booklet"
+        "how to make a funeral program booklet",
+        "how to make a funeral program in google docs",
+        "how to make a funeral program template"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -316,7 +321,8 @@
       "checks": {},
       "extra_queries": [
         "memorial table ideas funeral home",
-        "memory jar ideas for funeral"
+        "memory jar ideas for funeral",
+        "what to put on a memory table at a funeral"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -433,7 +439,8 @@
       "checks": {},
       "indexnow_at": "2026-12-19",
       "extra_queries": [
-        "custom funeral program printing"
+        "custom funeral program printing",
+        "funeral memorial gifts keepsakes"
       ]
     },
     {
@@ -501,6 +508,58 @@
       "linked_from": [],
       "checks": {},
       "indexnow_at": "2026-12-19"
+    },
+    {
+      "slug": "memorial-gifts-near-me",
+      "query": "memorial gifts near me",
+      "lane": "striking",
+      "priority": "memorial gifts memphis",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"memorial gifts memphis\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/memorial-gifts-near-me/index.html",
+      "route": "/questions/memorial-gifts-near-me/",
+      "url": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
+      "published_at": "2026-12-22",
+      "status": "live",
+      "hash": "4e5e371dd8feaf60df2c5ffd3e763e7afa4104eee0be2c4ddcbb4684f35f3733",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/custom-gifts-for-funeral/index.html",
+          "route": "/questions/custom-gifts-for-funeral/",
+          "before_hash": "526ec0f792a650e47e7488849428bb121e66a9fea460dd1ad87aed0b9ed0ed24",
+          "after_hash": "a70efeb5af616b8a5b7878a0cc7317a1270caad174f635a79211836976026858"
+        },
+        {
+          "rel": "public/_q/tmm/questions/memorial-buttons-for-funeral-nearby/index.html",
+          "route": "/questions/memorial-buttons-for-funeral-nearby/",
+          "before_hash": "710dc632d5f84f7ebca0019017f0162745e101de7793951df86ea72f16ff7e6d",
+          "after_hash": "b746db01a0fec674fb0fe9f7a3d17e52053effb9701f81995c3eefaaa65980e0"
+        }
+      ],
+      "checks": {},
+      "extra_queries": [
+        "personalized memorial gifts keepsakes"
+      ]
     }
   ],
   "dropped": [
@@ -661,6 +720,33 @@
       "reason": [
         "b2 meta description is 67 chars (aim 120-160)",
         "b4 direct answer under the H1 is 16 words (aim 40-60)"
+      ]
+    },
+    {
+      "query": "etsy memorial gifts personalized",
+      "at": "2026-12-22",
+      "gate": 2,
+      "reason": [
+        "off-audience: The search specifically asks for Etsy memorial gifts, which is a different platform/brand. Taylor-Made Milestones is a l"
+      ]
+    },
+    {
+      "query": "how to make a memorial video for a funeral",
+      "at": "2026-12-22",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 23 words (aim 40-60)",
+        "b5 FAQ answer is 28 words (aim 40-60): \"How long should a memorial video be\""
+      ]
+    },
+    {
+      "query": "graduation banners near me",
+      "at": "2026-12-22",
+      "gate": 2,
+      "reason": [
+        "b2 meta description is 77 chars (aim 120-160)",
+        "b4 direct answer under the H1 is 13 words (aim 40-60)",
+        "b5 FAQ answer is 27 words (aim 40-60): \"How do I order a graduation banner?\""
       ]
     }
   ],
@@ -1133,6 +1219,106 @@
       "kind": "reserved",
       "matched_by": "high token overlap (0.67 >= 0.5)",
       "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "draft"
+    },
+    {
+      "query": "memorial gifts with pictures",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/memorial-blanket-with-pictures",
+      "route": "/memorial-blanket-with-pictures",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Blanket With Pictures | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "funeral memorial gifts keepsakes",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "page",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "What Are Good Custom Gifts for a Funeral or Memorial?",
+      "stage": "search"
+    },
+    {
+      "query": "personalized memorial gifts keepsakes",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
+      "route": "/questions/memorial-gifts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "memorial gifts near me",
+      "stage": "draft"
+    },
+    {
+      "query": "how to make a funeral program in google docs",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "how to set up a memorial table at a funeral",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
+      "route": "/questions/how-to-set-up-a-memorial-table/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "matched_text": "how to set up a memorial table",
+      "stage": "search"
+    },
+    {
+      "query": "what to put on a memory table at a funeral",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "route": "/questions/memory-table-ideas-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "memory table ideas for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a funeral program template",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "custom memorial shirts near me",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "draft"
+    },
+    {
+      "query": "memorial funeral shirt designs",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "draft"
+    },
+    {
+      "query": "memorial shirts for loved ones",
+      "at": "2026-12-22",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
       "stage": "draft"
     }
   ]
