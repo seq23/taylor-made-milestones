@@ -3,7 +3,7 @@
   "week": "2026-W52",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-21T18:57:16.847Z",
+  "generated_at": "2026-12-22T17:09:06.815Z",
   "state": "slow",
   "published": 10,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
@@ -579,6 +579,84 @@
       "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "at": "2026-12-21"
+    },
+    {
+      "query": "words of encouragement for a friend who is grieving",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "messages for a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "things to do for a grieving friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "message to a grieving friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "send a sympathy card by mail",
+      "strengthen": "https://heavenlyhello.co/questions/how-long-do-you-have-to-send-a-sympathy-card/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "message to put in a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "mail a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "signing sympathy card messages",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "sympathy card messages coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "sympathy card messages for a coworkers loss",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "message to write on funeral card",
+      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "signing a sympathy card for neighbors dad",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
+    },
+    {
+      "query": "note for a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-22"
     }
   ],
   "cap": {
@@ -590,15 +668,10 @@
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
-    "FIND relevance_screen: not read: every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried (lexical floor only)",
-    "NAMED NOTE [CAP_HELD_NO_DATA] cap held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data",
-    "BUILD stopped early: the free model route failed twice in a row",
-    "BUILD distinct gate: 12 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD published 0 of quota 2: 0 draft(s) failed the gate and were dropped; 1 got no answer from the free model and stay queued",
+    "BUILD distinct gate: 13 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 2: 4 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19",
-    "NAMED NOTE [NO_FREE_MODEL] every free model lane is out; 0 of 2 page(s) published, the searches stay queued for the next run (run 1 in a row since 2026-12-21T18:57:16.847Z) — every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried",
-    "NAMED STOP [ZERO_PUBLISHED] heavenlyhello.co: 0 of quota 2 published, run 2 in a row since 2026-12-20; top drop reasons: \"b5 FAQ answer is N words\" x10, \"b4 direct answer under the H1 is N words\" x5, \"no answer from the free model\" x2; NO_FREE_MODEL also applies (every free model lane was out). Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
+    "NAMED STOP [ZERO_PUBLISHED] heavenlyhello.co: 0 of quota 2 published, run 3 in a row since 2026-12-20; top drop reasons: \"b5 FAQ answer is N words\" x16, \"b4 direct answer under the H1 is N words\" x9, \"no answer from the free model\" x2. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
   ],
   "lanes": {
     "ratio": {
@@ -634,7 +707,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 9
+    "could_not_tell": 10
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -643,17 +716,17 @@
     "queued": []
   },
   "zero_published": {
-    "runs": 2,
+    "runs": 3,
     "since": "2026-12-20T16:01:04.280Z",
     "quota": 2,
     "reasons": [
       {
         "reason": "b5 FAQ answer is N words",
-        "count": 10
+        "count": 16
       },
       {
         "reason": "b4 direct answer under the H1 is N words",
-        "count": 5
+        "count": 9
       },
       {
         "reason": "no answer from the free model",
@@ -663,5 +736,5 @@
     "red": true
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/50866564086"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51105402909"
 }
