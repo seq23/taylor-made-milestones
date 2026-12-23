@@ -2321,6 +2321,24 @@
   ],
   "strengthen": [
     {
+      "query": "graduation banners near me cheap",
+      "page": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-23"
+    },
+    {
+      "query": "custom made banners and signs for graduation",
+      "page": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-23"
+    },
+    {
       "query": "memorial shirts for loved ones",
       "page": "/memorial-shirts-memphis",
       "url": "https://taylormademilestones.com/memorial-shirts-memphis",

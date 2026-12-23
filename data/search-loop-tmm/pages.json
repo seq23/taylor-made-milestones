@@ -560,6 +560,114 @@
       "extra_queries": [
         "personalized memorial gifts keepsakes"
       ]
+    },
+    {
+      "slug": "custom-banners-near-me-for-graduation",
+      "query": "custom banners near me for graduation",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/custom-banners-near-me-for-graduation/index.html",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "published_at": "2026-12-23",
+      "status": "live",
+      "hash": "265c5f5db5020776bcb7b8d51e65dfb2b910e5f8314759d685591b3832a0c32f",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b5 FAQ answer is 65 words (aim 40-60): \"Is a banner good for an outdoor party?\"",
+        "b5 FAQ answer is 65 words (aim 40-60): \"Can the banner match other printed items?\"",
+        "b9 552 words of visible text (aim 600+)"
+      ],
+      "extra_queries": [
+        "custom made banners and signs for graduation",
+        "graduation banners near me cheap"
+      ]
+    },
+    {
+      "slug": "best-memphis-tenn-banners",
+      "query": "best memphis tenn banners",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/best-memphis-tenn-banners/index.html",
+      "route": "/questions/best-memphis-tenn-banners/",
+      "url": "https://taylormademilestones.com/questions/best-memphis-tenn-banners/",
+      "published_at": "2026-12-23",
+      "status": "live",
+      "hash": "d6e40320b2be64e54316d824f87df84a5faf54ac0e39ca1560db1b9d7dbd7f5e",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "high-school-graduation-banners",
+      "query": "high school graduation banners",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/high-school-graduation-banners/index.html",
+      "route": "/questions/high-school-graduation-banners/",
+      "url": "https://taylormademilestones.com/questions/high-school-graduation-banners/",
+      "published_at": "2026-12-23",
+      "status": "live",
+      "hash": "3e2ceffe1d1af0f62e67335fb2d210d7e7907c2cdf37ea5a122b1e267347d38d",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {}
     }
   ],
   "dropped": [
@@ -1320,6 +1428,26 @@
       "matched_by": "high token overlap (0.67 >= 0.5)",
       "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
       "stage": "draft"
+    },
+    {
+      "query": "custom made banners and signs for graduation",
+      "at": "2026-12-23",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "custom banners near me for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "graduation banners near me cheap",
+      "at": "2026-12-23",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "custom banners near me for graduation",
+      "stage": "search"
     }
   ]
 }
