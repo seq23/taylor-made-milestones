@@ -3,7 +3,7 @@
   "week": "2026-W52",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-24T00:16:34.139Z",
+  "generated_at": "2026-12-24T16:42:23.574Z",
   "state": "slow",
   "published": 12,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
@@ -657,6 +657,102 @@
       "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "at": "2026-12-22"
+    },
+    {
+      "query": "how to offer support to someone grieving",
+      "strengthen": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "how to support grieving people",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-support-a-grieving-person/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "note to put in a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "borders for sympathy cards",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "writing a sympathy card to a friend",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "messages to put in a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card note for coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "proper way to sign a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "addressing a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "message for a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card message for coworker family",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "co worker sympathy card messages",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "same wording",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "inside a sympathy card",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card for friend passing",
+      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card sayings for coworker",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card messages for coworkers family",
+      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
     }
   ],
   "cap": {
@@ -668,7 +764,8 @@
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (Boss OS does not know heavenlyhello.co (HTTP 404)); could not tell this run",
-    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
+    "BUILD distinct gate: 16 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 2: 3 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19",
     "IndexNow: 2 new page(s) not live yet; submitted when they answer 200"
   ],
@@ -706,7 +803,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 11
+    "could_not_tell": 12
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -714,6 +811,22 @@
     "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
   },
+  "zero_published": {
+    "runs": 1,
+    "since": "2026-12-24T16:42:23.574Z",
+    "quota": 2,
+    "reasons": [
+      {
+        "reason": "a claim this site never makes: \"…\"",
+        "count": 3
+      },
+      {
+        "reason": "same intent as an existing page, so no new page",
+        "count": 3
+      }
+    ],
+    "red": false
+  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51375601384"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51619382123"
 }

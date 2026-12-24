@@ -1,4 +1,24 @@
 {
   "last_check": "2026-12-19",
-  "history": []
+  "history": [],
+  "zero_published": {
+    "since": "2026-12-24T16:42:23.574Z",
+    "runs": 1,
+    "last_at": "2026-12-24T16:42:23.574Z",
+    "quota": 2,
+    "drop_reasons": {
+      "same intent as an existing page, so no new page": 3,
+      "a claim this site never makes: \"…\"": 3
+    },
+    "reasons": [
+      {
+        "reason": "a claim this site never makes: \"…\"",
+        "count": 3
+      },
+      {
+        "reason": "same intent as an existing page, so no new page",
+        "count": 3
+      }
+    ]
+  }
 }

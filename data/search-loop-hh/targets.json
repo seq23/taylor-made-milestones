@@ -4575,6 +4575,150 @@
   ],
   "strengthen": [
     {
+      "query": "sympathy card messages for coworkers family",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card sayings for coworker",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card for friend passing",
+      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "inside a sympathy card",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "co worker sympathy card messages",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "same wording",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card message for coworker family",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "message for a sympathy card",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "addressing a sympathy card",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "proper way to sign a sympathy card",
+      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "sympathy card note for coworker",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "messages to put in a sympathy card",
+      "page": "/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "url": "https://heavenlyhello.co/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "writing a sympathy card to a friend",
+      "page": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "borders for sympathy cards",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "note to put in a sympathy card",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "how to support grieving people",
+      "page": "/questions/how-to-support-a-grieving-person/",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-person/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "how to offer support to someone grieving",
+      "page": "/what-to-send-someone-who-is-grieving",
+      "url": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
       "query": "note for a sympathy card",
       "page": "/questions/sympathy-card-for-a-coworker/",
       "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
