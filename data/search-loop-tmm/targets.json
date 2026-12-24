@@ -2321,6 +2321,78 @@
   ],
   "strengthen": [
     {
+      "query": "custom banner for graduation",
+      "page": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "graduation banners with pictures",
+      "page": "/questions/banners-printed-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "banners to make and print for graduation",
+      "page": "/questions/banners-printed-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "custom graduation painted banners",
+      "page": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "graduation banner school pictures",
+      "page": "/questions/high-school-graduation-banners/",
+      "url": "https://taylormademilestones.com/questions/high-school-graduation-banners/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "online custom banners for graduation",
+      "page": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "personalized banners near me for graduation",
+      "page": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "customized banners near me for graduation",
+      "page": "/questions/custom-banners-near-me-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
       "query": "graduation banners near me cheap",
       "page": "/questions/custom-banners-near-me-for-graduation/",
       "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",

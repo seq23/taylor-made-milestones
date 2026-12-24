@@ -3,9 +3,9 @@
   "week": "2026-W52",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-23T15:57:36.428Z",
+  "generated_at": "2026-12-24T15:47:01.764Z",
   "state": "slow",
-  "published": 16,
+  "published": 19,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -369,21 +369,69 @@
       "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
       "matched_by": "high token overlap (0.60 >= 0.5)",
       "at": "2026-12-23"
+    },
+    {
+      "query": "customized banners near me for graduation",
+      "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "personalized banners near me for graduation",
+      "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "online custom banners for graduation",
+      "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "graduation banner school pictures",
+      "strengthen": "https://taylormademilestones.com/questions/high-school-graduation-banners/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "custom graduation painted banners",
+      "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "banners to make and print for graduation",
+      "strengthen": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "graduation banners with pictures",
+      "strengthen": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-24"
+    },
+    {
+      "query": "custom banner for graduation",
+      "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-24"
     }
   ],
   "cap": {
     "max_live_pages": 30,
-    "live": 16,
-    "room": 14,
+    "live": 19,
+    "room": 11,
     "why": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data"
   },
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD distinct gate: 2 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
+    "BUILD distinct gate: 8 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD gate notes (not blocking): 2 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19",
-    "IndexNow: 4 new page(s) not live yet; submitted when they answer 200"
+    "IndexNow: 7 new page(s) not live yet; submitted when they answer 200"
   ],
   "lanes": {
     "ratio": {
@@ -397,7 +445,7 @@
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 16,
+      "pages": 19,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -419,7 +467,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 11
+    "could_not_tell": 12
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -428,5 +476,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51373625769"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51617519483"
 }

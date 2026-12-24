@@ -600,7 +600,12 @@
       ],
       "extra_queries": [
         "custom made banners and signs for graduation",
-        "graduation banners near me cheap"
+        "graduation banners near me cheap",
+        "customized banners near me for graduation",
+        "personalized banners near me for graduation",
+        "online custom banners for graduation",
+        "custom graduation painted banners",
+        "custom banner for graduation"
       ]
     },
     {
@@ -667,6 +672,148 @@
         "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
       ],
       "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "graduation banner school pictures"
+      ]
+    },
+    {
+      "slug": "gift-shops-memphis-tn",
+      "query": "gift shops memphis tn",
+      "lane": "striking",
+      "priority": "memorial gifts memphis",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"memorial gifts memphis\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/gift-shops-memphis-tn/index.html",
+      "route": "/questions/gift-shops-memphis-tn/",
+      "url": "https://taylormademilestones.com/questions/gift-shops-memphis-tn/",
+      "published_at": "2026-12-24",
+      "status": "live",
+      "hash": "8d5d5b91f65eb4c288ab5413294439b55c3d9f770920fff54239ec8d988c5e95",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer does not define: \"X is ...\""
+      ]
+    },
+    {
+      "slug": "banners-printed-for-graduation",
+      "query": "banners printed for graduation",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/banners-printed-for-graduation/index.html",
+      "route": "/questions/banners-printed-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "published_at": "2026-12-24",
+      "status": "live",
+      "hash": "f308d9fa89d5a2a01fe23f76a4b9b42b26ecfba828df3fa90dfe013446f35d78",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/preparing-for-a-funeral"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/custom-banners-near-me-for-graduation/index.html",
+          "route": "/questions/custom-banners-near-me-for-graduation/",
+          "before_hash": "265c5f5db5020776bcb7b8d51e65dfb2b910e5f8314759d685591b3832a0c32f",
+          "after_hash": "0c122fd11a928f658e518bff66a2b0e2e175b60c8dc237a86c4c276bdc09a0ca"
+        },
+        {
+          "rel": "public/_q/tmm/questions/high-school-graduation-banners/index.html",
+          "route": "/questions/high-school-graduation-banners/",
+          "before_hash": "3e2ceffe1d1af0f62e67335fb2d210d7e7907c2cdf37ea5a122b1e267347d38d",
+          "after_hash": "08ddf7e67d54f51d4615a6bfae5c44b7f73162c0f547562d587aaf26c465f4a5"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 65 words (aim 40-60)",
+        "b9 558 words of visible text (aim 600+)"
+      ],
+      "extra_queries": [
+        "banners to make and print for graduation",
+        "graduation banners with pictures"
+      ]
+    },
+    {
+      "slug": "graduation-photo-banners-personalized",
+      "query": "graduation photo banners personalized",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/graduation-photo-banners-personalized/index.html",
+      "route": "/questions/graduation-photo-banners-personalized/",
+      "url": "https://taylormademilestones.com/questions/graduation-photo-banners-personalized/",
+      "published_at": "2026-12-24",
+      "status": "live",
+      "hash": "b5378b88bb9fa9d2822a3fb55923fc568314415a1817d7dfcc6824c170c5dfdc",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/custom-banners-near-me-for-graduation/index.html",
+          "route": "/questions/custom-banners-near-me-for-graduation/",
+          "before_hash": "0c122fd11a928f658e518bff66a2b0e2e175b60c8dc237a86c4c276bdc09a0ca",
+          "after_hash": "89e9514d912744b92168df772e38be45c87b23ed39946f6887f339328f3dff3b"
+        },
+        {
+          "rel": "public/_q/tmm/questions/high-school-graduation-banners/index.html",
+          "route": "/questions/high-school-graduation-banners/",
+          "before_hash": "08ddf7e67d54f51d4615a6bfae5c44b7f73162c0f547562d587aaf26c465f4a5",
+          "after_hash": "5b7e00b6f5e85e46e9c57d3523cd1e7d52c9f55e39dee4ee7ddd05332fdfb141"
+        }
+      ],
       "checks": {}
     }
   ],
@@ -1446,6 +1593,86 @@
       "route": "/questions/custom-banners-near-me-for-graduation/",
       "kind": "engine",
       "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "custom banners near me for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "customized banners near me for graduation",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "custom banners near me for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "personalized banners near me for graduation",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "custom banners near me for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "online custom banners for graduation",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "custom banners near me for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "graduation banner school pictures",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/high-school-graduation-banners/",
+      "route": "/questions/high-school-graduation-banners/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "high school graduation banners",
+      "stage": "search"
+    },
+    {
+      "query": "custom graduation painted banners",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "custom banners near me for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "banners to make and print for graduation",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "route": "/questions/banners-printed-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "banners printed for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "graduation banners with pictures",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "route": "/questions/banners-printed-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "banners printed for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "custom banner for graduation",
+      "at": "2026-12-24",
+      "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
+      "route": "/questions/custom-banners-near-me-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
       "matched_text": "custom banners near me for graduation",
       "stage": "search"
     }
