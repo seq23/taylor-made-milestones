@@ -3,9 +3,9 @@
   "week": "2026-W52",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-22T17:09:06.815Z",
+  "generated_at": "2026-12-24T00:16:34.139Z",
   "state": "slow",
-  "published": 10,
+  "published": 12,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 2,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -661,17 +661,16 @@
   ],
   "cap": {
     "max_live_pages": 30,
-    "live": 10,
-    "room": 20,
+    "live": 12,
+    "room": 18,
     "why": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data"
   },
   "notes": [
     "site config lowers the mode to slow",
-    "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD distinct gate: 13 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD published 0 of quota 2: 4 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
+    "not read: AI answer misses (Boss OS does not know heavenlyhello.co (HTTP 404)); could not tell this run",
+    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
     "CHECK runs weekly in mode=slow; last ran 2026-12-19",
-    "NAMED STOP [ZERO_PUBLISHED] heavenlyhello.co: 0 of quota 2 published, run 3 in a row since 2026-12-20; top drop reasons: \"b5 FAQ answer is N words\" x16, \"b4 direct answer under the H1 is N words\" x9, \"no answer from the free model\" x2. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
+    "IndexNow: 2 new page(s) not live yet; submitted when they answer 200"
   ],
   "lanes": {
     "ratio": {
@@ -685,7 +684,7 @@
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 10,
+      "pages": 12,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -700,14 +699,14 @@
     "competition": "ok: 15 top-10 read(s) via brave"
   },
   "ai_misses": {
-    "read": "not read: no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)",
+    "read": "not read: Boss OS does not know heavenlyhello.co (HTTP 404)",
     "week": null,
     "misses": 0,
     "strengthened": [],
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 10
+    "could_not_tell": 11
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -715,26 +714,6 @@
     "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
   },
-  "zero_published": {
-    "runs": 3,
-    "since": "2026-12-20T16:01:04.280Z",
-    "quota": 2,
-    "reasons": [
-      {
-        "reason": "b5 FAQ answer is N words",
-        "count": 16
-      },
-      {
-        "reason": "b4 direct answer under the H1 is N words",
-        "count": 9
-      },
-      {
-        "reason": "no answer from the free model",
-        "count": 2
-      }
-    ],
-    "red": true
-  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51105402909"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51375601384"
 }

@@ -484,6 +484,97 @@
         "words of comfort for a friend who is grieving",
         "words to comfort a grieving friend"
       ]
+    },
+    {
+      "slug": "simple-sympathy-card-messages-for-a-friend-who-lost",
+      "query": "simple sympathy card messages for a friend who lost",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 9,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/simple-sympathy-card-messages-for-a-friend-who-lost/index.html",
+      "route": "/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "url": "https://heavenlyhello.co/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "published_at": "2026-12-23",
+      "status": "live",
+      "hash": "93bdc4ad24ae70c0156ce6b34538bbdb99789f2a55231ec3c2a483a4eca40f2d",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/how-to-sign-sympathy-card-to-friend/index.html",
+          "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+          "before_hash": "8a866cada2d856424a758a12873bd633290cd819179de8494908c6bca2f1adab",
+          "after_hash": "aa1c6572dfeac8984fe6d1a45f98aa52e8393101b650511506b6d30371b449e1"
+        },
+        {
+          "rel": "public/_q/hh/questions/sympathy-card-for-a-coworker/index.html",
+          "route": "/questions/sympathy-card-for-a-coworker/",
+          "before_hash": "ce9b6d6a7e1d7547162dd6dba77f14e82bec8d41969596528112da95537450c5",
+          "after_hash": "5df5f2d9e8173869bcc1425b28a6c0785badc9988e119b775829f1ac107a07dc"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b5 FAQ answer is 63 words (aim 40-60): \"Can I send a sympathy card by email?\""
+      ]
+    },
+    {
+      "slug": "how-to-support-a-grieving-person",
+      "query": "how to support a grieving person",
+      "lane": "striking",
+      "priority": "how to support a grieving friend",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"how to support a grieving friend\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/how-to-support-a-grieving-person/index.html",
+      "route": "/questions/how-to-support-a-grieving-person/",
+      "url": "https://heavenlyhello.co/questions/how-to-support-a-grieving-person/",
+      "published_at": "2026-12-23",
+      "status": "live",
+      "hash": "3f7d984969326011f0475495e057495cf2e7d3b4cbe282a188ff80b5d96101b0",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/how-to-support-a-grieving-friend-long-distance/index.html",
+          "route": "/questions/how-to-support-a-grieving-friend-long-distance/",
+          "before_hash": "f966dc09e4d42a42b7ed6e17e6ad43da4cda457c0dcf41eafc9bf93345ef9707",
+          "after_hash": "95e6cac9a1c599e210ac44f35dbe900656ac0eccb8e99882fbc8d715090da9ea"
+        }
+      ],
+      "checks": {}
     }
   ],
   "dropped": [

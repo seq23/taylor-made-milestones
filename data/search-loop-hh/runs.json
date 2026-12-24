@@ -1,31 +1,4 @@
 {
   "last_check": "2026-12-19",
-  "history": [],
-  "zero_published": {
-    "since": "2026-12-20T16:01:04.280Z",
-    "runs": 3,
-    "last_at": "2026-12-22T17:09:06.815Z",
-    "quota": 2,
-    "drop_reasons": {
-      "b2 meta description is 88 chars": 1,
-      "no answer from the free model": 2,
-      "b5 FAQ answer is N words": 16,
-      "same intent as an existing page, so no new page": 2,
-      "b4 direct answer under the H1 is N words": 9
-    },
-    "reasons": [
-      {
-        "reason": "b5 FAQ answer is N words",
-        "count": 16
-      },
-      {
-        "reason": "b4 direct answer under the H1 is N words",
-        "count": 9
-      },
-      {
-        "reason": "no answer from the free model",
-        "count": 2
-      }
-    ]
-  }
+  "history": []
 }

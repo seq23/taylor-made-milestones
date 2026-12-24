@@ -1,0 +1,89 @@
+{
+  "h1": "How do I support a grieving person?",
+  "title_lead": "how to support a grieving person",
+  "meta_description": "Simple ways to comfort someone who is grieving, what to say, how to help, and how to send a keepsake card written in your own words.",
+  "direct_answer": "Supporting a grieving person means being present without pressure, listening without trying to fix anything, and offering small, steady kindness. It is not about finding perfect words. It is about showing up in a way that lets them know they are not alone.",
+  "sections": [
+    {
+      "heading": "What does it mean to support someone who is grieving?",
+      "paragraphs": [
+        "Grief does not follow a schedule. Your role is not to take the pain away or to explain it. You can simply be there. A quiet visit, a short note, or sitting together in silence can mean more than any speech. Let the person lead. If they want to talk, listen. If they do not, stay nearby without filling the space. Your steady presence tells them they matter."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "What can I say to someone who is grieving?",
+      "paragraphs": [
+        "Plain words are best. You can say you are sorry for their loss. You can say you are thinking of them. You can say you do not know what to say, but you care. Avoid statements that try to explain the loss or suggest how they should feel. Let your message come from your own memory and your own voice. A short, honest note often comforts more than a long one."
+      ],
+      "bullets": [
+        "Say you are sorry for their loss",
+        "Say you are thinking of them",
+        "Share one small memory if it feels right",
+        "Keep your words simple and honest"
+      ]
+    },
+    {
+      "heading": "How can I help without overstepping?",
+      "paragraphs": [
+        "Offer specific help instead of a general offer. You might bring a meal, walk a dog, or sit with them for an hour. Ask what would be useful, then follow through. If they decline, accept it without pressure. Grief can make ordinary tasks feel heavy. Small, reliable actions can ease that weight. Respect their need for space, and check in again after some time has passed."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "How do you support a grieving friend from far away?",
+      "paragraphs": [
+        "Distance does not remove your ability to care. A phone call, a letter, or a keepsake card can reach them where they are. You can write a card in your own words, shaped by your memories, and sign it as yourself. The Emily Post Institute offers guidance on what to say to someone who is grieving, including how to handle bereavement questions with care. A message sent from afar can still let them know they are held in your thoughts."
+      ],
+      "bullets": [
+        "Send a card or letter in your own voice",
+        "Call when they are ready to talk",
+        "Mark important dates on your calendar",
+        "Follow up after the first weeks pass"
+      ]
+    },
+    {
+      "heading": "When should I send a keepsake card?",
+      "paragraphs": [
+        "There is no wrong time to reach out. A card in the first days can offer early comfort. A card weeks or months later can remind them that others still remember. Grief often continues after the initial attention fades. Your note can arrive when the world has moved on but they have not. Writing it in your own words, signed by you, makes it a personal gift."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "What do I say to a grieving person?",
+      "a": "I am sorry for your loss. I am thinking of you. My words are simple and honest. I do not explain why this happened. I am here for you. I will listen when you want to talk. You do not have to answer me right now."
+    },
+    {
+      "q": "How can I help a grieving person?",
+      "a": "I can bring you a meal. I can go for a walk with you. I can sit with you in quiet. Tell me what would help you. I will do what you ask. I will not push you to say yes. I will accept your answer."
+    },
+    {
+      "q": "What if I'm not sure what to do?",
+      "a": "I do not know what to do right now. I am here with you. I will listen to what you say. You do not need the right answer from me. My presence matters. It is fine to say I do not know. Your willingness to listen matters more."
+    },
+    {
+      "q": "How can I support a grieving friend from far away?",
+      "a": "I will send you a card in my own words. I will call you when you feel ready. I will remember important dates ahead. You are not alone far away. I am thinking of you. I will keep in touch over the months. You can tell me when you want to hear from me."
+    }
+  ],
+  "facts_heading": "Guidance that helps you write a caring message",
+  "facts": [
+    {
+      "claim": "The Emily Post Institute provides advice on what to say to someone who is grieving and answers common bereavement questions.",
+      "source_url": "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+      "source_name": "The Emily Post Institute",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "AARP offers guidance on writing a condolence message and on modern manners for sending condolences.",
+      "source_url": "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+      "source_name": "AARP",
+      "verified": true,
+      "checked_status": 200
+    }
+  ],
+  "language": "en"
+}
