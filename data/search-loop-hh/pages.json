@@ -203,7 +203,6 @@
       ],
       "checks": {},
       "extra_queries": [
-        "note to put in a sympathy card",
         "borders for sympathy cards",
         "sympathy card note for coworker",
         "addressing a sympathy card",
@@ -212,7 +211,8 @@
         "co worker sympathy card messages",
         "inside a sympathy card",
         "sympathy card sayings for coworker",
-        "sympathy card messages for coworkers family"
+        "sympathy card messages for coworkers family",
+        "nice message for sympathy card"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -535,7 +535,8 @@
         "b5 FAQ answer is 63 words (aim 40-60): \"Can I send a sympathy card by email?\""
       ],
       "extra_queries": [
-        "messages to put in a sympathy card"
+        "messages to put in a sympathy card",
+        "messages of sympathy for a friend"
       ]
     },
     {
@@ -581,6 +582,123 @@
       "extra_queries": [
         "how to support grieving people"
       ]
+    },
+    {
+      "slug": "how-to-send-a-sympathy-card-via-email",
+      "query": "how to send a sympathy card via email",
+      "lane": "can_be_one",
+      "priority": "what to write in a sympathy card",
+      "score": 16,
+      "scores": {
+        "striking": 45,
+        "can_be_one": 16
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "weak top 10 (0.15): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 8,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.15,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/hh/questions/how-to-send-a-sympathy-card-via-email/index.html",
+      "route": "/questions/how-to-send-a-sympathy-card-via-email/",
+      "url": "https://heavenlyhello.co/questions/how-to-send-a-sympathy-card-via-email/",
+      "published_at": "2026-12-25",
+      "status": "live",
+      "hash": "67d03cb1d4cb4dd159995d46d9545054783dd1d29b6bf5cfaac04f7c26bda150",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/how-long-do-you-have-to-send-a-sympathy-card/index.html",
+          "route": "/questions/how-long-do-you-have-to-send-a-sympathy-card/",
+          "before_hash": "d15dd3bdfd91cc022f85a1c22bb050c10178589d29188e3c7657618b685eabab",
+          "after_hash": "1f6d785f618fb789b7e1bd43b0a53295081573a8b8208abacf9deb13d9631a35"
+        },
+        {
+          "rel": "public/_q/hh/questions/how-to-sign-sympathy-card-to-friend/index.html",
+          "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+          "before_hash": "aa1c6572dfeac8984fe6d1a45f98aa52e8393101b650511506b6d30371b449e1",
+          "after_hash": "fa04f32ac0ca8878d0ff5d9b2cac82e37597ef9c666908db651e259e23431360"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 39 words (aim 40-60)",
+        "b5 FAQ answer is 65 words (aim 40-60): \"Is it okay to send sympathy by email only?\""
+      ]
+    },
+    {
+      "slug": "how-to-write-a-condolence-message-on-death",
+      "query": "how to write a condolence message on death",
+      "lane": "striking",
+      "score": 45,
+      "scores": {
+        "striking": 45,
+        "can_be_one": 13.2
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (13.2 < 15)"
+      ],
+      "signals": {
+        "words": 8,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.08,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/hh/questions/how-to-write-a-condolence-message-on-death/index.html",
+      "route": "/questions/how-to-write-a-condolence-message-on-death/",
+      "url": "https://heavenlyhello.co/questions/how-to-write-a-condolence-message-on-death/",
+      "published_at": "2026-12-25",
+      "status": "live",
+      "hash": "e7aaa5a153c4ac981979d1d86bb9f3e373d64638607d5daefe88208a3ef22163",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.aarp.org/family-relationships/modern-manners-sending-condolences.html"
+      ],
+      "linked_from": [],
+      "checks": {}
     }
   ],
   "dropped": [
@@ -772,6 +890,14 @@
       "gate": 2,
       "reason": [
         "a claim this site never makes: \"message from beyond\""
+      ]
+    },
+    {
+      "query": "supporting a friend through grief",
+      "at": "2026-12-25",
+      "gate": 2,
+      "reason": [
+        "a claim this site never makes: \"messages from beyond\""
       ]
     }
   ],
@@ -2005,6 +2131,26 @@
       "matched_by": "high token overlap (0.60 >= 0.5)",
       "matched_text": "sympathy card for a coworker",
       "stage": "search"
+    },
+    {
+      "query": "messages of sympathy for a friend",
+      "at": "2026-12-25",
+      "url": "https://heavenlyhello.co/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "route": "/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "kind": "page",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "simple sympathy card messages for a friend who — Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "nice message for sympathy card",
+      "at": "2026-12-25",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "page",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "draft"
     }
   ]
 }

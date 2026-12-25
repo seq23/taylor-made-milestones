@@ -4575,6 +4575,24 @@
   ],
   "strengthen": [
     {
+      "query": "nice message for sympathy card",
+      "page": "/questions/sympathy-card-for-a-coworker/",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
+      "query": "messages of sympathy for a friend",
+      "page": "/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "url": "https://heavenlyhello.co/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
+      "score": 20,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
       "query": "sympathy card messages for coworkers family",
       "page": "/questions/sympathy-card-for-a-coworker/",
       "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
