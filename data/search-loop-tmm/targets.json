@@ -2321,6 +2321,60 @@
   ],
   "strengthen": [
     {
+      "query": "custom gifts with pictures",
+      "page": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
+      "query": "custom photo gifts ideas",
+      "page": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
+      "query": "custom gifts made from photos",
+      "page": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
+      "query": "custom photo gifts near me",
+      "page": "/questions/memorial-gifts-near-me/",
+      "url": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
+      "query": "design and print banner for graduation",
+      "page": "/questions/banners-printed-for-graduation/",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
+      "query": "school graduation banner design",
+      "page": "/questions/high-school-graduation-banners/",
+      "url": "https://taylormademilestones.com/questions/high-school-graduation-banners/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-25"
+    },
+    {
       "query": "custom banner for graduation",
       "page": "/questions/custom-banners-near-me-for-graduation/",
       "url": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",

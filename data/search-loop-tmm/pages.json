@@ -440,7 +440,10 @@
       "indexnow_at": "2026-12-19",
       "extra_queries": [
         "custom funeral program printing",
-        "funeral memorial gifts keepsakes"
+        "funeral memorial gifts keepsakes",
+        "custom gifts made from photos",
+        "custom photo gifts ideas",
+        "custom gifts with pictures"
       ]
     },
     {
@@ -558,7 +561,8 @@
       ],
       "checks": {},
       "extra_queries": [
-        "personalized memorial gifts keepsakes"
+        "personalized memorial gifts keepsakes",
+        "custom photo gifts near me"
       ]
     },
     {
@@ -674,7 +678,8 @@
       "linked_from": [],
       "checks": {},
       "extra_queries": [
-        "graduation banner school pictures"
+        "graduation banner school pictures",
+        "school graduation banner design"
       ]
     },
     {
@@ -767,7 +772,8 @@
       ],
       "extra_queries": [
         "banners to make and print for graduation",
-        "graduation banners with pictures"
+        "graduation banners with pictures",
+        "design and print banner for graduation"
       ]
     },
     {
@@ -815,6 +821,150 @@
         }
       ],
       "checks": {}
+    },
+    {
+      "slug": "how-to-make-a-memorial-video-for-a-funeral",
+      "query": "how to make a memorial video for a funeral",
+      "lane": "can_be_one",
+      "score": 16,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 16
+      },
+      "reasons": [
+        "weak top 10 (0.15): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 2 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.15,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 2
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 2 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/tmm/questions/how-to-make-a-memorial-video-for-a-funeral/index.html",
+      "route": "/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "published_at": "2026-12-25",
+      "status": "live",
+      "hash": "e67ba22398b0ead78fe2daa770748db6d63a18334b6d7935ded320d6d19247ef",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/memorial-pins-for-a-funeral/index.html",
+          "route": "/questions/memorial-pins-for-a-funeral/",
+          "before_hash": "e4e9032b9c83ce3f160804f800c8f0f9107fbf02bc7da200816f3310da0b80e5",
+          "after_hash": "99c49e9b6d951e4505c4e4a41a4665d24720875aeb9409b8477274d44ceb10f8"
+        },
+        {
+          "rel": "public/_q/tmm/questions/custom-gifts-for-funeral/index.html",
+          "route": "/questions/custom-gifts-for-funeral/",
+          "before_hash": "a70efeb5af616b8a5b7878a0cc7317a1270caad174f635a79211836976026858",
+          "after_hash": "3348c8c09fb032c4f66eecbabc39756c4a25010da8c4b2dec16e35cd6bbf52d1"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 69 words (aim 40-60)",
+        "b5 FAQ answer is 66 words (aim 40-60): \"Can I use music in a memorial video?\"",
+        "b5 FAQ answer is 64 words (aim 40-60): \"Can I show the video at a funeral home?\""
+      ]
+    },
+    {
+      "slug": "graduation-banner-background-design",
+      "query": "graduation banner background design",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/graduation-banner-background-design/index.html",
+      "route": "/questions/graduation-banner-background-design/",
+      "url": "https://taylormademilestones.com/questions/graduation-banner-background-design/",
+      "published_at": "2026-12-25",
+      "status": "live",
+      "hash": "2d2a4773c2b0740ec3a2c24d6ecec20d1b9fca6b2d76dfee31e3fbb102e88d61",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 67 words (aim 40-60)"
+      ]
+    },
+    {
+      "slug": "custom-projects-memphis-tn",
+      "query": "custom projects memphis tn",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/custom-projects-memphis-tn/index.html",
+      "route": "/questions/custom-projects-memphis-tn/",
+      "url": "https://taylormademilestones.com/questions/custom-projects-memphis-tn/",
+      "published_at": "2026-12-25",
+      "status": "live",
+      "hash": "eddf5fbeeb9e32d3d649a0420acde3583143be4d63bcb0e3724580bc88f8faba",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/bereavement-questions-and-answers"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/gift-shops-memphis-tn/index.html",
+          "route": "/questions/gift-shops-memphis-tn/",
+          "before_hash": "8d5d5b91f65eb4c288ab5413294439b55c3d9f770920fff54239ec8d988c5e95",
+          "after_hash": "9025ca831d8e80e4f5fe84799eb753afb83361e97869bee0cc28dcd207bf8799"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 61 words (aim 40-60)"
+      ]
     }
   ],
   "dropped": [
@@ -1674,6 +1824,66 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.75 >= 0.5)",
       "matched_text": "custom banners near me for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "school graduation banner design",
+      "at": "2026-12-25",
+      "url": "https://taylormademilestones.com/questions/high-school-graduation-banners/",
+      "route": "/questions/high-school-graduation-banners/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "high school graduation banners",
+      "stage": "search"
+    },
+    {
+      "query": "design and print banner for graduation",
+      "at": "2026-12-25",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "route": "/questions/banners-printed-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "banners printed for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "custom photo gifts near me",
+      "at": "2026-12-25",
+      "url": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
+      "route": "/questions/memorial-gifts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "memorial gifts near me",
+      "stage": "draft"
+    },
+    {
+      "query": "custom gifts made from photos",
+      "at": "2026-12-25",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "custom gifts for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "custom photo gifts ideas",
+      "at": "2026-12-25",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "custom gifts for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "custom gifts with pictures",
+      "at": "2026-12-25",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "custom gifts for funeral",
       "stage": "search"
     }
   ]
