@@ -443,7 +443,10 @@
         "funeral memorial gifts keepsakes",
         "custom gifts made from photos",
         "custom photo gifts ideas",
-        "custom gifts with pictures"
+        "custom gifts with pictures",
+        "gifts with custom images",
+        "custom gifts near me",
+        "custom picture gift ideas"
       ]
     },
     {
@@ -719,6 +722,10 @@
       "checks": {},
       "gate_notes": [
         "b4 direct answer does not define: \"X is ...\""
+      ],
+      "extra_queries": [
+        "print shops memphis tn",
+        "print shops in memphis"
       ]
     },
     {
@@ -885,6 +892,9 @@
         "b4 direct answer under the H1 is 69 words (aim 40-60)",
         "b5 FAQ answer is 66 words (aim 40-60): \"Can I use music in a memorial video?\"",
         "b5 FAQ answer is 64 words (aim 40-60): \"Can I show the video at a funeral home?\""
+      ],
+      "extra_queries": [
+        "how to make memorial ribbons for funeral"
       ]
     },
     {
@@ -964,6 +974,130 @@
       "checks": {},
       "gate_notes": [
         "b4 direct answer under the H1 is 61 words (aim 40-60)"
+      ]
+    },
+    {
+      "slug": "custom-photos-near-me",
+      "query": "custom photos near me",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/custom-photos-near-me/index.html",
+      "route": "/questions/custom-photos-near-me/",
+      "url": "https://taylormademilestones.com/questions/custom-photos-near-me/",
+      "published_at": "2026-12-26",
+      "status": "live",
+      "hash": "a3f3281ddba2b22a56d625f3a680f2fc2a96f9dccd8fe0500e4fa7aec175f8c1",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/custom-banners-near-me-for-graduation/index.html",
+          "route": "/questions/custom-banners-near-me-for-graduation/",
+          "before_hash": "89e9514d912744b92168df772e38be45c87b23ed39946f6887f339328f3dff3b",
+          "after_hash": "ec1c972b68bf2ad47e6292bdda0a32786cdaa3b7cd02cbed5426b3cf99f5c3cd"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 63 words (aim 40-60)",
+        "b5 FAQ answer is 62 words (aim 40-60): \"Can I print old photos?\""
+      ]
+    },
+    {
+      "slug": "matching-family-thanksgiving-shirts",
+      "query": "matching family thanksgiving shirts",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/matching-family-thanksgiving-shirts/index.html",
+      "route": "/questions/matching-family-thanksgiving-shirts/",
+      "url": "https://taylormademilestones.com/questions/matching-family-thanksgiving-shirts/",
+      "published_at": "2026-12-26",
+      "status": "live",
+      "hash": "3bc1a0e79e961b6a6183097a4821fed90772fe84ede4adac96e72bc2f027691a",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "what-to-put-on-a-memorial-card",
+      "query": "what to put on a memorial card",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/what-to-put-on-a-memorial-card/index.html",
+      "route": "/questions/what-to-put-on-a-memorial-card/",
+      "url": "https://taylormademilestones.com/questions/what-to-put-on-a-memorial-card/",
+      "published_at": "2026-12-26",
+      "status": "live",
+      "hash": "11b41d89a7aa5ada0f5215e24ab45f2c85edae9126bf924f73c3e4bf1f927ea7",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral",
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/what-to-put-on-a-memorial-table-at-a-wedding/index.html",
+          "route": "/questions/what-to-put-on-a-memorial-table-at-a-wedding/",
+          "before_hash": "6e967653928b3625100992ada3eeb66bee222dd87154148eca4cc3564b44d74d",
+          "after_hash": "e04491ac6facdb0ac942bd4c798e338e8ca7aa721939bff465ffaf92565731f1"
+        }
+      ],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 37 words (aim 40-60)",
+        "b5 FAQ answer is 31 words (aim 40-60): \"How long should the message be?\"",
+        "b5 FAQ answer is 32 words (aim 40-60): \"Can I use a memorial card for a celebration of lif\"",
+        "b5 FAQ answer is 35 words (aim 40-60): \"When should cards be handed out?\""
       ]
     }
   ],
@@ -1884,6 +2018,66 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "matched_text": "custom gifts for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "gifts with custom images",
+      "at": "2026-12-26",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "custom gifts for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "custom gifts near me",
+      "at": "2026-12-26",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "custom gifts for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "print shops memphis tn",
+      "at": "2026-12-26",
+      "url": "https://taylormademilestones.com/questions/gift-shops-memphis-tn/",
+      "route": "/questions/gift-shops-memphis-tn/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "gift shops memphis tn",
+      "stage": "search"
+    },
+    {
+      "query": "print shops in memphis",
+      "at": "2026-12-26",
+      "url": "https://taylormademilestones.com/questions/gift-shops-memphis-tn/",
+      "route": "/questions/gift-shops-memphis-tn/",
+      "kind": "page",
+      "matched_by": "high token overlap (0.57 >= 0.5)",
+      "matched_text": "Where can I find gift shops in Memphis, TN?",
+      "stage": "draft"
+    },
+    {
+      "query": "custom picture gift ideas",
+      "at": "2026-12-26",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "route": "/questions/custom-gifts-for-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "custom gifts for funeral",
+      "stage": "search"
+    },
+    {
+      "query": "how to make memorial ribbons for funeral",
+      "at": "2026-12-26",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "route": "/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a memorial video for a funeral",
       "stage": "search"
     }
   ]

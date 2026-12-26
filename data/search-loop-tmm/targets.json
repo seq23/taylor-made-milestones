@@ -2321,6 +2321,60 @@
   ],
   "strengthen": [
     {
+      "query": "how to make memorial ribbons for funeral",
+      "page": "/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
+      "query": "custom picture gift ideas",
+      "page": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
+      "query": "print shops in memphis",
+      "page": "/questions/gift-shops-memphis-tn/",
+      "url": "https://taylormademilestones.com/questions/gift-shops-memphis-tn/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.57 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
+      "query": "print shops memphis tn",
+      "page": "/questions/gift-shops-memphis-tn/",
+      "url": "https://taylormademilestones.com/questions/gift-shops-memphis-tn/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
+      "query": "custom gifts near me",
+      "page": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
+      "query": "gifts with custom images",
+      "page": "/questions/custom-gifts-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
       "query": "custom gifts with pictures",
       "page": "/questions/custom-gifts-for-funeral/",
       "url": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
