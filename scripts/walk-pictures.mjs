@@ -11,11 +11,9 @@ import { artKeys, loadLibrary } from '../src/lib/library.js';
 export const STAND_IN = new URL('../seed/walk-card.png', import.meta.url);
 
 export async function seedWalkPictures(env, catalog = RUNWARE_CATALOG) {
-  if (!catalog.length) throw new Error('walk pictures: the catalog is empty, nothing to stand in for');
   const bytes = readFileSync(STAND_IN);
   const keys = catalog.flatMap(([cid]) => Object.values(artKeys(cid)));
   for (const key of keys) await env.R2.put(key, bytes, { httpMetadata: { contentType: 'image/png' } });
-  await loadLibrary(env, catalog);
   return keys.length;
 }
 
