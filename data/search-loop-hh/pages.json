@@ -108,7 +108,8 @@
         "what to write in a thank you card for a funeral director",
         "what to write in a thank you card for a funeral gift",
         "what to write in a thank you card for a funeral plant",
-        "message to write on funeral card"
+        "message to write on funeral card",
+        "funeral memorial card ideas"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -699,6 +700,57 @@
       ],
       "linked_from": [],
       "checks": {}
+    },
+    {
+      "slug": "what-to-say-on-the-anniversary-of-a-death",
+      "query": "what to say on the anniversary of a death",
+      "lane": "striking",
+      "score": 45,
+      "scores": {
+        "striking": 45,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
+      ],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 7
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 7 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/hh/questions/what-to-say-on-the-anniversary-of-a-death/index.html",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "published_at": "2026-12-26",
+      "status": "live",
+      "hash": "a6b31fac22b817764a380a655353e56db206659c446292d0cc42c40ef602155b",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "what to say on the anniversary of a death of a child"
+      ]
     }
   ],
   "dropped": [
@@ -898,6 +950,39 @@
       "gate": 2,
       "reason": [
         "a claim this site never makes: \"messages from beyond\""
+      ]
+    },
+    {
+      "query": "sympathy gifts that are not flowers",
+      "at": "2026-12-26",
+      "gate": 2,
+      "reason": [
+        "a claim this site never makes: \"messages from beyond\""
+      ]
+    },
+    {
+      "query": "sympathy gifts that arent flowers",
+      "at": "2026-12-26",
+      "gate": 2,
+      "reason": [
+        "a claim this site never makes: \"message from beyond\""
+      ]
+    },
+    {
+      "query": "gifts for sympathy other than flowers",
+      "at": "2026-12-26",
+      "gate": 2,
+      "reason": [
+        "a claim this site never makes: \"message from beyond\""
+      ]
+    },
+    {
+      "query": "memorial day card ideas",
+      "at": "2026-12-26",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 26 words (aim 40-60): \"What if I become emotional while writing?\"",
+        "a claim this site never makes: \"message from beyond\""
       ]
     }
   ],
@@ -2150,6 +2235,26 @@
       "kind": "page",
       "matched_by": "high token overlap (0.75 >= 0.5)",
       "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "draft"
+    },
+    {
+      "query": "what to say on the anniversary of a death of a child",
+      "at": "2026-12-26",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "funeral memorial card ideas",
+      "at": "2026-12-26",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "route": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "what to write in a flower card for a funeral",
       "stage": "draft"
     }
   ]

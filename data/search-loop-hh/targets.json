@@ -4575,6 +4575,24 @@
   ],
   "strengthen": [
     {
+      "query": "funeral memorial card ideas",
+      "page": "/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "url": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
+      "score": 40,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
+      "query": "what to say on the anniversary of a death of a child",
+      "page": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "score": 45,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-26"
+    },
+    {
       "query": "nice message for sympathy card",
       "page": "/questions/sympathy-card-for-a-coworker/",
       "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
