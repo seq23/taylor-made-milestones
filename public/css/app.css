@@ -50,7 +50,8 @@ footer.band a{color:var(--on-band);display:inline-block;line-height:44px} footer
 
 /* forms */
 .field{margin-bottom:var(--space-6)}
-input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=password],input[type=search],select,textarea{width:100%;min-height:48px;padding:10px 12px;font:400 17px/1.4 var(--font-body);color:var(--ink);background:var(--ground);border:1.5px solid var(--ink-soft);border-radius:var(--radius-sm);margin-top:6px}
+input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=password],input[type=search],select,textarea{width:100%;min-height:48px;padding:10px 12px;font:400 17px/1.4 var(--font-body);color:var(--ink);background:var(--ground);border:1.5px solid var(--ink-soft);border-radius:var(--radius-sm);margin-top:6px}
+.inline input:not([type]){width:auto}
 textarea{min-height:140px;resize:vertical} textarea.big{min-height:220px}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--pink)}
 .check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-weight:400;font-size:16px;line-height:1.5}
