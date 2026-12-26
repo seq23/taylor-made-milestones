@@ -22,7 +22,7 @@ body.heavenly{background:var(--ground);color:var(--ink);font-size:17px;line-heig
 .heavenly .btn,.heavenly button.btn{border-radius:var(--radius-pill);font-weight:600;letter-spacing:.01em;box-shadow:0 1px 0 rgba(92,42,64,.08)}
 .heavenly .btn:hover{background:#f3b3c8}
 .heavenly .btn:focus-visible,.heavenly a:focus-visible,.heavenly input:focus-visible,.heavenly select:focus-visible,.heavenly textarea:focus-visible,.heavenly summary:focus-visible{outline:3px solid #b04a72;outline-offset:3px}
-.heavenly input[type=text],.heavenly input[type=email],.heavenly input[type=tel],.heavenly input[type=date],.heavenly input[type=number],.heavenly select,.heavenly textarea{border-radius:var(--radius-sm);border-color:#b49aa6;background:#fff}
+.heavenly input:not([type]),.heavenly input[type=text],.heavenly input[type=email],.heavenly input[type=tel],.heavenly input[type=date],.heavenly input[type=number],.heavenly select,.heavenly textarea{border-radius:var(--radius-sm);border-color:#b49aa6;background:#fff}
 .heavenly .notice{border-left-color:var(--sky-soft);background:var(--surface)}
 .heavenly .band-promo{background:var(--lav);color:var(--ink);border-bottom:0}
 .heavenly .preview-flag{background:#fff;color:var(--ink-soft)}
