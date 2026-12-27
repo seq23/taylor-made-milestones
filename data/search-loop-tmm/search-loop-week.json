@@ -3,9 +3,9 @@
   "week": "2026-W52",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-26T08:24:14.968Z",
+  "generated_at": "2026-12-27T08:24:41.088Z",
   "state": "slow",
-  "published": 13,
+  "published": 14,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -327,21 +327,49 @@
       "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
       "matched_by": "high token overlap (0.60 >= 0.5)",
       "at": "2026-12-26"
+    },
+    {
+      "query": "how to make a program for a funeral service",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "family reunion t shirts",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "family reunion custom t shirts printing",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "etsy family reunion t shirts",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "custom family reunion shirts",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-27"
     }
   ],
   "cap": {
     "max_live_pages": 30,
-    "live": 25,
-    "room": 5,
+    "live": 26,
+    "room": 4,
     "why": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data"
   },
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD distinct gate: 6 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 2 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
-    "CHECK runs weekly in mode=slow; last ran 2026-12-25",
-    "IndexNow: 13 new page(s) not live yet; submitted when they answer 200"
+    "BUILD distinct gate: 5 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "CHECK runs weekly in mode=slow; last ran 2026-12-25"
   ],
   "lanes": {
     "ratio": {
@@ -355,7 +383,7 @@
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 24,
+      "pages": 25,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -386,5 +414,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/51921366983"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52081044311"
 }

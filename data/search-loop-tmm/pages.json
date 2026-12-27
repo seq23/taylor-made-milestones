@@ -207,7 +207,8 @@
         "how to make a funeral program in powerpoint",
         "how to make a funeral program booklet",
         "how to make a funeral program in google docs",
-        "how to make a funeral program template"
+        "how to make a funeral program template",
+        "how to make a program for a funeral service"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -566,7 +567,8 @@
       "extra_queries": [
         "personalized memorial gifts keepsakes",
         "custom photo gifts near me"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "custom-banners-near-me-for-graduation",
@@ -613,7 +615,8 @@
         "online custom banners for graduation",
         "custom graduation painted banners",
         "custom banner for graduation"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "best-memphis-tenn-banners",
@@ -646,7 +649,8 @@
         "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
       ],
       "linked_from": [],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "high-school-graduation-banners",
@@ -683,7 +687,8 @@
       "extra_queries": [
         "graduation banner school pictures",
         "school graduation banner design"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "gift-shops-memphis-tn",
@@ -726,7 +731,8 @@
       "extra_queries": [
         "print shops memphis tn",
         "print shops in memphis"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "banners-printed-for-graduation",
@@ -781,7 +787,8 @@
         "banners to make and print for graduation",
         "graduation banners with pictures",
         "design and print banner for graduation"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "graduation-photo-banners-personalized",
@@ -827,7 +834,8 @@
           "after_hash": "5b7e00b6f5e85e46e9c57d3523cd1e7d52c9f55e39dee4ee7ddd05332fdfb141"
         }
       ],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "how-to-make-a-memorial-video-for-a-funeral",
@@ -895,7 +903,8 @@
       ],
       "extra_queries": [
         "how to make memorial ribbons for funeral"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "graduation-banner-background-design",
@@ -931,7 +940,8 @@
       "checks": {},
       "gate_notes": [
         "b4 direct answer under the H1 is 67 words (aim 40-60)"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "custom-projects-memphis-tn",
@@ -974,7 +984,8 @@
       "checks": {},
       "gate_notes": [
         "b4 direct answer under the H1 is 61 words (aim 40-60)"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "custom-photos-near-me",
@@ -1018,7 +1029,8 @@
       "gate_notes": [
         "b4 direct answer under the H1 is 63 words (aim 40-60)",
         "b5 FAQ answer is 62 words (aim 40-60): \"Can I print old photos?\""
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "matching-family-thanksgiving-shirts",
@@ -1051,7 +1063,8 @@
         "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
       ],
       "linked_from": [],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "what-to-put-on-a-memorial-card",
@@ -1098,6 +1111,53 @@
         "b5 FAQ answer is 31 words (aim 40-60): \"How long should the message be?\"",
         "b5 FAQ answer is 32 words (aim 40-60): \"Can I use a memorial card for a celebration of lif\"",
         "b5 FAQ answer is 35 words (aim 40-60): \"When should cards be handed out?\""
+      ],
+      "indexnow_at": "2026-12-27"
+    },
+    {
+      "slug": "family-reunion-t-shirts-near-me",
+      "query": "family reunion t shirts near me",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/family-reunion-t-shirts-near-me/index.html",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "published_at": "2026-12-27",
+      "status": "live",
+      "hash": "357553783282944c4e5f8cda0b9f8821eaabdf2380510f6133be6912e274a9ae",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/matching-family-thanksgiving-shirts/index.html",
+          "route": "/questions/matching-family-thanksgiving-shirts/",
+          "before_hash": "3bc1a0e79e961b6a6183097a4821fed90772fe84ede4adac96e72bc2f027691a",
+          "after_hash": "12cfdb6143c52aa367bb6aad4df3fd855bafcc1a01634605a8d6c545ea6417f1"
+        }
+      ],
+      "checks": {},
+      "extra_queries": [
+        "family reunion t shirts",
+        "family reunion custom t shirts printing",
+        "etsy family reunion t shirts",
+        "custom family reunion shirts"
       ]
     }
   ],
@@ -2078,6 +2138,56 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.60 >= 0.5)",
       "matched_text": "how to make a memorial video for a funeral",
+      "stage": "search"
+    },
+    {
+      "query": "how to make a program for a funeral service",
+      "at": "2026-12-27",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "family reunion t shirts",
+      "at": "2026-12-27",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "family reunion custom t shirts printing",
+      "at": "2026-12-27",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "etsy family reunion t shirts",
+      "at": "2026-12-27",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "custom family reunion shirts",
+      "at": "2026-12-27",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
       "stage": "search"
     }
   ]

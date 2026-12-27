@@ -2321,6 +2321,51 @@
   ],
   "strengthen": [
     {
+      "query": "custom family reunion shirts",
+      "page": "/questions/family-reunion-t-shirts-near-me/",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "etsy family reunion t shirts",
+      "page": "/questions/family-reunion-t-shirts-near-me/",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "family reunion custom t shirts printing",
+      "page": "/questions/family-reunion-t-shirts-near-me/",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "family reunion t shirts",
+      "page": "/questions/family-reunion-t-shirts-near-me/",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
+      "query": "how to make a program for a funeral service",
+      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-27"
+    },
+    {
       "query": "how to make memorial ribbons for funeral",
       "page": "/questions/how-to-make-a-memorial-video-for-a-funeral/",
       "url": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
