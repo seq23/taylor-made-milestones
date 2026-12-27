@@ -538,7 +538,8 @@
       "extra_queries": [
         "messages to put in a sympathy card",
         "messages of sympathy for a friend"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "how-to-support-a-grieving-person",
@@ -582,7 +583,8 @@
       "checks": {},
       "extra_queries": [
         "how to support grieving people"
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "how-to-send-a-sympathy-card-via-email",
@@ -649,7 +651,8 @@
       "gate_notes": [
         "b4 direct answer under the H1 is 39 words (aim 40-60)",
         "b5 FAQ answer is 65 words (aim 40-60): \"Is it okay to send sympathy by email only?\""
-      ]
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "how-to-write-a-condolence-message-on-death",
@@ -699,7 +702,16 @@
         "https://www.aarp.org/family-relationships/modern-manners-sending-condolences.html"
       ],
       "linked_from": [],
-      "checks": {}
+      "checks": {},
+      "extra_queries": [
+        "how to write a condolence message for loss of mother",
+        "how to write a condolence message to your boss",
+        "how to write a condolence message to a colleague",
+        "how to write a condolence message in german",
+        "how to write a condolence message for a dog",
+        "how to write a condolence message to a family member"
+      ],
+      "indexnow_at": "2026-12-27"
     },
     {
       "slug": "what-to-say-on-the-anniversary-of-a-death",
@@ -749,7 +761,55 @@
       "linked_from": [],
       "checks": {},
       "extra_queries": [
-        "what to say on the anniversary of a death of a child"
+        "what to say on the anniversary of a death of a child",
+        "what to say on the anniversary of a death quotes",
+        "what to say on the first anniversary of a death",
+        "what to say on the anniversary of a spouses death",
+        "what to say on the anniversary of a babys death",
+        "what to say on the anniversary of a friends death",
+        "what to say on the anniversary of a parents death",
+        "what to say on the anniversary of a sons death",
+        "what to say on the anniversary of a mothers death"
+      ],
+      "indexnow_at": "2026-12-27"
+    },
+    {
+      "slug": "memorial-card-designs",
+      "query": "memorial card designs",
+      "lane": "striking",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/memorial-card-designs/index.html",
+      "route": "/questions/memorial-card-designs/",
+      "url": "https://heavenlyhello.co/questions/memorial-card-designs/",
+      "published_at": "2026-12-27",
+      "status": "live",
+      "hash": "1ab4f9ae3b2f554fe92c6671429cb4a5e400bfe8992ccce3a49435779d386055",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b5 FAQ answer is 33 words (aim 40-60): \"Should I include a photo on the card?\"",
+        "b5 FAQ answer is 30 words (aim 40-60): \"Is a memorial card the same as advice about grief?\"",
+        "b5 FAQ answer is 32 words (aim 40-60): \"How long should the message be?\"",
+        "b9 565 words of visible text (aim 600+)"
       ]
     }
   ],
@@ -982,6 +1042,32 @@
       "gate": 2,
       "reason": [
         "b5 FAQ answer is 26 words (aim 40-60): \"What if I become emotional while writing?\"",
+        "a claim this site never makes: \"message from beyond\""
+      ]
+    },
+    {
+      "query": "remembrance gift ideas for friend",
+      "at": "2026-12-27",
+      "gate": 2,
+      "reason": [
+        "a claim this site never makes: \"message from beyond\""
+      ]
+    },
+    {
+      "query": "what to put in a card for a funeral",
+      "at": "2026-12-27",
+      "gate": 2,
+      "reason": [
+        "a claim this site never makes: \"message from beyond\""
+      ]
+    },
+    {
+      "query": "what to send someone grieving other than flowers",
+      "at": "2026-12-27",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 27 words (aim 40-60): \"Is it too late to send a card weeks after the loss\"",
+        "b5 FAQ answer is 26 words (aim 40-60): \"Can I send a keepsake instead of flowers?\"",
         "a claim this site never makes: \"message from beyond\""
       ]
     }
@@ -2255,6 +2341,176 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "matched_text": "what to write in a flower card for a funeral",
+      "stage": "draft"
+    },
+    {
+      "query": "words of comfort for someone who is grieving",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
+      "route": "/what-to-send-someone-who-is-grieving",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What to Send Someone Who Is Grieving | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "how to write a condolence message for loss of mother",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/how-to-write-a-condolence-message-on-death/",
+      "route": "/questions/how-to-write-a-condolence-message-on-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to write a condolence message on death",
+      "stage": "search"
+    },
+    {
+      "query": "how to write a condolence message to your boss",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/how-to-write-a-condolence-message-on-death/",
+      "route": "/questions/how-to-write-a-condolence-message-on-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to write a condolence message on death",
+      "stage": "search"
+    },
+    {
+      "query": "how to write a condolence message to a colleague",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/how-to-write-a-condolence-message-on-death/",
+      "route": "/questions/how-to-write-a-condolence-message-on-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to write a condolence message on death",
+      "stage": "search"
+    },
+    {
+      "query": "how to write a condolence message in german",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/how-to-write-a-condolence-message-on-death/",
+      "route": "/questions/how-to-write-a-condolence-message-on-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to write a condolence message on death",
+      "stage": "search"
+    },
+    {
+      "query": "how to write a condolence message for a dog",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/how-to-write-a-condolence-message-on-death/",
+      "route": "/questions/how-to-write-a-condolence-message-on-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to write a condolence message on death",
+      "stage": "search"
+    },
+    {
+      "query": "how to write a condolence message to a family member",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/how-to-write-a-condolence-message-on-death/",
+      "route": "/questions/how-to-write-a-condolence-message-on-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to write a condolence message on death",
+      "stage": "search"
+    },
+    {
+      "query": "memorial card ideas",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
+      "route": "/what-to-send-someone-who-is-grieving",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What to Send Someone Who Is Grieving | Heavenly Hello",
+      "stage": "draft"
+    },
+    {
+      "query": "what to say on the anniversary of a death quotes",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "what to say on the first anniversary of a death",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "what to say on the anniversary of a spouses death",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "what to say on the anniversary of a babys death",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "what to say on the anniversary of a friends death",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "what to say on the anniversary of a parents death",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "what to say on the anniversary of a sons death",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "what to say on the anniversary of a mothers death",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "route": "/questions/what-to-say-on-the-anniversary-of-a-death/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "matched_text": "what to say on the anniversary of a death",
+      "stage": "search"
+    },
+    {
+      "query": "remembrance gift ideas",
+      "at": "2026-12-27",
+      "url": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
+      "route": "/what-to-send-someone-who-is-grieving",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "What to Send Someone Who Is Grieving | Heavenly Hello",
       "stage": "draft"
     }
   ]
