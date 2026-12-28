@@ -1,8 +1,8 @@
 {
   "schema": "search-loop-discovery-v1",
   "site": "taylormademilestones.com",
-  "week": "2026-W52",
-  "generated_at": "2026-12-21T17:57:20.115Z",
+  "week": "2026-W53",
+  "generated_at": "2026-12-28T08:28:41.971Z",
   "paid_calls": 0,
   "cost_usd": 0,
   "hosts": {
@@ -32,25 +32,25 @@
     }
   },
   "sources": {
-    "search_console": "ok: 0 rows",
+    "search_console": "ok: 4 rows",
     "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
-    "easy_wins": "ok: 0 easy win(s) in Search Console",
+    "easy_wins": "ok: 1 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
     "api.bing.com": "ok",
-    "relevance_screen": "ok: kept 97 of 150 (free model)",
+    "relevance_screen": "ok: kept 109 of 150 (free model)",
     "top10": "ok: 15 top-10 read(s) via brave"
   },
   "seeds": {
-    "planned": 744,
+    "planned": 772,
     "asked": 40,
     "topics": 15,
     "topics_asked": 15,
     "priority_topics": 4,
-    "priority_targets": 27
+    "priority_targets": 25
   },
   "notes": [
-    "autocomplete stopped at its budget of 80 calls (40 of 744 planned questions asked)"
+    "autocomplete stopped at its budget of 80 calls (40 of 772 planned questions asked)"
   ],
   "competition": "ok: 15 top-10 read(s) via brave",
   "comparison": {
@@ -64,8 +64,8 @@
       "can_be_one": 2,
       "striking": 1
     },
-    "can_be_one": 7,
-    "striking": 90,
+    "can_be_one": 20,
+    "striking": 89,
     "weights": {
       "neighbour": 35,
       "unanswered": 30,
@@ -74,9 +74,9 @@
     }
   },
   "counts": {
-    "candidates": 303,
-    "targets": 97,
-    "strengthen_candidates": 11,
+    "candidates": 310,
+    "targets": 109,
+    "strengthen_candidates": 15,
     "dropped_shared_audience": 0
   }
 }

@@ -149,7 +149,8 @@
       "checks": {},
       "indexnow_at": "2026-12-19",
       "extra_queries": [
-        "how to set up a memorial table at a funeral"
+        "how to set up a memorial table at a funeral",
+        "memorial service table set up"
       ]
     },
     {
@@ -199,16 +200,16 @@
       "linked_from": [],
       "checks": {},
       "extra_queries": [
-        "how to make a funeral program in word",
-        "how to make a funeral program for free",
-        "how to make a funeral program online free",
-        "how to make a funeral program in photoshop",
-        "how to make a funeral program in publisher",
-        "how to make a funeral program in powerpoint",
-        "how to make a funeral program booklet",
-        "how to make a funeral program in google docs",
-        "how to make a funeral program template",
-        "how to make a program for a funeral service"
+        "how to make a program for a funeral service",
+        "funeral program editable template canva",
+        "create funeral program canva",
+        "canva funeral program booklet",
+        "canva funeral program design",
+        "canva funeral program bifold",
+        "canva free funeral program",
+        "does canva have funeral program templates",
+        "create funeral program online with canva",
+        "canva funeral program template"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -650,7 +651,10 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-27"
+      "indexnow_at": "2026-12-27",
+      "extra_queries": [
+        "memphis tennessee personalized gifts"
+      ]
     },
     {
       "slug": "high-school-graduation-banners",
@@ -786,7 +790,8 @@
       "extra_queries": [
         "banners to make and print for graduation",
         "graduation banners with pictures",
-        "design and print banner for graduation"
+        "design and print banner for graduation",
+        "graduation banners and signs"
       ],
       "indexnow_at": "2026-12-27"
     },
@@ -1157,7 +1162,128 @@
         "family reunion t shirts",
         "family reunion custom t shirts printing",
         "etsy family reunion t shirts",
-        "custom family reunion shirts"
+        "custom family reunion shirts",
+        "tee shirts for family reunion",
+        "family reunion t shirts designs for free",
+        "family reunion tee shirts designs",
+        "family reunion tee shirts cheap",
+        "family reunion designs for t shirts",
+        "family reunion shirts with pictures"
+      ],
+      "indexnow_at": "2026-12-28"
+    },
+    {
+      "slug": "memorial-t-shirt-template-free",
+      "query": "memorial t shirt template free",
+      "lane": "striking",
+      "priority": "memorial t shirts memphis",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/memorial-t-shirt-template-free/index.html",
+      "route": "/questions/memorial-t-shirt-template-free/",
+      "url": "https://taylormademilestones.com/questions/memorial-t-shirt-template-free/",
+      "published_at": "2026-12-28",
+      "status": "live",
+      "hash": "0eed41d8b94a9a2f1c9b25b21d509487fa3633cbd47442dc129fca6bb07575df",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral",
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "free-veteran-funeral-program-template",
+      "query": "free veteran funeral program template",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 20,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 2",
+        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "canva funeral program template",
+          "why": "top 2 with 2 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 2,
+          "parts_rows": 2
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 2
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/tmm/questions/free-veteran-funeral-program-template/index.html",
+      "route": "/questions/free-veteran-funeral-program-template/",
+      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "published_at": "2026-12-28",
+      "status": "live",
+      "hash": "73316a4c69da717f78714b72a56025e94fb62aff03066b388739793277ca8d47",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/preparing-for-a-funeral",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral",
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/how-to-make-a-funeral-program-in-canva/index.html",
+          "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+          "before_hash": "a8e063c72be69fb867ada964c134807a32e3a87c66a7da0424df746646ab8bb5",
+          "after_hash": "ffd54c3c6ebb0574df27ca7d910458b56da9b67ca00ec542d99540a1d3b34ff1"
+        }
+      ],
+      "checks": {},
+      "extra_queries": [
+        "free template for funeral program in pdf",
+        "veteran funeral program template",
+        "funeral program template pdf",
+        "program template for funeral service",
+        "template of funeral program",
+        "canva funeral program template free"
       ]
     }
   ],
@@ -1346,6 +1472,14 @@
         "b2 meta description is 77 chars (aim 120-160)",
         "b4 direct answer under the H1 is 13 words (aim 40-60)",
         "b5 FAQ answer is 27 words (aim 40-60): \"How do I order a graduation banner?\""
+      ]
+    },
+    {
+      "query": "senior graduation banner template",
+      "at": "2026-12-28",
+      "gate": 2,
+      "reason": [
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 1); these failed the check, replace each with a page that exists: https://www.fsis.usda.gov/food-safety/safe-food-handling-basics/basics-for-handling-food-safely (HTTP 403: this site refuses automated checks, so cite a different publisher); https://www.fsis.usda.gov/food-safety/safe-food-handling-basics/basics-for-handling-food-safely (HTTP 403: this site refuses automated checks, so cite a different publisher)"
       ]
     }
   ],
@@ -2183,6 +2317,256 @@
     {
       "query": "custom family reunion shirts",
       "at": "2026-12-27",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "memphis tennessee personalized gifts",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/best-memphis-tenn-banners/",
+      "route": "/questions/best-memphis-tenn-banners/",
+      "kind": "page",
+      "matched_by": "high token overlap (0.57 >= 0.5)",
+      "matched_text": "Where can I find banners in Memphis, Tennessee?",
+      "stage": "draft"
+    },
+    {
+      "query": "free template for funeral program in pdf",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "route": "/questions/free-veteran-funeral-program-template/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "free veteran funeral program template",
+      "stage": "search"
+    },
+    {
+      "query": "veteran funeral program template",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "route": "/questions/free-veteran-funeral-program-template/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "matched_text": "free veteran funeral program template",
+      "stage": "search"
+    },
+    {
+      "query": "funeral program template pdf",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "route": "/questions/free-veteran-funeral-program-template/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "free veteran funeral program template",
+      "stage": "search"
+    },
+    {
+      "query": "program template for funeral service",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "route": "/questions/free-veteran-funeral-program-template/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "free veteran funeral program template",
+      "stage": "search"
+    },
+    {
+      "query": "funeral program editable template canva",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "create funeral program canva",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "template of funeral program",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "route": "/questions/free-veteran-funeral-program-template/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "free veteran funeral program template",
+      "stage": "search"
+    },
+    {
+      "query": "canva funeral program booklet",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "canva funeral program design",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "canva funeral program bifold",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "canva free funeral program",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "does canva have funeral program templates",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "create funeral program online with canva",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "canva funeral program template free",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "route": "/questions/free-veteran-funeral-program-template/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "matched_text": "free veteran funeral program template",
+      "stage": "search"
+    },
+    {
+      "query": "canva funeral program template",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "route": "/questions/how-to-make-a-funeral-program-in-canva/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to make a funeral program in canva",
+      "stage": "search"
+    },
+    {
+      "query": "memorial service table set up",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
+      "route": "/questions/how-to-set-up-a-memorial-table/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "matched_text": "how to set up a memorial table",
+      "stage": "search"
+    },
+    {
+      "query": "quotes for memorial shirts",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "route": "/memorial-shirts-memphis",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "Memorial Shirts in Memphis | Taylor-Made Milestones",
+      "stage": "search"
+    },
+    {
+      "query": "graduation banners and signs",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "route": "/questions/banners-printed-for-graduation/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "banners printed for graduation",
+      "stage": "search"
+    },
+    {
+      "query": "tee shirts for family reunion",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "family reunion t shirts designs for free",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "family reunion tee shirts designs",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "family reunion tee shirts cheap",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "family reunion designs for t shirts",
+      "at": "2026-12-28",
+      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "route": "/questions/family-reunion-t-shirts-near-me/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "family reunion t shirts near me",
+      "stage": "search"
+    },
+    {
+      "query": "family reunion shirts with pictures",
+      "at": "2026-12-28",
       "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
       "route": "/questions/family-reunion-t-shirts-near-me/",
       "kind": "engine",

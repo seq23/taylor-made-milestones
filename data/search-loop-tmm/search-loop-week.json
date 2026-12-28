@@ -1,11 +1,11 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W52",
+  "week": "2026-W53",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-27T08:24:41.088Z",
+  "generated_at": "2026-12-28T08:28:41.971Z",
   "state": "slow",
-  "published": 14,
+  "published": 16,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -16,126 +16,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "custom funeral program printing",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "t shirts for memorial",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial t shirts with pictures",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "custom memorial t shirts",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial t shirt designs",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial t shirt template",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial t shirt design template",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial blankets made with clothes",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial blankets made with pictures",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "same wording",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial blankets with pictures",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "same wording",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial blankets and throws",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "personalized memorial blankets with photos",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial blankets for deceased",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "memorial blankets for funerals",
-      "strengthen": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "personalized memorial blankets with hearts",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "photo blanket for memorial",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "funeral memorial blanket with photo and name",
-      "strengthen": "https://taylormademilestones.com/questions/memorial-pins-for-a-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "best place to get memorial blanket made",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "woven memorial blankets with pictures",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-21"
-    },
-    {
-      "query": "personalized memorial blankets with messages",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-21"
-    },
     {
       "query": "memorial gifts with pictures",
       "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
@@ -357,18 +237,170 @@
       "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
       "matched_by": "high token overlap (0.60 >= 0.5)",
       "at": "2026-12-27"
+    },
+    {
+      "query": "memphis tennessee personalized gifts",
+      "strengthen": "https://taylormademilestones.com/questions/best-memphis-tenn-banners/",
+      "matched_by": "high token overlap (0.57 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "free template for funeral program in pdf",
+      "strengthen": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "veteran funeral program template",
+      "strengthen": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "funeral program template pdf",
+      "strengthen": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "program template for funeral service",
+      "strengthen": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "funeral program editable template canva",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "create funeral program canva",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "template of funeral program",
+      "strengthen": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "canva funeral program booklet",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "canva funeral program design",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "canva funeral program bifold",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "canva free funeral program",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "does canva have funeral program templates",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "create funeral program online with canva",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "canva funeral program template free",
+      "strengthen": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "canva funeral program template",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "memorial service table set up",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "quotes for memorial shirts",
+      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "graduation banners and signs",
+      "strengthen": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "tee shirts for family reunion",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "family reunion t shirts designs for free",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "family reunion tee shirts designs",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "family reunion tee shirts cheap",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "family reunion designs for t shirts",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
+    },
+    {
+      "query": "family reunion shirts with pictures",
+      "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-28"
     }
   ],
   "cap": {
-    "max_live_pages": 30,
-    "live": 26,
-    "room": 4,
-    "why": "held at 30: no Search Console numbers to judge results (Search Console has no rows for 2026-10-24..2026-11-20, so there is nothing to compare the last 28 days with); the cap never grows without data"
+    "max_live_pages": 33,
+    "live": 28,
+    "room": 5,
+    "why": "up from 30 to 33: Google impressions 39 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)"
   },
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "BUILD distinct gate: 5 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
+    "cap: up from 30 to 33: Google impressions 39 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)",
+    "BUILD distinct gate: 25 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
     "CHECK runs weekly in mode=slow; last ran 2026-12-25"
   ],
   "lanes": {
@@ -377,13 +409,13 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 1,
+      "pages": 2,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 25,
+      "pages": 26,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -414,5 +446,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52081044311"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52256881988"
 }
