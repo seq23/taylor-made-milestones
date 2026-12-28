@@ -76,6 +76,11 @@
       "at": "2026-12-27T09:16:37.627Z",
       "status": "could_not_tell",
       "reason": "Boss OS does not know heavenlyhello.co (HTTP 404)"
+    },
+    {
+      "at": "2026-12-28T09:26:03.675Z",
+      "status": "could_not_tell",
+      "reason": "Boss OS does not know heavenlyhello.co (HTTP 404)"
     }
   ]
 }

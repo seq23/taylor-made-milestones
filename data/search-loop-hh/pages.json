@@ -52,16 +52,16 @@
       "linked_from": [],
       "checks": {},
       "extra_queries": [
-        "short sympathy card messages for a friend",
-        "sympathy card message for a dear friend",
-        "how to properly sign a sympathy card",
-        "sympathy card message for a friend",
-        "sympathy card messages for jewish friends",
-        "signing sympathy card messages",
-        "signing a sympathy card for neighbors dad",
-        "writing a sympathy card to a friend",
-        "proper way to sign a sympathy card",
-        "sympathy card for friend passing"
+        "how do you sign a sympathy card for a family member",
+        "how do you sign a sympathy card for loss of mother",
+        "how do you sign a sympathy card instead of love",
+        "how do you sign a sympathy card for flowers",
+        "how do you sign a sympathy card for loss of father",
+        "how do you sign a sympathy card example",
+        "how do you sign off on a sympathy card",
+        "how do you sign off on a sympathy card for someone",
+        "how do you sign off a sympathy card uk",
+        "how do you sign off on a sympathy thank you card"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -204,7 +204,6 @@
       ],
       "checks": {},
       "extra_queries": [
-        "borders for sympathy cards",
         "sympathy card note for coworker",
         "addressing a sympathy card",
         "message for a sympathy card",
@@ -213,7 +212,8 @@
         "inside a sympathy card",
         "sympathy card sayings for coworker",
         "sympathy card messages for coworkers family",
-        "nice message for sympathy card"
+        "nice message for sympathy card",
+        "what to write in a sympathy card for loss of brother"
       ],
       "indexnow_at": "2026-12-19"
     },
@@ -810,7 +810,95 @@
         "b5 FAQ answer is 30 words (aim 40-60): \"Is a memorial card the same as advice about grief?\"",
         "b5 FAQ answer is 32 words (aim 40-60): \"How long should the message be?\"",
         "b9 565 words of visible text (aim 600+)"
+      ],
+      "indexnow_at": "2026-12-28"
+    },
+    {
+      "slug": "how-to-sign-off-on-a-sympathy-card-for-loss-of-mother",
+      "query": "how to sign off on a sympathy card for loss of mother",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 12,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/how-to-sign-off-on-a-sympathy-card-for-loss-of-mother/index.html",
+      "route": "/questions/how-to-sign-off-on-a-sympathy-card-for-loss-of-mother/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-off-on-a-sympathy-card-for-loss-of-mother/",
+      "published_at": "2026-12-28",
+      "status": "live",
+      "hash": "d39984bb0ab7b88e1a3c71159d22ca6891b12617cb7229eb0cfe18aa302bd99b",
+      "model": "free-route",
+      "facts": [
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/sympathy-card-for-a-coworker/index.html",
+          "route": "/questions/sympathy-card-for-a-coworker/",
+          "before_hash": "5df5f2d9e8173869bcc1425b28a6c0785badc9988e119b775829f1ac107a07dc",
+          "after_hash": "01cac1c98830df776e06131f2eb7042ff60944f0bc8b8f35078c6e12fce7d1bd"
+        }
+      ],
+      "checks": {},
+      "extra_queries": [
+        "how to sign off on a sympathy card for loss of father"
       ]
+    },
+    {
+      "slug": "how-to-sign-a-sympathy-card-without-saying-love",
+      "query": "how to sign a sympathy card without saying love",
+      "lane": "striking",
+      "priority": "what to write in a sympathy card",
+      "score": 30,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "priority topic \"what to write in a sympathy card\" (find.priority_topics): built before other searches",
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/hh/questions/how-to-sign-a-sympathy-card-without-saying-love/index.html",
+      "route": "/questions/how-to-sign-a-sympathy-card-without-saying-love/",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-a-sympathy-card-without-saying-love/",
+      "published_at": "2026-12-28",
+      "status": "live",
+      "hash": "c50a431bbf8c46f0f0dd1093aacb15a7d591ddcd2007e35df0b12da75277748a",
+      "model": "free-route",
+      "facts": [
+        "https://www.aarp.org/home-family/friends-family/info-2020/writing-condolence-message.html",
+        "https://emilypost.com/advice/what-to-say-to-someone-who-is-grieving",
+        "https://emilypost.com/advice/bereavement-questions-and-answers",
+        "https://www.aarp.org/family-relationships/modern-manners-sending-condolences.html"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/hh/questions/sympathy-card-for-a-coworker/index.html",
+          "route": "/questions/sympathy-card-for-a-coworker/",
+          "before_hash": "01cac1c98830df776e06131f2eb7042ff60944f0bc8b8f35078c6e12fce7d1bd",
+          "after_hash": "c3578d9e610a95b72f1e3f62e0fa1b86adf6c7030566072c445fafed02929d2a"
+        }
+      ],
+      "checks": {}
     }
   ],
   "dropped": [
@@ -2512,6 +2600,176 @@
       "matched_by": "high token overlap (0.67 >= 0.5)",
       "matched_text": "What to Send Someone Who Is Grieving | Heavenly Hello",
       "stage": "draft"
+    },
+    {
+      "query": "what to write in a sympathy card for loss of brother",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
+      "route": "/questions/sympathy-card-for-a-coworker/",
+      "kind": "page",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "What Should You Write in a Sympathy Card for a Coworker?",
+      "stage": "search"
+    },
+    {
+      "query": "what to say to someone first christmas without a loved one",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/first-christmas-without-a-loved-one",
+      "route": "/first-christmas-without-a-loved-one",
+      "kind": "reserved",
+      "matched_by": "high token overlap (0.71 >= 0.5)",
+      "matched_text": "The First Christmas Without a Loved One | Heavenly Hello",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign off a sympathy card for a friend",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign a sympathy card to a friend for loss",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign a sympathy card for a close friend",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.80 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign a sympathy card for an acquaintance",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign a sympathy card for a family member",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign a sympathy card for loss of mother",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign a sympathy card instead of love",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign a sympathy card for flowers",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign a sympathy card for loss of father",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign a sympathy card example",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign off on a sympathy card",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign off on a sympathy card for someone",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign off a sympathy card uk",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how do you sign off on a sympathy thank you card",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
+      "route": "/questions/how-to-sign-sympathy-card-to-friend/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to sign sympathy card to friend",
+      "stage": "search"
+    },
+    {
+      "query": "how to sign off on a sympathy card for loss of father",
+      "at": "2026-12-28",
+      "url": "https://heavenlyhello.co/questions/how-to-sign-off-on-a-sympathy-card-for-loss-of-mother/",
+      "route": "/questions/how-to-sign-off-on-a-sympathy-card-for-loss-of-mother/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.71 >= 0.5)",
+      "matched_text": "how to sign off on a sympathy card for loss of mother",
+      "stage": "search"
     }
   ]
 }
