@@ -140,12 +140,40 @@ test('both sites use the friend tier at a slow pace, each caller has its own con
   assert.ok(gi.includes('.search-loop-engine/') && gi.includes('.search-loop-run.log'));
 });
 
-test('the grief-safe voice: nobody who died is speaking, no medium claims, no price, and grief-risk topics are excluded', () => {
+function checkVoiceForFriendTier(configs) {
+  assert.ok(Array.isArray(configs) && configs.length > 0, 'Rule 0: must examine at least one search-loop config');
+  const problems = [];
+  for (const { name, cfg } of configs) {
+    const v = String(cfg?.voice || '');
+    if (/\bnever advice about grief\b/i.test(v)) {
+      problems.push(`${name}: blanket "never advice about grief" suppresses condolence answers on friend-tier models`);
+    }
+    if (/\bmessage(?:s)? from (?:beyond|heaven|the other side)\b/i.test(v)) {
+      problems.push(`${name}: voice quotes a banned after-death phrase that models echo into drafts`);
+    }
+  }
+  return problems;
+}
+
+test('the grief-safe voice: nobody who died is speaking, no medium claims, no price, grief-risk topics excluded, and no wording that blocks condolence answers', () => {
   const cfg = JSON.parse(fs.readFileSync(ROOT + 'search-loop.hh.config.json', 'utf8'));
+  const tmmCfg = JSON.parse(fs.readFileSync(ROOT + 'search-loop.config.json', 'utf8'));
   const v = cfg.voice.toLowerCase();
   assert.ok(v.includes('never claim or imply that anyone who died is really speaking'));
   assert.ok(v.includes('medium, psychic or spirit') && v.includes('never state a price'));
   assert.ok(v.includes('exclamation') && v.includes('no urgency'));
   const ex = JSON.stringify(cfg.find).toLowerCase();
   for (const w of ['suicide', 'overdose', 'psychic', 'medium']) assert.ok(ex.includes(w), w);
+  assert.deepEqual(checkVoiceForFriendTier([
+    { name: 'search-loop.hh.config.json', cfg },
+    { name: 'search-loop.config.json', cfg: tmmCfg },
+  ]), []);
+  assert.throws(() => checkVoiceForFriendTier([]), /Rule 0/);
+  assert.equal(
+    checkVoiceForFriendTier([{
+      name: 'search-loop.hh.config.json',
+      cfg: { voice: 'short sentences; never advice about grief; never say a card is a message from beyond' },
+    }]).length,
+    2,
+  );
 });
