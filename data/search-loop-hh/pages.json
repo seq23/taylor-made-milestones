@@ -855,7 +855,8 @@
       "checks": {},
       "extra_queries": [
         "how to sign off on a sympathy card for loss of father"
-      ]
+      ],
+      "indexnow_at": "2026-12-29"
     },
     {
       "slug": "how-to-sign-a-sympathy-card-without-saying-love",
@@ -898,7 +899,8 @@
           "after_hash": "c3578d9e610a95b72f1e3f62e0fa1b86adf6c7030566072c445fafed02929d2a"
         }
       ],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-29"
     }
   ],
   "dropped": [

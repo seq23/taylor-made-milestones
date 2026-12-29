@@ -3,11 +3,11 @@
   "week": "2026-W53",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-28T09:26:03.675Z",
-  "state": "slow",
+  "generated_at": "2026-12-29T09:26:09.915Z",
+  "state": "off",
   "published": 8,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
-  "pace": 2,
+  "pace": 0,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "ai_bot_hits": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
@@ -16,84 +16,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "words of encouragement for a friend who is grieving",
-      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "messages for a sympathy card",
-      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "things to do for a grieving friend",
-      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "message to a grieving friend",
-      "strengthen": "https://heavenlyhello.co/questions/how-to-help-a-grieving-friend/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "send a sympathy card by mail",
-      "strengthen": "https://heavenlyhello.co/questions/how-long-do-you-have-to-send-a-sympathy-card/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "message to put in a sympathy card",
-      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "mail a sympathy card",
-      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "signing sympathy card messages",
-      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "sympathy card messages coworker",
-      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "sympathy card messages for a coworkers loss",
-      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "message to write on funeral card",
-      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "signing a sympathy card for neighbors dad",
-      "strengthen": "https://heavenlyhello.co/questions/how-to-sign-sympathy-card-to-friend/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "note for a sympathy card",
-      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
     {
       "query": "how to offer support to someone grieving",
       "strengthen": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
@@ -426,13 +348,10 @@
     "why": "up from 30 to 33: Google impressions 45 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)"
   },
   "notes": [
-    "site config lowers the mode to slow",
+    "Search loop is switched off (mode=off)",
+    "site config lowers the mode to off",
     "not read: AI answer misses (Boss OS does not know heavenlyhello.co (HTTP 404)); could not tell this run",
-    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
-    "FIND api.bing.com: not read: unavailable after 3 failures (last http 204)",
-    "cap: up from 30 to 33: Google impressions 45 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)",
-    "BUILD distinct gate: 17 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "CHECK runs weekly in mode=slow; last ran 2026-12-25"
+    "BUILD skipped: mode=off"
   ],
   "lanes": {
     "ratio": {
@@ -477,5 +396,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52259535548"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52484580310"
 }
