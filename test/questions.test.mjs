@@ -122,12 +122,13 @@ test('buildIndex lists only folders with a title and a date, and reserved titles
   assert.ok(reservedFor('hh').includes('/first-christmas-without-a-loved-one'));
 });
 
-test('both sites use the friend tier at a slow pace, each caller has its own config and its own cron minute', () => {
+// Owner, 28 Dec 2026: Heavenly Hello's writer is off until Google lists its pages; Taylor Made stays slow.
+test('both sites use the friend tier, Taylor Made slow and Heavenly Hello off, each caller has its own config and its own cron minute', () => {
   const cron = [];
-  for (const [cfgFile, wf] of [['search-loop.config.json', 'search-loop.yml'], ['search-loop.hh.config.json', 'search-loop-hh.yml']]) {
+  for (const [cfgFile, wf, mode] of [['search-loop.config.json', 'search-loop.yml', 'slow'], ['search-loop.hh.config.json', 'search-loop-hh.yml', 'off']]) {
     const cfg = JSON.parse(fs.readFileSync(ROOT + cfgFile, 'utf8'));
     assert.equal(cfg.tier, 'friend', cfgFile);
-    assert.equal(cfg.mode, 'slow', cfgFile);
+    assert.equal(cfg.mode, mode, cfgFile);
     assert.ok(cfg.output.dir.startsWith('public/_q/'), cfgFile);
     const y = fs.readFileSync(ROOT + '.github/workflows/' + wf, 'utf8');
     assert.ok(y.includes(`config: ${cfgFile}`), wf);
