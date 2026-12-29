@@ -3,9 +3,9 @@
   "week": "2026-W53",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-28T08:28:41.971Z",
+  "generated_at": "2026-12-29T08:27:00.551Z",
   "state": "slow",
-  "published": 16,
+  "published": 18,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -16,66 +16,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "memorial gifts with pictures",
-      "strengthen": "https://taylormademilestones.com/memorial-blanket-with-pictures",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "funeral memorial gifts keepsakes",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "personalized memorial gifts keepsakes",
-      "strengthen": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "how to make a funeral program in google docs",
-      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "how to set up a memorial table at a funeral",
-      "strengthen": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
-      "matched_by": "high token overlap (0.80 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "what to put on a memory table at a funeral",
-      "strengthen": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "how to make a funeral program template",
-      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "custom memorial shirts near me",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "memorial funeral shirt designs",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-22"
-    },
-    {
-      "query": "memorial shirts for loved ones",
-      "strengthen": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-22"
-    },
     {
       "query": "custom made banners and signs for graduation",
       "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
@@ -387,20 +327,135 @@
       "strengthen": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
       "matched_by": "high token overlap (0.60 >= 0.5)",
       "at": "2026-12-28"
+    },
+    {
+      "query": "graveside memorial gifts",
+      "strengthen": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "how to write a memory for a funeral",
+      "strengthen": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "what to buy for a celebration of life",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "how to write a celebration of life",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "remembrance table for funeral",
+      "strengthen": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "memory table sign for funeral",
+      "strengthen": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life for mom speech",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life for my mother",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life songs for mom",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life poems for mom",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life quotes for mom",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life music for mom",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life eulogy for mom",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life mementos",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life decoration ideas for mom",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life table decoration ideas for mom",
+      "strengthen": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "graveside memorial service ideas",
+      "strengthen": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "funeral table set up",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "cemetery memorial ideas",
+      "strengthen": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
     }
   ],
   "cap": {
     "max_live_pages": 33,
-    "live": 28,
-    "room": 5,
+    "live": 31,
+    "room": 2,
     "why": "up from 30 to 33: Google impressions 39 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)"
   },
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
     "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
-    "cap: up from 30 to 33: Google impressions 39 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)",
-    "BUILD distinct gate: 25 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "FIND api.bing.com: not read: unavailable after 3 failures (last http 204)",
+    "BUILD distinct gate: 19 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
     "CHECK runs weekly in mode=slow; last ran 2026-12-25"
   ],
   "lanes": {
@@ -415,7 +470,7 @@
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 26,
+      "pages": 29,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -427,7 +482,7 @@
       "demand": 10
     },
     "weight_changes": [],
-    "competition": "ok: 15 top-10 read(s) via brave"
+    "competition": "ok: 5 top-10 read(s) via brave"
   },
   "ai_misses": {
     "read": "not read: no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)",
@@ -446,5 +501,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52256881988"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52481539875"
 }

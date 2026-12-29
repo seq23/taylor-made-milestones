@@ -2,7 +2,7 @@
   "schema": "search-loop-discovery-v1",
   "site": "taylormademilestones.com",
   "week": "2026-W53",
-  "generated_at": "2026-12-28T08:28:41.971Z",
+  "generated_at": "2026-12-29T08:27:00.551Z",
   "paid_calls": 0,
   "cost_usd": 0,
   "hosts": {
@@ -13,46 +13,46 @@
       "cost_usd": 0
     },
     "suggestqueries.google.com": {
-      "calls": 40,
-      "ok": 40,
+      "calls": 77,
+      "ok": 77,
       "failed": 0,
       "cost_usd": 0
     },
     "api.bing.com": {
-      "calls": 40,
-      "ok": 40,
-      "failed": 0,
+      "calls": 3,
+      "ok": 0,
+      "failed": 3,
       "cost_usd": 0
     },
     "api.search.brave.com": {
-      "calls": 15,
-      "ok": 15,
+      "calls": 5,
+      "ok": 5,
       "failed": 0,
       "cost_usd": 0
     }
   },
   "sources": {
-    "search_console": "ok: 4 rows",
+    "search_console": "ok: 8 rows",
     "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
     "easy_wins": "ok: 1 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
-    "api.bing.com": "ok",
-    "relevance_screen": "ok: kept 109 of 150 (free model)",
-    "top10": "ok: 15 top-10 read(s) via brave"
+    "api.bing.com": "not read: unavailable after 3 failures (last http 204)",
+    "relevance_screen": "ok: kept 44 of 64 (free model)",
+    "top10": "ok: 5 top-10 read(s) via brave"
   },
   "seeds": {
-    "planned": 772,
-    "asked": 40,
+    "planned": 800,
+    "asked": 77,
     "topics": 15,
     "topics_asked": 15,
     "priority_topics": 4,
-    "priority_targets": 25
+    "priority_targets": 1
   },
   "notes": [
-    "autocomplete stopped at its budget of 80 calls (40 of 772 planned questions asked)"
+    "autocomplete stopped at its budget of 80 calls (77 of 800 planned questions asked)"
   ],
-  "competition": "ok: 15 top-10 read(s) via brave",
+  "competition": "ok: 5 top-10 read(s) via brave",
   "comparison": {
     "pulled": "ok: 0 row(s)",
     "candidates": 0,
@@ -64,8 +64,8 @@
       "can_be_one": 2,
       "striking": 1
     },
-    "can_be_one": 20,
-    "striking": 89,
+    "can_be_one": 2,
+    "striking": 42,
     "weights": {
       "neighbour": 35,
       "unanswered": 30,
@@ -74,9 +74,9 @@
     }
   },
   "counts": {
-    "candidates": 310,
-    "targets": 109,
-    "strengthen_candidates": 15,
+    "candidates": 84,
+    "targets": 44,
+    "strengthen_candidates": 7,
     "dropped_shared_audience": 0
   }
 }

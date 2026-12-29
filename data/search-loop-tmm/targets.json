@@ -2,961 +2,39 @@
   "schema": "search-loop-targets-v1",
   "site": "taylormademilestones.com",
   "week": "2026-W53",
-  "generated_at": "2026-12-28T08:28:41.971Z",
+  "generated_at": "2026-12-29T08:27:00.551Z",
   "sources": {
-    "search_console": "ok: 4 rows",
+    "search_console": "ok: 8 rows",
     "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
     "easy_wins": "ok: 1 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
-    "api.bing.com": "ok",
-    "relevance_screen": "ok: kept 109 of 150 (free model)",
-    "top10": "ok: 15 top-10 read(s) via brave"
+    "api.bing.com": "not read: unavailable after 3 failures (last http 204)",
+    "relevance_screen": "ok: kept 44 of 64 (free model)",
+    "top10": "ok: 5 top-10 read(s) via brave"
   },
   "targets": [
     {
-      "query": "custom funeral program printing",
+      "query": "graveside memorial gifts",
       "variants": [],
       "signals": {
-        "words": 4,
+        "words": 3,
         "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "custom funeral programs memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 27.5
-      },
-      "score": 27.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "priority topic \"custom funeral programs memphis\" (find.priority_topics): built before other searches",
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "t shirts for memorial",
-      "variants": [
-        "memorial t shirts ideas"
-      ],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial t shirts with pictures",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom memorial t shirts",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial t shirt designs",
-      "variants": [
-        "memorial designs for t shirts",
-        "memorial t shirt design ideas",
-        "memorial t shirt design"
-      ],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial t shirt template",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial t shirt template free",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial t shirt design template",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memphis tennessee personalized gifts",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "priority": "memorial gifts memphis",
       "scores": {
-        "striking": 25,
+        "striking": 15,
         "can_be_one": 0
       },
-      "score": 25,
+      "score": 15,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "priority topic \"memorial gifts memphis\" (find.priority_topics): built before other searches",
         "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial blankets made with clothes",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial blankets made with pictures",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial blankets with pictures",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial blankets and throws",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "personalized memorial blankets with photos",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial blankets for deceased",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial blankets for funerals",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "personalized memorial blankets with hearts",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "photo blanket for memorial",
-      "variants": [
-        "memorial photo blanket ideas",
-        "memorial blankets with photo"
-      ],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "funeral memorial blanket with photo and name",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "best place to get memorial blanket made",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "woven memorial blankets with pictures",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "personalized memorial blankets with messages",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial blankets memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial blankets memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "t shirt printing in memphis tn",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial t shirts memphis",
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial t shirts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "funeral memorial gifts keepsakes",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial gifts memphis",
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial gifts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "personalized memorial gifts keepsakes",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "priority": "memorial gifts memphis",
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "priority topic \"memorial gifts memphis\" (find.priority_topics): built before other searches",
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "free veteran funeral program template",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.6,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "unanswered": {
-          "words": 5,
-          "covered": 0.4,
-          "parts_best_position": 2,
-          "parts_rows": 2
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 61
-      },
-      "score": 61,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "no site page answers this 5-word question, and the site holds its parts at position 2",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "how to make a funeral program in word",
-      "variants": [],
-      "signals": {
-        "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 45,
-        "can_be_one": 27.5
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)",
-        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
-      ]
-    },
-    {
-      "query": "free template for funeral program in pdf",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.6,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "unanswered": {
-          "words": 5,
-          "covered": 0.4,
-          "parts_best_position": 2,
-          "parts_rows": 2
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 61
-      },
-      "score": 61,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "no site page answers this 5-word question, and the site holds its parts at position 2",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "veteran funeral program template",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.08,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 2,
-            "exact_answer": 6
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 2 thin or old, 6 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 39.5
-      },
-      "score": 39.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0.08): 0 directories, 0 forums, 0 off-target national, 2 thin or old, 6 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "how to make a funeral program for free",
-      "variants": [
-        "how to make a funeral program free"
-      ],
-      "signals": {
-        "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 45,
-        "can_be_one": 27.5
-      },
-      "score": 45,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)",
-        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
-      ]
-    },
-    {
-      "query": "funeral program template pdf",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.08,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 1,
-            "exact_answer": 1
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 1 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 39.5
-      },
-      "score": 39.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0.08): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 1 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "program template for funeral service",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.08,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 1,
-            "exact_answer": 0
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 39.5
-      },
-      "score": 39.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0.08): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "canva funeral program template free",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.8,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 0
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 38
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)",
-        "can-be-#1 score 38 too (taken by the striking lane's turn)"
-      ]
-    },
-    {
-      "query": "funeral program editable template canva",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.8,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 0
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 38
-      },
-      "score": 38,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
-        "people search it (autocomplete or impressions)"
       ]
     },
     {
@@ -995,6 +73,7 @@
       },
       "score": 36.3,
       "kind": "new",
+      "screened": true,
       "lane": "can_be_one",
       "reasons": [
         "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
@@ -1003,347 +82,84 @@
       ]
     },
     {
-      "query": "canva funeral program template",
+      "query": "how to set up a memorial table at a funeral",
       "variants": [],
       "signals": {
-        "words": 4,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "create funeral program canva",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 1
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 36.3
-      },
-      "score": 36.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "template of funeral program",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 1
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 36.3
-      },
-      "score": 36.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 1 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "memorial service table ideas",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "canva funeral program booklet",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 6
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 6 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 36.3
-      },
-      "score": 36.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 6 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "canva funeral program design",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 36.3
-      },
-      "score": 36.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "celebration of life ideas for dad",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "canva funeral program bifold",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 2,
-            "exact_answer": 3
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 2 thin or old, 3 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 36.3
-      },
-      "score": 36.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 2 thin or old, 3 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "canva free funeral program",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0,
-          "counts": {
-            "results": 10,
-            "directories": 0,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 2
-          },
-          "reasons": [
-            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 36.3
-      },
-      "score": 36.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 2 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "celebration of life ideas for husband",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "does canva have funeral program templates",
-      "variants": [],
-      "signals": {
-        "words": 6,
+        "words": 10,
         "question": true,
         "google_suggest": true,
-        "neighbour": {
-          "sim": 0.6,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.08,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 13.2
+      },
+      "score": 30,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (13.2 < 15)"
+      ]
+    },
+    {
+      "query": "how to write a memory for a funeral",
+      "variants": [],
+      "signals": {
+        "words": 8,
+        "question": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.15,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 1
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 1 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 16
+      },
+      "score": 16,
+      "kind": "new",
+      "screened": true,
+      "lane": "can_be_one",
+      "reasons": [
+        "weak top 10 (0.15): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 1 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "what to put on a memory table at a funeral",
+      "variants": [],
+      "signals": {
+        "words": 10,
+        "question": true,
+        "google_suggest": true,
         "top10": {
           "provider": "brave",
           "weakness": 0,
@@ -1362,273 +178,15 @@
       },
       "scores": {
         "striking": 30,
-        "can_be_one": 31
-      },
-      "score": 31,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "create funeral program online with canva",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.6,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 31
-      },
-      "score": 31,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "celebration of life ideas for child",
-      "variants": [
-        "celebration of life ideas for a child"
-      ],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to make a funeral program in photoshop",
-      "variants": [],
-      "signals": {
-        "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 27.5
-      },
-      "score": 27.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "celebration of life ideas party",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to make a funeral program in publisher",
-      "variants": [],
-      "signals": {
-        "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 27.5
-      },
-      "score": 27.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "how to make a funeral program in powerpoint",
-      "variants": [],
-      "signals": {
-        "words": 8,
-        "question": true,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 27.5
-      },
-      "score": 27.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "funeral keepsakes near me",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to make a program for a funeral service",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": true,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 27.5
-      },
-      "score": 27.5,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"canva funeral program template\" (top 2 with 2 impressions)",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "memorial service table set up",
-      "variants": [
-        "how to set up a table for a memorial service"
-      ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to set up a memorial table at a funeral",
-      "variants": [],
-      "signals": {
-        "words": 10,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
         "can_be_one": 0
       },
       "score": 30,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "what to put on a memory table at a funeral",
-      "variants": [],
-      "signals": {
-        "words": 10,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
       ]
     },
     {
@@ -1638,7 +196,21 @@
         "words": 6,
         "question": true,
         "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
       },
       "scores": {
         "striking": 30,
@@ -1646,33 +218,15 @@
       },
       "score": 30,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
-        "autocomplete demand (google/bing)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 evidence too thin (0 < 15)"
       ]
     },
     {
-      "query": "how to make a funeral program in google docs",
-      "variants": [],
-      "signals": {
-        "words": 9,
-        "question": true,
-        "google_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 30,
-        "can_be_one": 0
-      },
-      "score": 30,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to make a funeral program online free",
+      "query": "what to buy for a celebration of life",
       "variants": [],
       "signals": {
         "words": 8,
@@ -1686,145 +240,61 @@
       },
       "score": 30,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "custom memorial shirts near me",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "quotes for memorial shirts",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial funeral shirt designs",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "memorial shirts for loved ones",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "graduation banners and signs",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom made banners and signs for graduation",
+      "query": "how to write a celebration of life",
       "variants": [],
       "signals": {
         "words": 7,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "question": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 25,
+        "striking": 30,
         "can_be_one": 0
       },
-      "score": 25,
+      "score": 30,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "senior graduation banner template",
+      "query": "what to include in a celebration of life program",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "canva funeral program template",
       "variants": [],
       "signals": {
         "words": 4,
         "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
@@ -1833,405 +303,7 @@
       },
       "score": 25,
       "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "graduation banners near me cheap",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "customized banners near me for graduation",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "personalized banners near me for graduation",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "online custom banners for graduation",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "graduation banner school pictures",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom graduation painted banners",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "banners to make and print for graduation",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "graduation banners with pictures",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "school graduation banner design",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "design and print banner for graduation",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom photo gifts near me",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom gifts made from photos",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom photo gifts ideas",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom gifts with pictures",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "gifts with custom images",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom gifts near me",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "print shops memphis tn",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "print shops in memphis",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "custom picture gift ideas",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
@@ -2252,6 +324,7 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
@@ -2272,26 +345,7 @@
       },
       "score": 25,
       "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "how to make memorial ribbons for funeral",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": true,
-        "bing_suggest": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
@@ -2312,6 +366,28 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "memorial service table ideas",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
@@ -2332,6 +408,7 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
@@ -2352,6 +429,28 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life ideas for dad",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
@@ -2372,19 +471,19 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "family reunion custom t shirts printing",
+      "query": "celebration of life ideas for husband",
       "variants": [],
       "signals": {
         "words": 6,
         "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
@@ -2393,19 +492,19 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "etsy family reunion t shirts",
+      "query": "celebration of life ideas pinterest",
       "variants": [],
       "signals": {
         "words": 5,
         "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
@@ -2414,170 +513,19 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "custom family reunion shirts",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "tee shirts for family reunion",
-      "variants": [
-        "family reunion tee shirt"
-      ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "family reunion t shirts designs for free",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "family reunion tee shirts designs",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "family reunion tee shirts cheap",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "family reunion designs for t shirts",
-      "variants": [
-        "family reunion t shirt design"
-      ],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "family reunion shirts with pictures",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "logo for family reunion t shirt",
+      "query": "celebration of life ideas for child",
       "variants": [],
       "signals": {
         "words": 6,
         "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
@@ -2586,19 +534,19 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "family reunion tree t shirts",
+      "query": "celebration of life ideas party",
       "variants": [],
       "signals": {
         "words": 5,
         "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
@@ -2607,55 +555,14 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "cheap family reunion t shirts",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "family reunion t shirts designs images",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "dog grave memorial ideas",
+      "query": "funeral keepsakes near me",
       "variants": [],
       "signals": {
         "words": 4,
@@ -2669,6 +576,280 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "remembrance table for funeral",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "memory table sign for funeral",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life for mom speech",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life for my mother",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life songs for mom",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life poems for mom",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life quotes for mom",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life music for mom",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life eulogy for mom",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life mementos",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life decoration ideas for mom",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "celebration of life table decoration ideas for mom",
+      "variants": [],
+      "signals": {
+        "words": 8,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "graveside memorial service ideas",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
@@ -2689,19 +870,19 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
       ]
     },
     {
-      "query": "memory t shirt blanket",
+      "query": "memorial service table set up",
       "variants": [],
       "signals": {
-        "words": 4,
+        "words": 5,
         "question": false,
-        "bing_suggest": true,
-        "local": true,
+        "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
@@ -2710,237 +891,312 @@
       },
       "score": 25,
       "kind": "new",
+      "screened": true,
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "cemetery memorial ideas",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "score": 15,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "funeral keepsake ideas",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "score": 15,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "memorial keepsakes ideas",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "score": 15,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "graveside funeral ideas",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "score": 15,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "funeral visitation ideas",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 0
+      },
+      "score": 15,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "graveside visitation ideas",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "gsc_position": 29,
+        "gsc_impressions": 1,
+        "gsc_page": "https://taylormademilestones.com/questions/gravesite-memorial-ideas/",
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 5.8,
+        "can_be_one": 0
+      },
+      "score": 5.8,
+      "kind": "new",
+      "screened": true,
+      "lane": "striking",
+      "reasons": [
+        "already ranks 29 in Search Console (1 impressions)"
       ]
     }
   ],
   "strengthen": [
     {
-      "query": "family reunion shirts with pictures",
-      "page": "/questions/family-reunion-t-shirts-near-me/",
-      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "family reunion designs for t shirts",
-      "page": "/questions/family-reunion-t-shirts-near-me/",
-      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "family reunion tee shirts cheap",
-      "page": "/questions/family-reunion-t-shirts-near-me/",
-      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
-      "score": 25,
+      "query": "cemetery memorial ideas",
+      "page": "/questions/graveside-memorial-ideas/",
+      "url": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
+      "score": 15,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
+      "at": "2026-12-29"
     },
     {
-      "query": "family reunion tee shirts designs",
-      "page": "/questions/family-reunion-t-shirts-near-me/",
-      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "family reunion t shirts designs for free",
-      "page": "/questions/family-reunion-t-shirts-near-me/",
-      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "tee shirts for family reunion",
-      "page": "/questions/family-reunion-t-shirts-near-me/",
-      "url": "https://taylormademilestones.com/questions/family-reunion-t-shirts-near-me/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "graduation banners and signs",
-      "page": "/questions/banners-printed-for-graduation/",
-      "url": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "quotes for memorial shirts",
-      "page": "/memorial-shirts-memphis",
-      "url": "https://taylormademilestones.com/memorial-shirts-memphis",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "memorial service table set up",
+      "query": "funeral table set up",
       "page": "/questions/how-to-set-up-a-memorial-table/",
       "url": "https://taylormademilestones.com/questions/how-to-set-up-a-memorial-table/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.80 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "canva funeral program template",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "canva funeral program template free",
-      "page": "/questions/free-veteran-funeral-program-template/",
-      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "create funeral program online with canva",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 31,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "does canva have funeral program templates",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 31,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "canva free funeral program",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 36.3,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "canva funeral program bifold",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 36.3,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "canva funeral program design",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 36.3,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "canva funeral program booklet",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 36.3,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "template of funeral program",
-      "page": "/questions/free-veteran-funeral-program-template/",
-      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
-      "score": 36.3,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "create funeral program canva",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 36.3,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "funeral program editable template canva",
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/",
-      "url": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
-      "score": 38,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "program template for funeral service",
-      "page": "/questions/free-veteran-funeral-program-template/",
-      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
-      "score": 39.5,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "funeral program template pdf",
-      "page": "/questions/free-veteran-funeral-program-template/",
-      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
-      "score": 39.5,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "veteran funeral program template",
-      "page": "/questions/free-veteran-funeral-program-template/",
-      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
-      "score": 39.5,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.80 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "free template for funeral program in pdf",
-      "page": "/questions/free-veteran-funeral-program-template/",
-      "url": "https://taylormademilestones.com/questions/free-veteran-funeral-program-template/",
-      "score": 61,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.5)",
-      "at": "2026-12-28"
-    },
-    {
-      "query": "memphis tennessee personalized gifts",
-      "page": "/questions/best-memphis-tenn-banners/",
-      "url": "https://taylormademilestones.com/questions/best-memphis-tenn-banners/",
       "score": 25,
       "from": "distinct-gate",
-      "matched_by": "high token overlap (0.57 >= 0.5)",
-      "at": "2026-12-28"
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "graveside memorial service ideas",
+      "page": "/questions/graveside-memorial-ideas/",
+      "url": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life table decoration ideas for mom",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life decoration ideas for mom",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life mementos",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life eulogy for mom",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life music for mom",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life quotes for mom",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life poems for mom",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life songs for mom",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life for my mother",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "celebration of life for mom speech",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "memory table sign for funeral",
+      "page": "/questions/memory-table-ideas-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "remembrance table for funeral",
+      "page": "/questions/memory-table-ideas-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "how to write a celebration of life",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "what to buy for a celebration of life",
+      "page": "/questions/celebration-of-life-ideas-for-mom/",
+      "url": "https://taylormademilestones.com/questions/celebration-of-life-ideas-for-mom/",
+      "score": 30,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "how to write a memory for a funeral",
+      "page": "/questions/memory-table-ideas-for-funeral/",
+      "url": "https://taylormademilestones.com/questions/memory-table-ideas-for-funeral/",
+      "score": 16,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2026-12-29"
+    },
+    {
+      "query": "graveside memorial gifts",
+      "page": "/questions/graveside-memorial-ideas/",
+      "url": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
+      "score": 15,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.5)",
+      "at": "2026-12-29"
     },
     {
       "query": "what to put on a memorial table",
@@ -2950,26 +1206,22 @@
       "signals": {
         "words": 7,
         "question": true,
-        "bing_suggest": true,
         "google_suggest": true
       },
       "scores": {
-        "striking": 45,
+        "striking": 30,
         "can_be_one": 0
       },
-      "score": 45,
+      "score": 30,
       "page": "/questions/what-to-put-on-a-memorial-table-at-a-wedding/"
     },
     {
       "query": "how to make a funeral program",
-      "variants": [
-        "how to make programs for a funeral"
-      ],
+      "variants": [],
       "signals": {
         "words": 6,
         "question": true,
         "google_suggest": true,
-        "bing_suggest": true,
         "neighbour": {
           "sim": 0.5,
           "of": "canva funeral program template",
@@ -2977,34 +1229,10 @@
         }
       },
       "scores": {
-        "striking": 45,
+        "striking": 30,
         "can_be_one": 27.5
       },
-      "score": 45,
-      "page": "/questions/how-to-make-a-funeral-program-in-canva/"
-    },
-    {
-      "query": "funeral program with canva",
-      "variants": [
-        "canva funeral programs",
-        "funeral program canva"
-      ],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "canva funeral program template",
-          "why": "top 2 with 2 impressions"
-        }
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 36.3
-      },
-      "score": 40,
+      "score": 30,
       "page": "/questions/how-to-make-a-funeral-program-in-canva/"
     },
     {
@@ -3013,63 +1241,14 @@
       "signals": {
         "words": 4,
         "question": false,
-        "google_suggest": true,
-        "bing_suggest": true
+        "google_suggest": true
       },
       "scores": {
-        "striking": 40,
+        "striking": 25,
         "can_be_one": 0
       },
-      "score": 40,
+      "score": 25,
       "page": "/questions/memorial-buttons-for-funeral-nearby/"
-    },
-    {
-      "query": "celebration of life ideas",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 0
-      },
-      "score": 40,
-      "page": "/questions/celebration-of-life-ideas-for-mom/"
-    },
-    {
-      "query": "graduation banners near me",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "page": "/questions/custom-banners-near-me-for-graduation/"
-    },
-    {
-      "query": "custom banner for graduation",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true,
-        "local": true
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "page": "/questions/custom-banners-near-me-for-graduation/"
     },
     {
       "query": "memorial buttons for funeral near me",
@@ -3087,103 +1266,21 @@
       "page": "/questions/memorial-buttons-for-funeral-nearby/"
     },
     {
-      "query": "family reunion t shirts",
-      "variants": [],
+      "query": "celebration of life ideas",
+      "variants": [
+        "what to do for a celebration of life"
+      ],
       "signals": {
         "words": 4,
         "question": false,
-        "bing_suggest": true,
-        "local": true
+        "google_suggest": true
       },
       "scores": {
         "striking": 25,
         "can_be_one": 0
       },
       "score": 25,
-      "page": "/questions/family-reunion-t-shirts-near-me/"
-    },
-    {
-      "query": "memorial ideas for funeral",
-      "variants": [
-        "what are memorials for funerals"
-      ],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "page": "/questions/custom-gifts-for-funeral/"
-    },
-    {
-      "query": "memorial table ideas for funeral",
-      "variants": [
-        "memorial table for funeral"
-      ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "page": "/questions/memory-table-ideas-for-funeral/"
-    },
-    {
-      "query": "ideas for a memorial table",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "page": "/questions/how-to-decorate-a-memorial-table/"
-    },
-    {
-      "query": "wedding memorial table ideas",
-      "variants": [
-        "memorial table for wedding",
-        "memorial table at wedding",
-        "memorial table ideas wedding"
-      ],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "page": "/questions/what-to-put-on-a-memorial-table-at-a-wedding/"
-    },
-    {
-      "query": "memorial set up ideas",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "bing_suggest": true
-      },
-      "scores": {
-        "striking": 20,
-        "can_be_one": 0
-      },
-      "score": 20,
-      "page": "/questions/how-to-set-up-a-memorial-table/"
+      "page": "/questions/celebration-of-life-ideas-for-mom/"
     },
     {
       "query": "grave memorial ideas",
@@ -3199,6 +1296,26 @@
       },
       "score": 15,
       "page": "/questions/pet-grave-memorial-ideas/"
+    },
+    {
+      "query": "canva funeral programs",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "canva funeral program template",
+          "why": "top 2 with 2 impressions"
+        }
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 36.3
+      },
+      "score": 15,
+      "page": "/questions/how-to-make-a-funeral-program-in-canva/"
     }
   ]
 }
