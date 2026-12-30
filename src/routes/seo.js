@@ -42,7 +42,7 @@ async function llms(ctx) {
   const asked = qs.length ? `\n\n## Questions\n${qs.map((q) => `- [${q.title}](${o}/questions/${q.slug}/)`).join('\n')}` : '';
   const guides = landingMeta(onCards(ctx) ? 'hh' : 'tmm').map((g) => `- [${g.title}](${o}${g.path})`).join('\n');
   if (onCards(ctx)) {
-    return plain(`# ${S.card_line_name}\n\n> Sympathy and remembrance cards written from the sender's own memories, printed and mailed by ${S.store_name}. The card is a gift from the sender, never the real words of the person who died.\n\n- Make a card: ${o}/\n- Price: ${money(Number(S.card_price_1))} per card plus Tennessee sales tax for Tennessee addresses; we mail it by USPS First-Class.\n- AI drafts the words from the memories the sender shares, and the sender edits and approves every word. The back of the card says it was written by the sender, imagining a conversation.\n\n## Guides\n${guides}${asked}\n`, 'text/plain');
+    return plain(`# ${S.card_line_name}\n\n> Sympathy and remembrance cards written from the sender's own memories, printed and mailed by ${S.store_name}. The card is a gift from the sender, never the real words of the person who died.\n\n- Make a card: ${o}/\n- Browse card designs: ${o}/card-designs\n- Price: ${money(Number(S.card_price_1))} per card plus Tennessee sales tax for Tennessee addresses; we mail it by USPS First-Class.\n- AI drafts the words from the memories the sender shares, and the sender edits and approves every word. The back of the card says it was written by the sender, imagining a conversation.\n\n## Guides\n${guides}${asked}\n`, 'text/plain');
   }
   const items = await browseItems(ctx.env);
   const list = items.filter((i) => i.kind !== 'quote').map((i) => `- [${i.name}](${o}/shop/${i.slug}): ${i.blurb}`).join('\n');
