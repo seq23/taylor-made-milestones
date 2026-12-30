@@ -3,9 +3,9 @@
   "week": "2026-W53",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-29T08:27:00.551Z",
+  "generated_at": "2026-12-30T08:26:43.590Z",
   "state": "slow",
-  "published": 18,
+  "published": 15,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -16,18 +16,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "custom made banners and signs for graduation",
-      "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-23"
-    },
-    {
-      "query": "graduation banners near me cheap",
-      "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-23"
-    },
     {
       "query": "customized banners near me for graduation",
       "strengthen": "https://taylormademilestones.com/questions/custom-banners-near-me-for-graduation/",
@@ -452,11 +440,9 @@
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
-    "FIND api.bing.com: not read: unavailable after 3 failures (last http 204)",
-    "BUILD distinct gate: 19 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
-    "CHECK runs weekly in mode=slow; last ran 2026-12-25"
+    "BUILD published 0 of quota 2: 0 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
+    "CHECK runs weekly in mode=slow; last ran 2026-12-25",
+    "IndexNow: 3 new page(s) not live yet; submitted when they answer 200"
   ],
   "lanes": {
     "ratio": {
@@ -500,6 +486,18 @@
     "confirmed": 0,
     "queued": []
   },
+  "zero_published": {
+    "runs": 1,
+    "since": "2026-12-30T08:26:43.590Z",
+    "quota": 2,
+    "reasons": [
+      {
+        "reason": "no search left to try: each was built, dropped recently or is off-language",
+        "count": 1
+      }
+    ],
+    "red": false
+  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52481539875"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52711664448"
 }
