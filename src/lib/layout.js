@@ -53,7 +53,7 @@ export function page(ctx, { title, body, theme = '', wide = false, admin = false
   const out = html`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${docTitle}</title>
+<title>${docTitle}</title>${!admin && !noindex && !heavenly && canonical === '/' && ctx.url?.hostname === 'taylormademilestones.com' && ctx.url.pathname === '/' ? raw('\n<meta name="business-profile-verification" content="J0ZQfjZNSgAzKL6s_FJJmQL5aStopardxbjVdEU2b0Q">') : ''}
 ${desc ? html`<meta name="description" content="${desc}">` : ''}
 <meta name="color-scheme" content="${heavenly ? 'light' : 'light dark'}">
 ${noindex || admin ? raw('<meta name="robots" content="noindex,nofollow">') : ''}

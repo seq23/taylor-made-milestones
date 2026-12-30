@@ -93,3 +93,22 @@ test('home: Organization JSON-LD with the name, site address, description and th
   assert.equal(o.url, 'https://taylormademilestones.com');
   assert.match(h, /<link rel="canonical" href="https:\/\/taylormademilestones\.com\/">/);
 });
+
+// Business Hub requires a public ownership proof on the verified domain's homepage only.
+test('Business Hub verification tag is exact and limited to the Taylor-Made homepage', async () => {
+  const env = await makeEnv(HOSTS);
+  const tag = '<meta name="business-profile-verification" content="J0ZQfjZNSgAzKL6s_FJJmQL5aStopardxbjVdEU2b0Q">';
+  const main = await req(env, 'GET', '/', { origin: 'https://taylormademilestones.com' });
+  assert.equal(main.status, 200);
+  const head = (await text(main)).split('</head>')[0];
+  assert.equal(head.split(tag).length - 1, 1);
+  for (const [origin, path] of [
+    ['https://heavenlyhello.co', '/'],
+    [SHOP, '/'],
+    ['https://taylormademilestones.com', '/shop/memorial-bundle'],
+    ['https://taylormademilestones.com', '/admin/login'],
+  ]) {
+    const h = await text(await req(env, 'GET', path, { origin }));
+    assert.doesNotMatch(h, /business-profile-verification/, origin + path);
+  }
+});
