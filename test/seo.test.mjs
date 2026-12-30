@@ -49,6 +49,12 @@ test('llms.txt states only facts from Settings and never mentions delivery we do
   assert.match(await text(await req(env, 'GET', '/llms.txt', { origin: SHOP })), /1 Test Lot/);
   const c = await text(await req(env, 'GET', '/llms.txt', { origin: 'https://heavenlyhello.co' }));
   assert.match(c, /First-Class/); assert.doesNotMatch(c, /memorial-bundle/);
+  // Readers can browse real designs before starting a card; the link is host-specific.
+  assert.ok(c.split('\n').includes('- Browse card designs: https://heavenlyhello.co/card-designs'));
+  assert.doesNotMatch(t, /card-designs/);
+  const gallery = await req(env, 'GET', '/card-designs', { origin: 'https://heavenlyhello.co' });
+  assert.equal(gallery.status, 200);
+  assert.match(await text(gallery), /rel="canonical" href="https:\/\/heavenlyhello\.co\/card-designs"/);
 });
 
 test('every response carries HSTS', async () => {
