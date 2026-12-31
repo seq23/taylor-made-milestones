@@ -1,5 +1,6 @@
 // The pricing ruling (pricing.md): rush only when faster than the turnaround, flat shipping by size class, tiers, add-ons,
 // the suggested-price calculator and the pay-later line. Dates are tested on the pure functions (the app's "today" is Central time).
+import { fileURLToPath } from 'node:url';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -115,6 +116,6 @@ test('settings numbers: dollars become cents, out-of-range and junk are refused,
 });
 
 test('generated seed files are current: build-seed --check passes for the catalog and the policies', () => {
-  const r = spawnSync('node', ['scripts/build-seed.mjs', '--check'], { encoding: 'utf8', cwd: new URL('..', import.meta.url).pathname });
+  const r = spawnSync('node', ['scripts/build-seed.mjs', '--check'], { encoding: 'utf8', cwd: fileURLToPath(new URL('..', import.meta.url)) });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });

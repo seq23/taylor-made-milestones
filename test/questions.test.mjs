@@ -1,5 +1,6 @@
 // Question pages from the search-loop engine (seq23/search-loop): served per host, fail closed, listed in the sitemap and llms.txt,
 // and the two configs and callers are set up the way her ruling says (friend tier, slow, own cron minute).
+import { fileURLToPath } from 'node:url';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ import { buildIndex, reservedFor } from '../scripts/search-loop-prep.mjs';
 after(disposeAll);
 const HH = 'https://heavenlyhello.co';
 const TMM = 'https://taylormademilestones.com';
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 const pageHtml = (title, { ld = true } = {}) => `<!doctype html><html lang="en"><head><title>${title}</title><meta content="A plain answer." name="description"/>` +
   (ld ? `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"${title}"}</script>` : '<script type="application/ld+json">{not json</script>') +

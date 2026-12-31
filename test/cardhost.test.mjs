@@ -1,4 +1,5 @@
 // The card line has its own address. Off a local host the menu and home page lead there; on localhost they stay on /cards so the preview works.
+import { fileURLToPath } from 'node:url';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -58,8 +59,8 @@ test('with no MAIN_HOST set, links on the card host stay relative (nothing point
 });
 
 test('no "Heaven Cards" placeholder text is left in src, seed, docs or scripts (only the guard constant)', () => {
-  const root = new URL('..', import.meta.url).pathname; const hits = [];
-  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(js|mjs|md|sql|json|toml|css|html)$/.test(f) && readFileSync(p, 'utf8').includes(CARD_LINE_PLACEHOLDER)) hits.push(p.replace(root, '')); } };
+  const root = fileURLToPath(new URL('..', import.meta.url)); const hits = [];
+  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(js|mjs|md|sql|json|toml|css|html)$/.test(f) && readFileSync(p, 'utf8').includes(CARD_LINE_PLACEHOLDER)) hits.push(p.replace(root, '').replaceAll('\\', '/')); } };
   for (const d of ['src', 'seed', 'docs', 'scripts', 'public']) walk(join(root, d));
   const allowed = ['src/lib/config.js', 'scripts/mutations.json'];
   assert.deepEqual(hits.filter((h) => !allowed.includes(h)), []);
