@@ -1,18 +1,18 @@
 {
-  "last_check": "2026-12-25",
+  "last_check": "2026-12-31",
   "history": [],
   "zero_published": {
     "since": "2026-12-30T08:26:43.590Z",
-    "runs": 1,
-    "last_at": "2026-12-30T08:26:43.590Z",
+    "runs": 2,
+    "last_at": "2026-12-31T08:26:00.970Z",
     "quota": 2,
     "drop_reasons": {
-      "no search left to try: each was built, dropped recently or is off-language": 1
+      "no search left to try: each was built, dropped recently or is off-language": 2
     },
     "reasons": [
       {
         "reason": "no search left to try: each was built, dropped recently or is off-language",
-        "count": 1
+        "count": 2
       }
     ]
   }

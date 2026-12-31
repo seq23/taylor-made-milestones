@@ -1335,7 +1335,8 @@
           "after_hash": "1a471619196da91e3121b575b546d92a1e76b8e795b639362fc50fb162916ad2"
         }
       ],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-31"
     },
     {
       "slug": "graveside-funeral-ideas",
@@ -1388,7 +1389,8 @@
         "b5 FAQ answer is 64 words (aim 40-60): \"Can you bring flowers to a graveside service?\"",
         "b5 FAQ answer is 63 words (aim 40-60): \"Do you need a printed program?\"",
         "b5 FAQ answer is 64 words (aim 40-60): \"What should go on a memory table?\""
-      ]
+      ],
+      "indexnow_at": "2026-12-31"
     },
     {
       "slug": "graveside-visitation-ideas",
@@ -1429,7 +1431,8 @@
           "after_hash": "5a3f93c553d0d7c9147e7f60919ec7d7f424739ca60a5f830b6ded8f486f5d47"
         }
       ],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-31"
     }
   ],
   "dropped": [
