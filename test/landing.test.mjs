@@ -171,3 +171,15 @@ test('a retired product is never where a shop page button goes: the next item on
   [, t] = await get(env, '/memorial-shirts-memphis', TMM);
   assert.deepEqual(btn(t), ['/custom', '/custom']);
 });
+
+test('every landing page button has words on it, on both sites', async () => {
+  const env = await hhEnv();
+  for (const [pages, origin] of [[HH_PAGES, HH], [TMM_PAGES, TMM]]) {
+    for (const p of pages) {
+      const [, t] = await get(env, `/${p.slug}`, origin);
+      const labels = [...t.matchAll(/<p class="lp-cta"><a class="btn" href="[^"]+">([^<]*)<\/a>/g)].map((m) => m[1].trim());
+      assert.equal(labels.length, 2, `${p.slug} buttons`);
+      for (const l of labels) assert.ok(l.length > 3 && l !== 'undefined', `${p.slug} has a blank button`);
+    }
+  }
+});
