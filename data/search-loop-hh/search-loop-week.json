@@ -3,9 +3,9 @@
   "week": "2026-W53",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2026-12-31T09:17:35.209Z",
+  "generated_at": "2027-01-01T09:17:31.737Z",
   "state": "off",
-  "published": 6,
+  "published": 4,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 0,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -16,18 +16,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "messages of sympathy for a friend",
-      "strengthen": "https://heavenlyhello.co/questions/simple-sympathy-card-messages-for-a-friend-who-lost/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-25"
-    },
-    {
-      "query": "nice message for sympathy card",
-      "strengthen": "https://heavenlyhello.co/questions/sympathy-card-for-a-coworker/",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-25"
-    },
     {
       "query": "what to say on the anniversary of a death of a child",
       "strengthen": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
@@ -300,5 +288,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52933888479"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/53114994524"
 }
