@@ -2,7 +2,7 @@
   "schema": "search-loop-discovery-v1",
   "site": "taylormademilestones.com",
   "week": "2026-W53",
-  "generated_at": "2026-12-29T08:27:00.551Z",
+  "generated_at": "2027-01-01T18:11:03.249Z",
   "paid_calls": 0,
   "cost_usd": 0,
   "hosts": {
@@ -25,34 +25,34 @@
       "cost_usd": 0
     },
     "api.search.brave.com": {
-      "calls": 5,
-      "ok": 5,
+      "calls": 15,
+      "ok": 15,
       "failed": 0,
       "cost_usd": 0
     }
   },
   "sources": {
-    "search_console": "ok: 8 rows",
+    "search_console": "ok: 10 rows",
     "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "not read: BING_WEBMASTER_API_KEY is not set",
     "easy_wins": "ok: 1 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
     "api.bing.com": "not read: unavailable after 3 failures (last http 204)",
-    "relevance_screen": "ok: kept 44 of 64 (free model)",
-    "top10": "ok: 5 top-10 read(s) via brave"
+    "relevance_screen": "ok: kept 97 of 150 (free model)",
+    "top10": "ok: 15 top-10 read(s) via brave"
   },
   "seeds": {
-    "planned": 800,
+    "planned": 1535,
     "asked": 77,
-    "topics": 15,
-    "topics_asked": 15,
+    "topics": 28,
+    "topics_asked": 28,
     "priority_topics": 4,
     "priority_targets": 1
   },
   "notes": [
-    "autocomplete stopped at its budget of 80 calls (77 of 800 planned questions asked)"
+    "autocomplete stopped at its budget of 80 calls (77 of 1535 planned questions asked)"
   ],
-  "competition": "ok: 5 top-10 read(s) via brave",
+  "competition": "ok: 15 top-10 read(s) via brave",
   "comparison": {
     "pulled": "ok: 0 row(s)",
     "candidates": 0,
@@ -64,8 +64,8 @@
       "can_be_one": 2,
       "striking": 1
     },
-    "can_be_one": 2,
-    "striking": 42,
+    "can_be_one": 8,
+    "striking": 89,
     "weights": {
       "neighbour": 35,
       "unanswered": 30,
@@ -74,9 +74,9 @@
     }
   },
   "counts": {
-    "candidates": 84,
-    "targets": 44,
-    "strengthen_candidates": 7,
+    "candidates": 178,
+    "targets": 97,
+    "strengthen_candidates": 8,
     "dropped_shared_audience": 0
   }
 }
