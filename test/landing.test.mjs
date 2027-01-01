@@ -157,3 +157,17 @@ test('the shop\u2019s old /cards picker moves to the card line for good; a draft
   assert.equal((await req(env, 'GET', '/cards/new?o=sympathy&d=', { origin: TMM })).status, 200);
   assert.equal((await req(env, 'GET', '/', { origin: HH })).status, 200);
 });
+
+test('a retired product is never where a shop page button goes: the next item on sale, else the custom form', async () => {
+  const env = await hhEnv();
+  const btn = (t) => [...t.matchAll(/<p class="lp-cta"><a class="btn" href="([^"]+)"/g)].map((m) => m[1].replace(/^https:\/\/[^/]+/, ''));
+  let [, t] = await get(env, '/memorial-shirts-memphis', TMM);
+  assert.deepEqual(btn(t), ['/shop/funeral-bulk-tees', '/shop/funeral-bulk-tees']);
+  await env.DB.prepare("UPDATE items SET active=0 WHERE slug IN ('funeral-bulk-tees','tribute-tee-hoodie')").run();
+  [, t] = await get(env, '/memorial-shirts-memphis', TMM);
+  assert.deepEqual(btn(t), ['/shop/faith-tees', '/shop/faith-tees']);
+  assert.ok(!t.includes('/shop/funeral-bulk-tees') && !t.includes('/shop/tribute-tee-hoodie'), 'no link to a retired item');
+  await env.DB.prepare('UPDATE items SET active=0').run();
+  [, t] = await get(env, '/memorial-shirts-memphis', TMM);
+  assert.deepEqual(btn(t), ['/custom', '/custom']);
+});

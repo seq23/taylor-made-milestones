@@ -231,12 +231,12 @@ export const TMM_PAGES = [
   tmm({
     slug: 'memorial-shirts-memphis',
     title: 'Memorial Shirts in Memphis | Taylor-Made Milestones',
-    meta: 'Custom memorial shirts and hoodies in Memphis: funeral bulk shirts, a tribute tee, how the proof works, and free pickup or flat-rate shipping.',
+    meta: 'Custom memorial shirts, sweatshirts and hoodies in Memphis, with your photo and words: how the proof works, and free pickup or flat-rate shipping.',
     h1: 'Memorial shirts in Memphis',
     answer: 'We make custom memorial shirts in Memphis for funerals, celebrations of life and family gatherings. You send a photo and the details, you see a proof first, and we do not print until you approve it. Pick up in Bartlett for free, or have it shipped for a flat rate.',
-    items: ['funeral-bulk-tees', 'tribute-tee-hoodie'], cta: { item: 'funeral-bulk-tees' }, ld: ['Article', 'FAQPage', 'Service'], serviceType: 'Custom memorial shirts',
+    items: ['funeral-bulk-tees', 'tribute-tee-hoodie', 'faith-tees', 'kids-tees-sweatshirts'], cta: { item: 'funeral-bulk-tees' }, ld: ['Article', 'FAQPage', 'Service'], serviceType: 'Custom memorial shirts',
     sections: [
-      { h: 'What can I order?', lead: 'Funeral shirts in bulk, or a single tribute tee or hoodie.', itemsTable: ['funeral-bulk-tees', 'tribute-tee-hoodie'] },
+      { h: 'What can I order?', lead: 'Tees, sweatshirts and hoodies for adults and kids, made with your photo and words.', itemsTable: ['funeral-bulk-tees', 'tribute-tee-hoodie', 'faith-tees', 'kids-tees-sweatshirts'] },
       { h: 'How does the proof work?', lead: 'You see the design first, and nothing prints until you say yes.', list: ['You choose a shirt and send a photo and the names or dates.', 'We send a proof to check.', 'You approve it, or ask for a change.', 'We make it and you pick it up or we ship it.'] },
       { h: 'How do I get my order?', lead: 'Free pickup in Bartlett, Tennessee, or flat-rate shipping.', p: ['Pickup is free at a public parking lot in Bartlett. Shipping is a flat rate shown at checkout. We do not deliver to funeral homes, so plan pickup or shipping to an address you control.'] },
     ],
@@ -250,12 +250,12 @@ export const TMM_PAGES = [
   tmm({
     slug: 'memorial-blanket-with-pictures',
     title: 'Memorial Blanket With Pictures | Taylor-Made Milestones',
-    meta: 'A memorial blanket with pictures of your loved one, made in Memphis: how it is made, what it costs, bundles for a service, and pickup or shipping.',
+    meta: 'A memorial blanket with pictures of your loved one, made in Memphis: how it is made, what it costs, and pickup or shipping.',
     h1: 'Memorial blanket with pictures, made in Memphis',
     answer: 'A memorial blanket is a soft blanket printed with photos of the person you lost, kept by the family as a keepsake. Ours are made in Memphis. You send the photos, you approve a proof, and we do not print until you say yes. Pick up in Bartlett or have it shipped.',
     items: ['memorial-blanket', 'memorial-bundle', 'memory-table-bundle'], cta: { item: 'memorial-blanket' }, ld: ['Article', 'FAQPage', 'Product', 'Service'], serviceType: 'Memorial blankets',
     sections: [
-      { h: 'What can I order?', lead: 'A single blanket, or a bundle for the service.', itemsTable: ['memorial-blanket', 'memorial-bundle', 'memory-table-bundle'] },
+      { h: 'What can I order?', lead: 'A soft throw printed with your photos and words.', itemsTable: ['memorial-blanket', 'memorial-bundle', 'memory-table-bundle'] },
       { h: 'What photos work best?', lead: 'Clear, bright photos, with the face visible.', p: ['You see a proof before anything is made, so you can say if a photo does not look right.'] },
       { h: 'How do I get it?', lead: 'Free pickup in Bartlett, or flat-rate shipping.', p: ['A blanket is large, so shipping is a flat rate shown at checkout. If you need something to send with a note to a grieving friend, see [what to send someone who is grieving](hh:/what-to-send-someone-who-is-grieving).'] },
     ],
