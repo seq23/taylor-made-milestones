@@ -113,7 +113,7 @@ test('a forged pending row is re-checked on Apply: a bad HH line, an unknown lin
   const ins = async (kind, target, field, old, val) => (await env.DB.prepare("INSERT INTO ask_changes(convo,kind,target,field,label,old_value,new_value,reason,created_at) VALUES('forged',?,?,?,?,?,?,'x','2026-12-19')").bind(kind, target, field, 'forged', old, val).run()).meta.last_row_id;
   const a = await ins('text', 'hh_lede', 'value', '', 'A real message from heaven');
   const b = await ins('text', 'settings_admin', 'value', '', 'x');
-  const item = await env.DB.prepare("SELECT id, photo_key FROM items WHERE slug='senior-banner'").first();
+  const item = await env.DB.prepare("SELECT id, photo_key FROM items WHERE slug='armbands'").first();
   const c = await ins('photo', String(item.id), 'photo', JSON.stringify({ photo_key: null, real_photo_key: null }), JSON.stringify({ photo_key: '../secret/key', real_photo_key: '../secret/key' }));
   await env.R2.put('product/seed-hand-made.png', png());
   const d = await ins('photo', String(item.id), 'photo', JSON.stringify({ photo_key: item.photo_key, real_photo_key: null }), JSON.stringify({ photo_key: 'product/seed-hand-made.png', real_photo_key: 'product/seed-hand-made.png' }));
@@ -187,12 +187,12 @@ test('a blank or oversized stored row never blanks or floods the page', async ()
 test('photo: upload on Home page is a suggestion; Apply sets both keys; Undo restores exactly the old pair and keeps both files', async () => {
   const env = await makeEnv(); const cookie = await login(env);
   const oldKey = K('A'); await env.R2.put(oldKey, png(), { httpMetadata: { contentType: 'image/png' } });
-  await env.DB.prepare("UPDATE items SET photo_key=?, real_photo_key=NULL WHERE slug='senior-banner'").bind(oldKey).run();
+  await env.DB.prepare("UPDATE items SET photo_key=?, real_photo_key=NULL WHERE slug='armbands'").bind(oldKey).run();
   const put = await req(env, 'POST', '/admin/homepage/photo', { cookie, form: photoForm('party', png()) });
   assert.equal(loc(put), '/admin/text#waiting');
   const [ch] = await pending(env);
   assert.equal(ch.kind, 'photo');
-  const it = () => env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='senior-banner'").first();
+  const it = () => env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='armbands'").first();
   assert.deepEqual(await it(), { photo_key: oldKey, real_photo_key: null }, 'site unchanged before Apply');
   const old = await req(env, 'GET', `/admin/text/photo/${ch.id}/old`, { cookie }); assert.equal(old.status, 200); assert.equal(old.headers.get('content-type'), 'image/png');
   const nw = await req(env, 'GET', `/admin/text/photo/${ch.id}/new`, { cookie }); assert.equal(nw.status, 200);
@@ -209,19 +209,19 @@ test('photo: upload on Home page is a suggestion; Apply sets both keys; Undo res
 test('photo Undo is refused (and the site left alone) when the old file is gone; a changed product makes the card stale', async () => {
   const env = await makeEnv(); const cookie = await login(env);
   const oldKey = K('B'); await env.R2.put(oldKey, png());
-  await env.DB.prepare("UPDATE items SET photo_key=? WHERE slug='senior-banner'").bind(oldKey).run();
+  await env.DB.prepare("UPDATE items SET photo_key=? WHERE slug='armbands'").bind(oldKey).run();
   await req(env, 'POST', '/admin/homepage/photo', { cookie, form: photoForm('party', png()) });
   const [ch] = await pending(env); await act(env, cookie, ch.id, 'apply');
-  const applied = await env.DB.prepare("SELECT photo_key FROM items WHERE slug='senior-banner'").first();
+  const applied = await env.DB.prepare("SELECT photo_key FROM items WHERE slug='armbands'").first();
   await env.R2.delete(oldKey);
   const t = await text(await act(env, cookie, ch.id, 'undo'));
   assert.match(t, /no longer stored|can.t be undone|missing/i);
-  assert.equal((await env.DB.prepare("SELECT photo_key FROM items WHERE slug='senior-banner'").first()).photo_key, applied.photo_key);
+  assert.equal((await env.DB.prepare("SELECT photo_key FROM items WHERE slug='armbands'").first()).photo_key, applied.photo_key);
   assert.equal((await env.DB.prepare('SELECT status FROM ask_changes WHERE id=?').bind(ch.id).first()).status, 'applied');
   // a second suggestion goes stale if the product's photo changes meanwhile
   await req(env, 'POST', '/admin/homepage/photo', { cookie, form: photoForm('party', png()) });
   const [c2] = await pending(env);
-  await env.DB.prepare("UPDATE items SET photo_key=? WHERE slug='senior-banner'").bind(K('C')).run();
+  await env.DB.prepare("UPDATE items SET photo_key=? WHERE slug='armbands'").bind(K('C')).run();
   assert.match(await text(await act(env, cookie, c2.id, 'apply')), /changed since|Not applied/i);
 });
 
@@ -249,7 +249,7 @@ test('discarding a photo suggestion deletes its own new file, but never a file a
   // forged: a suggestion whose "new" file is a product's live photo; discarding must not delete it
   const live = K('D'); await env.R2.put(live, png());
   await env.DB.prepare("UPDATE items SET photo_key=? WHERE slug='faith-tees'").bind(live).run();
-  const item = await env.DB.prepare("SELECT id FROM items WHERE slug='senior-banner'").first();
+  const item = await env.DB.prepare("SELECT id FROM items WHERE slug='armbands'").first();
   const id = (await env.DB.prepare("INSERT INTO ask_changes(convo,kind,target,field,label,old_value,new_value,reason,created_at) VALUES('x','photo',?, 'photo','l',?,?,'x','2026-12-19')").bind(String(item.id), JSON.stringify({ photo_key: null, real_photo_key: null }), JSON.stringify({ photo_key: live, real_photo_key: live })).run()).meta.last_row_id;
   await act(env, cookie, id, 'discard');
   assert.ok(await env.R2.get(live), 'a live product photo survives a discard');

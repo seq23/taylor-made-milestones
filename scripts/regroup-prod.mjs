@@ -3,12 +3,12 @@
 //   CFB=<Brittny-only wrangler wrapper> node scripts/regroup-prod.mjs         dry run: reads remote D1, prints every change, writes nothing
 //   CFB=... node scripts/regroup-prod.mjs --go                                  write (apply migration 0004 first: it adds categories.blurb)
 //
-// Touches ONLY `categories` (name, blurb, sort, active, market_high_cents; adds memorial-wear) and `items.category` / `items.sort`.
+// Touches ONLY `categories` (name, blurb, sort, active, market_high_cents; adds a missing group) and `items.category` / `items.sort`.
 // Never orders, customers, settings, photos or any row's deletion. A live product the layout does not know (one Brittny added) is
-// left where it is, except one sitting in the retired `cards` group, which moves to `party` so it does not vanish. If a read fails the
+// left where it is, except one sitting in a retired group, which moves where LEGACY_ANCHORS says so it does not vanish. If a read fails the
 // run stops. After writing it reads back and stops (exit 1) if any active product is left in a missing or retired group.
 import { execFileSync } from 'node:child_process';
-import { GROUPS, groupOf, itemSort } from '../src/lib/catalog-layout.js';
+import { GROUPS, LEGACY_ANCHORS, groupOf, itemSort } from '../src/lib/catalog-layout.js';
 
 const DB = 'taylor-made-milestones';
 const GO = process.argv.includes('--go');
@@ -41,7 +41,7 @@ export function plan(cats, items) {
   const unplaced = [];
   for (const it of items) {
     let cat = groupOf[it.slug]; let sort = itemSort[it.slug];
-    if (!cat) { if (it.category === 'cards') { cat = 'party'; sort = it.sort; } else { unplaced.push(it); continue; } }
+    if (!cat) { if (LEGACY_ANCHORS[it.category]) { cat = LEGACY_ANCHORS[it.category]; sort = it.sort; } else { unplaced.push(it); continue; } }
     if (it.category !== cat || (sort !== it.sort)) {
       log.push(`~ item ${it.slug}: ${it.category}/${it.sort}  ->  ${cat}/${sort}`);
       sql.push(`UPDATE items SET category=${q(cat)},sort=${sort} WHERE slug=${q(it.slug)}`);

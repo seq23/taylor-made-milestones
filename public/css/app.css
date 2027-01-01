@@ -3,7 +3,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.6 var(--font-body);min-height:100vh;display:flex;flex-direction:column}
 main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-12)}
 main.wide{max-width:1120px}
-h1,h2,h3{font-family:var(--font-display);font-weight:400;color:var(--ink);margin:0 0 var(--space-2);line-height:1.05;letter-spacing:-.005em}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;color:var(--ink);margin:0 0 var(--space-2);line-height:1.05;letter-spacing:-.005em}
 h1{font-size:36px} h2{font-size:28px;margin-top:var(--space-6)} h3{font-size:22px;line-height:1.15}
 .hero h1,.band h1,.band h2,.hero h2{color:var(--on-band)}
 p{margin:0 0 var(--space-4)}
@@ -34,6 +34,8 @@ footer.band a{color:var(--on-band);display:inline-block;line-height:44px} footer
 .hero-in{max-width:720px;margin:0 auto}
 .hero h1{font-size:clamp(30px,8vw,44px);line-height:1.05}
 .hero p{font-size:18px}
+.hero h1,.hero p.hero-sub{text-wrap:balance}
+.hero p.hero-sub{font-weight:600}.hero-sub span{white-space:nowrap}
 .hero .price{color:var(--pink);font-weight:800}
 .hero .gold-line{color:var(--pink)}
 .hero a.link{color:var(--on-band)}
@@ -154,17 +156,18 @@ pre.mail{white-space:pre-wrap;background:var(--surface);padding:12px;border-radi
 .words{white-space:pre-wrap;font:inherit;background:var(--surface);padding:var(--space-3);border-radius:12px}
 .narrow{max-width:420px}
 
-/* Menu: shop links are plain text, custom is the pink button, and the card line is a separate app: a light pill set apart by a rule. */
+/* Menu: shop links are plain text, and the card line is a separate app: a light pill that shows at every width. */
 .nav{align-items:center}
-.nav a.nav-cta{background:var(--pink);color:var(--on-pink);border-radius:var(--radius-md);padding:0 16px;margin-left:4px}
-.nav a.nav-cards{background:var(--ground);color:var(--ink);border-radius:var(--radius-pill);padding:4px 18px;margin-left:16px;position:relative;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;gap:2px}
-.nav a.nav-cards::before{content:"";position:absolute;left:-11px;top:8px;bottom:8px;width:1px;background:rgba(255,255,255,.35)}
-.nav-app-name{font:400 19px/1 var(--font-display)}
-.nav-app-sub{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-ink)}
-.nav a.nav-cards:hover{background:var(--pink-tint)}
-.nav a.nav-cards[aria-current=page]{text-decoration:none;box-shadow:0 0 0 2px var(--pink)}
-@media (max-width:719px){.top-in{flex-wrap:wrap}.nav{width:100%;justify-content:flex-start}.nav a.nav-cards{margin:0 0 6px;flex-direction:row;align-items:center;justify-content:space-between;border-radius:var(--radius-md);padding:8px 14px}.nav a.nav-cards::before{display:none}}
-@media (prefers-color-scheme:dark){.nav a.nav-cards{background:#fafafa;color:#0b0b0c}.nav-app-sub{color:#c8006b}}
+/* shop menu: a row on wide screens, a Menu button below 1280px */
+.nav-wide{flex-wrap:nowrap}.nav-wide a{white-space:nowrap}.nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.top .nav-menu{margin:0;padding:0;border:0}.nav-menu{display:none}.nav-menu summary{cursor:pointer;min-height:44px;width:fit-content;margin-left:auto;padding:0 18px;display:flex;align-items:center;border:1.5px solid currentColor;border-radius:var(--radius-md);font-weight:600;font-size:16px;list-style:none}
+.nav-menu summary::-webkit-details-marker{display:none}
+.top-shop{max-width:1280px}
+.top .nav-cards{background:#fafafa;color:#0b0b0c;border-radius:var(--radius-pill);padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none}
+.top .nav-cards:hover{background:#ffe3f0}
+@media (max-width:1279px){.top-in{flex-wrap:wrap}.top-shop .brand{margin-right:auto}.nav-wide{display:none}.nav-menu{display:block}.nav-menu[open]{width:100%}.nav-menu .nav{flex-direction:column;align-items:stretch;gap:0;padding:8px 0}.nav-menu .nav a{font-size:17px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.2)}}
+@media (max-width:420px){.top-shop{gap:8px}.top .nav-cards{padding:0 11px;font-size:14px}.nav-menu summary{padding:0 12px}}
+@media (max-width:380px){.top-shop{gap:6px;padding:8px 12px}.top-shop .logo{height:30px}.top .nav-cards{padding:0 9px;font-size:13px}.nav-menu summary{padding:0 9px;font-size:14px}}
 
 /* Catalogue: products sit in a grid of photo tiles. */
 .catalog{display:grid;gap:var(--space-4);grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--space-6)}
@@ -191,7 +194,7 @@ a.card.card-line:hover{border-color:var(--pink-ink)}
 main.wide > ol, main.wide > p:not(.see-all), main.wide > h2:not(.home-h){max-width:720px}
 /* Phones: a shorter header and hero, so the first products show sooner; hero buttons never touch. */
 .hero-in > .btn{margin:0 8px 12px 0}
-@media (max-width:719px){.top-in{padding:8px var(--space-4)}.nav a{min-height:44px;padding:8px 10px}.nav a.nav-cards{padding:6px 14px;min-height:44px}.hero{padding:var(--space-6) var(--space-4) 32px}.hero p{font-size:17px}}
+@media (max-width:719px){.top-in{padding:8px var(--space-4)}.hero{padding:var(--space-6) var(--space-4) 32px}.hero p{font-size:17px}}
 
 /* Honest picture caption: a computer-made sample says so */
 figure.pic{margin:0;display:block}
@@ -210,8 +213,8 @@ a.card.occ{padding:0;margin:0;overflow:hidden;display:flex;flex-direction:column
 .occ-body .blurb{font-size:14px;line-height:1.45;color:var(--ink-soft);margin:0}
 .occ-body .sample{padding:0}
 .occ-more{margin:auto 0 0;padding-top:6px;font-weight:700;min-height:44px;display:flex;align-items:center}
-@media (max-width:719px){.occ-collage{grid-column:1/-1}.occ-grid .occ-one:last-child:nth-child(odd){grid-column:1/-1}.occ-grid .occ-one:last-child:nth-child(odd) .occ-pics img,.occ-grid .occ-one:last-child:nth-child(odd) .occ-ph{aspect-ratio:16/10}}
-@media (min-width:720px){.occ-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.occ-collage{grid-column:span 3}.occ-one{grid-column:span 2}}
+.occ-collage{grid-column:1/-1}
+@media (min-width:720px){.occ-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.occ-4{grid-template-columns:repeat(4,1fr)}}
 .group-blurb{margin:0 0 var(--space-3);color:var(--ink-soft)}
 .chips{display:flex;flex-wrap:wrap}
 .chips .chip{min-height:44px;display:inline-flex;align-items:center;margin:0 4px 6px 0;text-decoration:none}
