@@ -98,14 +98,12 @@ ${aboutBlock(T)}${faqBlock(T)}`;
   return htmlResponse(page(ctx, { title: 'Memorial blankets, shirts and funeral programs in Memphis', fullTitle: 'Memorial blankets, shirts and funeral programs in Memphis | Taylor-Made Milestones', desc, canonical: '/', current: 'home', jsonld: org, lead, body, wide: true }));
 }
 
+// Seasons are tags on a product in the admin (they drive the Christmas order-by line). The shop page shows one "Every occasion" tab, not a tab per season.
 export const SEASONS = { christmas: 'Christmas', valentines: 'Valentine\u2019s Day', 'mothers-day': 'Mother\u2019s Day', graduation: 'Graduation', memorial: 'Memorial', thanksgiving: 'Thanksgiving', football: 'Football season' };
 async function shop(ctx) {
   const { S, env } = ctx;
-  const season = ctx.url.searchParams.get('season');
-  const { results: all } = await env.DB.prepare('SELECT * FROM items WHERE active=1 ORDER BY sort, id').all();
+  const { results } = await env.DB.prepare('SELECT * FROM items WHERE active=1 ORDER BY sort, id').all();
   const { results: cats } = await env.DB.prepare('SELECT * FROM categories WHERE active=1 ORDER BY sort, id').all();
-  const results = season && SEASONS[season] ? all.filter((i) => i.seasons.split(',').includes(season)) : all;
-  const chips = html`<p class="chips" aria-label="Show by season"><a class="chip${season ? '' : ' on'}" href="/shop">Everything</a>${Object.entries(SEASONS).filter(([k]) => all.some((i) => i.seasons.split(',').includes(k))).map(([k, label]) => html`<a class="chip${season === k ? ' on' : ''}" href="/shop?season=${k}">${label}</a>`)}</p>`;
   const sec = cats.map((c) => {
     const rows = results.filter((i) => i.category === c.slug);
     if (!rows.length) return '';
@@ -113,8 +111,8 @@ async function shop(ctx) {
     return html`${old}<h2 id="${c.slug}">${c.name}</h2>${c.blurb ? html`<p class="group-blurb">${c.blurb}</p>` : ''}<div class="catalog">${rows.map((i) => tile(S, i))}</div>`;
   });
   const groupChips = cats.filter((c) => results.some((i) => i.category === c.slug));
-  const jump = groupChips.length > 1 ? html`<p class="chips" aria-label="Jump to a group">${groupChips.map((c) => html`<a class="chip" href="#${c.slug}">${c.name}</a>`)}</p>` : '';
-  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', canonical: '/shop', desc: 'Made-to-order keepsakes: blankets, tumblers, magnets, programs and more.', wide: true, body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${jump}${chips}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
+  const jump = groupChips.length ? html`<p class="chips" aria-label="Jump to a group"><a class="chip on" href="/shop">Every occasion</a>${groupChips.map((c) => html`<a class="chip" href="#${c.slug}">${c.name}</a>`)}</p>` : '';
+  return htmlResponse(page(ctx, { title: 'Shop', current: 'shop', canonical: '/shop', desc: 'Made-to-order keepsakes: blankets, tumblers, magnets, programs and more.', wide: true, body: html`<h1>What we make</h1><p>Every order starts with the date you need it by. Don\u2019t see it? <a class="btn" href="/custom">Make something custom</a></p>${jump}${sec.some(Boolean) ? sec : html`<p>Nothing is listed under that yet. <a href="/shop">See everything</a>.</p>`}` }));
 }
 
 // One catalogue tile: photo, name, two-line blurb, price (or "Ask for a quote").
