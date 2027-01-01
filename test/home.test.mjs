@@ -361,3 +361,14 @@ test('checkout-health opens a real Stripe checkout and expires it; Stripe down o
     assert.equal(j.cards.ok, false); assert.equal(j.ok, false);
   } finally { globalThis.fetch = real; }
 });
+
+test('the shop page has one "Every occasion" tab and the groups, no season tabs; an old season link still shows everything', async () => {
+  const env = await makeEnv();
+  for (const path of ['/shop', '/shop?season=christmas']) {
+    const h = await text(await req(env, 'GET', path));
+    assert.equal((h.match(/>Every occasion<\/a>/g) || []).length, 1);
+    assert.ok(!h.includes('season='), 'no season tab');
+    for (const g of ['memorial', 'graduation', 'home', 'apparel', 'party']) assert.ok(h.includes(`class="chip" href="#${g}"`), g);
+    assert.ok(h.includes('/shop/memorial-buttons') && h.includes('/shop/armbands'), 'everything is listed');
+  }
+});
