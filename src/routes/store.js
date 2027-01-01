@@ -93,7 +93,7 @@ ${picks.length ? html`<h2>Popular right now</h2><div class="catalog">${picks.map
 </ol>
 <p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>
 ${aboutBlock(T)}${faqBlock(T)}`;
-  const desc = 'Custom funeral programs, memorial buttons, tribute tees, photo blankets and slates, plus senior banners and custom apparel. Pickup in Bartlett, TN or shipped. You approve a proof first.';
+  const desc = 'Custom funeral programs, memorial buttons, memorial shirts, photo blankets and slates, plus senior banners and custom apparel. Pickup in Bartlett, TN or shipped. You approve a proof first.';
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: S.store_name, url: siteOrigin(ctx), description: desc, areaServed: 'Greater Memphis Area, TN', address: { '@type': 'PostalAddress', addressLocality: 'Bartlett', addressRegion: 'TN', addressCountry: 'US' } };
   return htmlResponse(page(ctx, { title: 'Memorial blankets, shirts and funeral programs in Memphis', fullTitle: 'Memorial blankets, shirts and funeral programs in Memphis | Taylor-Made Milestones', desc, canonical: '/', current: 'home', jsonld: org, lead, body, wide: true }));
 }
@@ -142,7 +142,7 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const { S } = ctx; const cfg = item.config;
   const isQuote = item.kind !== 'checkout';
   const rushLine = S.rush_open === '1'
-    ? html`Rush is <b>open</b>: if you need it in fewer than ${item.lead_days} days, rush adds ${S.rush_pct}% (at least ${money(Number(S.rush_min_cents))}). A date that fits our normal ${item.lead_days} days costs nothing extra.`
+    ? html`Rush is <b>open</b>: if you need it in fewer than ${item.lead_days} calendar days, rush adds ${S.rush_pct}% (at least ${money(Number(S.rush_min_cents))}). A date that fits our normal ${item.lead_days} calendar days costs nothing extra.`
     : html`Rush is <b>closed</b> right now. Dates that are at least ${item.lead_days} days out are fine.`;
   // Turnaround and reply time are Brittny's words from Settings > Policy wording (tok_turnaround_*, tok_reply_hours), never typed here.
   const turn = String((item.heavy ? S.tok_turnaround_large : S.tok_turnaround_small) || '').trim(), replyH = String(S.tok_reply_hours || '').trim();

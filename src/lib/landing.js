@@ -108,7 +108,9 @@ export async function renderLanding(ctx, site, slug) {
   const o = hh ? (ctx.env.CARDS_HOST && !/^(localhost|127\.)/.test(ctx.url.hostname) ? `https://${ctx.env.CARDS_HOST}` : siteOrigin(ctx)) : siteOrigin(ctx);
   const url = `${o}/${p.slug}`;
   const facts = hh ? {} : await itemFacts(ctx.env, p.items || []);
-  const cta = hh ? `/cards/new?o=${ctaSlug(ctx, p)}` : L.shop(`/shop/${p.cta.item}`);
+  // A retired product must never be where the button goes: use the next one on the page still on sale, else the custom request form.
+  const ctaItem = hh ? '' : [p.cta.item, ...(p.items || [])].find((s) => facts[s]);
+  const cta = hh ? `/cards/new?o=${ctaSlug(ctx, p)}` : L.shop(ctaItem ? `/shop/${ctaItem}` : '/custom');
   const sections = p.sections.map((s) => s.itemsTable ? factsSection(ctx, s, facts) : sectionHtml(ctx, s));
   const season = p.season ? seasonLine(ctx, p.season) : '';
   const honesty = hh ? html`<p class="small lp-honest">The card is a gift from you, never their real words. The words are drafted with AI from the memories you share, and you edit every line. <a href="${L.shop('/ai')}">How we use AI</a>.</p>` : html`<p class="small lp-honest">You see a proof first. Nothing is printed until you check the names and dates and say yes.</p>`;
