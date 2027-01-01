@@ -3,16 +3,16 @@
   "history": [],
   "zero_published": {
     "since": "2026-12-30T08:26:43.590Z",
-    "runs": 2,
-    "last_at": "2026-12-31T08:26:00.970Z",
+    "runs": 3,
+    "last_at": "2027-01-01T08:26:15.246Z",
     "quota": 2,
     "drop_reasons": {
-      "no search left to try: each was built, dropped recently or is off-language": 2
+      "no search left to try: each was built, dropped recently or is off-language": 3
     },
     "reasons": [
       {
         "reason": "no search left to try: each was built, dropped recently or is off-language",
-        "count": 2
+        "count": 3
       }
     ]
   }

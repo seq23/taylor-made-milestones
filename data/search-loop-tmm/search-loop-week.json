@@ -3,9 +3,9 @@
   "week": "2026-W53",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2026-12-31T08:26:00.970Z",
+  "generated_at": "2027-01-01T08:26:15.246Z",
   "state": "slow",
-  "published": 12,
+  "published": 9,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -16,42 +16,6 @@
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "school graduation banner design",
-      "strengthen": "https://taylormademilestones.com/questions/high-school-graduation-banners/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-25"
-    },
-    {
-      "query": "design and print banner for graduation",
-      "strengthen": "https://taylormademilestones.com/questions/banners-printed-for-graduation/",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-25"
-    },
-    {
-      "query": "custom photo gifts near me",
-      "strengthen": "https://taylormademilestones.com/questions/memorial-gifts-near-me/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-25"
-    },
-    {
-      "query": "custom gifts made from photos",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-25"
-    },
-    {
-      "query": "custom photo gifts ideas",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-25"
-    },
-    {
-      "query": "custom gifts with pictures",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-25"
-    },
     {
       "query": "gifts with custom images",
       "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
@@ -393,7 +357,8 @@
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
     "BUILD published 0 of quota 2: 0 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued",
-    "NAMED STOP [ZERO_PUBLISHED] taylormademilestones.com: 0 of quota 2 published, run 2 in a row since 2026-12-30; top drop reasons: \"no search left to try: each was built, dropped recently or is off-language\" x2. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
+    "CHECK runs weekly in mode=slow; last ran 2026-12-31",
+    "NAMED STOP [ZERO_PUBLISHED] taylormademilestones.com: 0 of quota 2 published, run 3 in a row since 2026-12-30; top drop reasons: \"no search left to try: each was built, dropped recently or is off-language\" x3. Fix the top reason (the site config or the engine); the ledger of this run is committed and the next run retries."
   ],
   "lanes": {
     "ratio": {
@@ -438,17 +403,17 @@
     "queued": []
   },
   "zero_published": {
-    "runs": 2,
+    "runs": 3,
     "since": "2026-12-30T08:26:43.590Z",
     "quota": 2,
     "reasons": [
       {
         "reason": "no search left to try: each was built, dropped recently or is off-language",
-        "count": 2
+        "count": 3
       }
     ],
     "red": true
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/52931148177"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/53112924515"
 }
