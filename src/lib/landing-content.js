@@ -234,7 +234,7 @@ export const TMM_PAGES = [
     meta: 'Custom memorial shirts, sweatshirts and hoodies in Memphis, with your photo and words: how the proof works, and free pickup or flat-rate shipping.',
     h1: 'Memorial shirts in Memphis',
     answer: 'We make custom memorial shirts in Memphis for funerals, celebrations of life and family gatherings. You send a photo and the details, you see a proof first, and we do not print until you approve it. Pick up in Bartlett for free, or have it shipped for a flat rate.',
-    items: ['funeral-bulk-tees', 'tribute-tee-hoodie', 'faith-tees', 'kids-tees-sweatshirts'], cta: { item: 'funeral-bulk-tees' }, ld: ['Article', 'FAQPage', 'Service'], serviceType: 'Custom memorial shirts',
+    items: ['funeral-bulk-tees', 'tribute-tee-hoodie', 'faith-tees', 'kids-tees-sweatshirts'], cta: { item: 'funeral-bulk-tees' }, ctaLabel: 'Order memorial shirts', ld: ['Article', 'FAQPage', 'Service'], serviceType: 'Custom memorial shirts',
     sections: [
       { h: 'What can I order?', lead: 'Tees, sweatshirts and hoodies for adults and kids, made with your photo and words.', itemsTable: ['funeral-bulk-tees', 'tribute-tee-hoodie', 'faith-tees', 'kids-tees-sweatshirts'] },
       { h: 'How does the proof work?', lead: 'You see the design first, and nothing prints until you say yes.', list: ['You choose a shirt and send a photo and the names or dates.', 'We send a proof to check.', 'You approve it, or ask for a change.', 'We make it and you pick it up or we ship it.'] },
@@ -253,7 +253,7 @@ export const TMM_PAGES = [
     meta: 'A memorial blanket with pictures of your loved one, made in Memphis: how it is made, what it costs, and pickup or shipping.',
     h1: 'Memorial blanket with pictures, made in Memphis',
     answer: 'A memorial blanket is a soft blanket printed with photos of the person you lost, kept by the family as a keepsake. Ours are made in Memphis. You send the photos, you approve a proof, and we do not print until you say yes. Pick up in Bartlett or have it shipped.',
-    items: ['memorial-blanket', 'memorial-bundle', 'memory-table-bundle'], cta: { item: 'memorial-blanket' }, ld: ['Article', 'FAQPage', 'Product', 'Service'], serviceType: 'Memorial blankets',
+    items: ['memorial-blanket', 'memorial-bundle', 'memory-table-bundle'], cta: { item: 'memorial-blanket' }, ctaLabel: 'Order a memorial blanket', ld: ['Article', 'FAQPage', 'Product', 'Service'], serviceType: 'Memorial blankets',
     sections: [
       { h: 'What can I order?', lead: 'A soft throw printed with your photos and words.', itemsTable: ['memorial-blanket', 'memorial-bundle', 'memory-table-bundle'] },
       { h: 'What photos work best?', lead: 'Clear, bright photos, with the face visible.', p: ['You see a proof before anything is made, so you can say if a photo does not look right.'] },
@@ -272,7 +272,7 @@ export const TMM_PAGES = [
     meta: 'Custom funeral programs in Memphis: designed with your photos and order of service, proofed before printing, with pickup in Bartlett or flat shipping.',
     h1: 'Funeral programs in Memphis',
     answer: 'We design and print funeral programs in Memphis with your photos, the order of service and the names. Programs are quoted for your date and count. You see a proof first and nothing is printed until you approve it. Pick up in Bartlett, or have them shipped.',
-    items: ['funeral-programs'], cta: { item: 'funeral-programs' }, ld: ['Article', 'FAQPage', 'Service'], serviceType: 'Funeral programs',
+    items: ['funeral-programs'], cta: { item: 'funeral-programs' }, ctaLabel: 'Ask for a program quote', ld: ['Article', 'FAQPage', 'Service'], serviceType: 'Funeral programs',
     sections: [
       { h: 'How are funeral programs priced?', lead: 'They are quoted for your date and how many you need.', itemsTable: ['funeral-programs'] },
       { h: 'What do you need from me?', lead: 'The names and dates, the order of service, and the best photos you have.', list: ['The full name and the dates.', 'The order of service, or the funeral home\u2019s version.', 'One to three photos.', 'How many programs, and the date of the service.'] },

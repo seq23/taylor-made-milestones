@@ -111,6 +111,7 @@ export async function renderLanding(ctx, site, slug) {
   // A retired product must never be where the button goes: use the next one on the page still on sale, else the custom request form.
   const ctaItem = hh ? '' : [p.cta.item, ...(p.items || [])].find((s) => facts[s]);
   const cta = hh ? `/cards/new?o=${ctaSlug(ctx, p)}` : L.shop(ctaItem ? `/shop/${ctaItem}` : '/custom');
+  const ctaLabel = hh || ctaItem ? p.ctaLabel : 'Tell us what you need';
   const sections = p.sections.map((s) => s.itemsTable ? factsSection(ctx, s, facts) : sectionHtml(ctx, s));
   const season = p.season ? seasonLine(ctx, p.season) : '';
   const honesty = hh ? html`<p class="small lp-honest">The card is a gift from you, never their real words. The words are drafted with AI from the memories you share, and you edit every line. <a href="${L.shop('/ai')}">How we use AI</a>.</p>` : html`<p class="small lp-honest">You see a proof first. Nothing is printed until you check the names and dates and say yes.</p>`;
@@ -119,13 +120,13 @@ export async function renderLanding(ctx, site, slug) {
 <p class="hh-kicker">${p.kicker}</p>
 <h1>${p.h1}</h1>
 <p class="lp-answer">${inline(ctx, p.answer)}</p>
-<p class="lp-cta"><a class="btn" href="${cta}">${p.ctaLabel}</a></p>
+<p class="lp-cta"><a class="btn" href="${cta}">${ctaLabel}</a></p>
 ${honesty}
 ${season ? html`<p class="small">${season}</p>` : ''}
 ${sections}
 ${sampleHtml(p)}
 <section><h2>Questions people ask</h2>${p.faq.map(([q, a]) => html`<h3>${q}</h3><p>${inline(ctx, a)}</p>`)}</section>
-<p class="lp-cta"><a class="btn" href="${cta}">${p.ctaLabel}</a></p>
+<p class="lp-cta"><a class="btn" href="${cta}">${ctaLabel}</a></p>
 ${honesty}
 ${related.length ? html`<nav class="lp-related" aria-label="More to read"><h2>More to read</h2><ul>${related.map((r) => html`<li><a href="/${r.slug}">${r.h1}</a></li>`)}</ul></nav>` : ''}
 <p class="small lp-by">Written by ${AUTHOR}, ${S.store_name}. Published ${longDate(p.published)}. Updated ${longDate(p.updated)}.</p>
