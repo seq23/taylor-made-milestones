@@ -16,7 +16,8 @@ The website for Taylor-Made Milestones (taylormademilestones.com) and its card l
 - No personal emails, home addresses or account ids in code or docs.
 - Work on a branch; `npm test` must pass before merging. Never weaken a test to make it pass.
 - Database migrations are **additive only** (new tables, columns, indexes). Never change or delete live records with SQL; live data changes go through the admin.
-- Deploys (`npx wrangler deploy`), `--remote` database commands, Stripe changes and secret changes need the owner's yes, and are done from the owner's own Cloudflare login.
+- **How publishing works (since 1 Jan 2027):** Cloudflare builds the live site from `main` in the owner's own copy (fork) of this repo, `btaylormadeco/taylor-made-milestones`. Merging here does not publish by itself: use **Sync fork** on the copy and Cloudflare runs `npx wrangler deploy`. Nobody needs to sign in to Cloudflare for that. Database migrations are not run by it.
+- Manual deploys (`npx wrangler deploy`), `--remote` database commands, Stripe changes and secret changes need the owner's yes, and are done from the owner's own Cloudflare login.
 - Never set `ALLOW_TEST_CHECKOUT` in production.
 - Never hard-code prices; they come from Settings.
 - After a deploy, check both sites, a product page and that checkout opens a Stripe page (see the skill or `scripts/launch-check.mjs --remote`).
