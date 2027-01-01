@@ -3,6 +3,7 @@ import { clarityIdFor, clarityMaskPath } from './clarity.js';
 import { POLICY_PAGES } from "./policies.js";
 import { bannerOccasion, pretty } from './dates.js';
 import { isLocalHost } from './payments.js';
+import { GROUPS } from './catalog-layout.js';
 
 // Where links go. The card line has its own address (card_line_domain). Off a local host that address is where the card links lead;
 // on localhost they stay on /cards so the preview works. When a page is served on the card line's own host, links back to the shop
@@ -42,11 +43,15 @@ export function page(ctx, { title, body, theme = '', wide = false, admin = false
   const S = ctx.S;
   const L = hostLinks(ctx);
   const heavenly = theme === 'heavenly' && !admin;
-  const nav = admin ? '' : html`<nav class="nav" aria-label="Main">
-      <a href="${L.shop('/shop')}"${current === 'shop' ? raw(' aria-current="page"') : ''}>Shop</a>
-      <a href="${L.shop('/contact')}"${current === 'contact' ? raw(' aria-current="page"') : ''}>Contact</a>
-      <a class="nav-cta" href="${L.shop('/custom')}"${current === 'custom' ? raw(' aria-current="page"') : ''}>Make Something Custom</a>
-      <a class="nav-cards" href="${L.cards}"${current === 'cards' ? raw(' aria-current="page"') : ''}><span class="nav-app-name">${S.card_line_short}</span><span class="nav-app-sub">Cards app ${raw('&#8599;')}</span></a></nav>`;
+  // The shop menu: the page links plus the active product groups, in shop order. Wide screens show it in a row; phones get a Menu button. The card line's button is always showing.
+  const at = (key) => (current === key ? raw(' aria-current="page"') : '');
+  const links = admin ? '' : html`<a href="${L.shop('/')}"${at('home')}>Home</a>
+      <a href="${L.shop('/shop')}"${at('shop')}>Shop All</a>
+      ${GROUPS.filter((g) => g.active).map((g) => html`<a href="${L.shop('/shop#' + g.slug)}">${g.name}</a>`)}
+      <a href="${L.shop('/contact')}"${at('contact')}>Contact Us</a>`;
+  const nav = admin ? '' : html`<nav class="nav nav-wide" aria-label="Main">${links}</nav>
+  <a class="nav-cards" href="${L.cards}"${at('cards')}>${S.card_line_short} ${raw('<span aria-hidden="true">&#8599;</span>')}</a>
+  <details class="nav-menu"><summary>Menu</summary><nav class="nav" aria-label="Main menu">${links}</nav></details>`;
   const clarityId = admin ? '' : clarityIdFor(ctx.url);
   const preview = ctx.preview
     ? html`<div class="preview-flag">Local preview. Every order here is a TEST: nothing is charged.</div>` : '';
@@ -64,7 +69,7 @@ ${raw(heavenly ? '<link rel="icon" href="/img/logo/hh-icon.svg" type="image/svg+
 </head><body${heavenly ? raw(' class="heavenly"') : admin ? raw(` class="admin side-${side === 'hh' ? 'hh' : side === 'shop' ? 'shop' : 'tmm'}"`) : ''}>
 <a class="skip" href="#main">Skip to the page</a>
 ${preview}
-${heavenly ? heavenHeader(S, L) : html`<header class="top"><div class="top-in">
+${heavenly ? heavenHeader(S, L) : html`<header class="top"><div class="top-in${admin ? '' : ' top-shop'}">
   <a class="brand" href="${admin ? '/admin' : L.shop('/')}" aria-label="${S.store_name}${admin ? ' admin' : ' home'}">${admin && side === 'hh' ? html`<img class="hh-logo" src="/img/logo/hh-wordmark.svg" alt="" width="143" height="40">` : html`<img class="logo" src="/img/logo/tmm-horizontal-on-dark.svg" alt="" width="146" height="44">`}</a>${nav}
 </div></header>`}
 ${lead}
@@ -72,6 +77,7 @@ ${lead}
 ${heavenly ? heavenFooter(S, L) : html`<footer class="band"><div class="in">
   <p><b>${S.store_name}</b>. ${S.business_tagline}</p>
   <p>${raw(POLICY_PAGES.map((p) => `<a href="${esc(L.shop(p.path))}">${esc(p.label)}</a>`).join(' · '))} · <a href="${L.shop('/contact')}">Contact</a> · <a href="/order/find">Find my order</a></p>
+  <p><a href="${L.shop('/custom')}">Make Something Custom</a></p>
   <p class="small on-band">${S.card_line_name} is a line of cards by ${S.store_name}.</p>
 </div></footer>`}
 ${raw((admin || scripts.includes('/js/upload.js') ? ['/js/heic.js', ...scripts] : scripts).map((s) => `<script src="${esc(s)}" defer></script>`).join(''))}${!admin && clarityId ? raw(`<script src="/js/clarity.js" data-clarity-id="${esc(clarityId)}" defer></script>`) : ''}

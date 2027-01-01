@@ -1,7 +1,7 @@
 /* THE ONE PLACE fonts are declared. To swap the heading font: change the file below and --font-display in tokens.css.
-   Self-hosted (our strict CSP allows no outside font host). Sources: Google Fonts, DM Serif Display and Figtree (both SIL OFL).
-   DM Serif Display ships ONE weight (400) and is already heavy: never set font-weight 700 on it, browsers fake-bold it. */
-@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/dm-serif-display-400.woff2) format('woff2');}
+   Self-hosted (our strict CSP allows no outside font host). Sources: Google Fonts, Cormorant Garamond and Figtree (both SIL OFL).
+   'Shop Serif' is Cormorant Garamond, the same file the card line uses, drawn 14% larger because its letters run small; headings use weight 600. */
+@font-face{font-family:'Shop Serif';font-style:normal;font-weight:500 700;font-display:swap;size-adjust:114%;src:url(/fonts/cormorant-garamond-var.woff2) format('woff2');}
 @font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/figtree-var.woff2) format('woff2');}
 /* Heavenly Hello (the card line) heading font: Cormorant Garamond, variable weight, Google Fonts, SIL OFL, latin subset. Used only by heavenly.css. It is declared as 'Heavenly Serif' (not its own name) so the printed-card pages, which name Cormorant Garamond themselves, are not changed. */
 @font-face{font-family:'Heavenly Serif';font-style:normal;font-weight:500 700;font-display:swap;src:url(/fonts/cormorant-garamond-var.woff2) format('woff2');}

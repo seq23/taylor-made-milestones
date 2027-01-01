@@ -22,25 +22,38 @@ test('layout: every seed product sits in an active group, none ungrouped, and no
   const live = new Set(cats.filter((c) => c.active).map((c) => c.slug));
   for (const i of items) assert.ok(live.has(i.category), `${i.slug} is in ${i.category}, which is not an active group`);
   for (const c of live) assert.ok(items.some((i) => i.category === c), `active group ${c} is empty`);
-  assert.equal(cats.find((c) => c.slug === 'cards').active, 0, 'cards is switched off, not deleted');
-  assert.deepEqual(Object.fromEntries(GROUPS.map((g) => [g.slug, items.filter((i) => i.category === g.slug).length])), { memorial: 18, 'memorial-wear': 6, party: 6, apparel: 5, home: 15, cards: 0 });
+  for (const s of ['cards', 'memorial-wear']) assert.equal(cats.find((c) => c.slug === s).active, 0, `${s} is switched off, not deleted`);
+  assert.deepEqual(Object.fromEntries(GROUPS.map((g) => [g.slug, items.filter((i) => i.category === g.slug).length])), { memorial: 24, graduation: 2, home: 15, apparel: 5, party: 4, 'memorial-wear': 0, cards: 0 });
   for (const it of catalogItems) assert.ok(groupOf[it.slug], `${it.slug} is not placed by the layout`);
 });
 
-test('shop: a memorial-wear section holds the buttons and tees, groups have jump chips and blurbs, cards is not a group', async () => {
+test('shop: the five groups are in order with jump chips and blurbs, memorial holds the buttons and tees, old group links still land', async () => {
   const env = await makeEnv();
   const [, h] = await get(env, '/shop');
-  const sec = h.slice(h.indexOf('id="memorial-wear"'), h.indexOf('id="party"'));
-  assert.ok(sec.includes('/shop/memorial-buttons') && sec.includes('/shop/funeral-bulk-tees'), 'buttons and tees under memorial-wear');
-  assert.ok(!sec.includes('/shop/memorial-blanket'));
+  const sec = h.slice(h.indexOf('<h2 id="memorial"'), h.indexOf('<h2 id="graduation"'));
+  assert.ok(sec.includes('/shop/memorial-buttons') && sec.includes('/shop/funeral-bulk-tees'), 'buttons and tees under memorial');
+  assert.ok(sec.includes('/shop/memorial-blanket') && !sec.includes('/shop/senior-banner'));
+  assert.deepEqual([...h.matchAll(/<h2 id="[a-z-]+">([^<]+)<\/h2>/g)].map((m) => m[1]), ['Memorial Keepsakes', 'Graduation', 'Personalized Gifts', 'Custom Apparel', 'Celebrations']);
   const chips = h.match(/<p class="chips" aria-label="Jump to a group">[\s\S]*?<\/p>/)[0];
   for (const g of GROUPS.filter((x) => x.active)) assert.ok(chips.includes(`href="#${g.slug}"`), `chip for ${g.slug}`);
   assert.ok(!chips.includes('#cards') && !chips.includes('>Cards<'), 'no Cards chip');
-  assert.match(h, /<h2 id="memorial">Memorial keepsakes<\/h2><p class="group-blurb">Programs, tables, slates/);
+  assert.match(h, /<h2 id="memorial">Memorial Keepsakes<\/h2><p class="group-blurb">Programs, tables, slates/);
   assert.ok(h.includes('<span id="cards"></span><h2 id="party">'), 'old #cards link lands at the party group');
+  assert.ok(h.includes('<span id="memorial-wear"></span><h2 id="memorial">'), 'old #memorial-wear link lands at the memorial group');
 });
 
-test('home: both memorial tiles show 4 photos, three single tiles, new hero, text-Brittny link, popular four, no service band', async () => {
+test('menu: Home, Shop All, the five groups and Contact Us, in that order; the cards app button is at the top and custom orders are in the footer', async () => {
+  const env = await makeEnv();
+  const [, h] = await get(env, '/shop');
+  const menus = [...h.matchAll(/<nav class="nav[^>]*>([\s\S]*?)<\/nav>/g)].map((m) => [...m[1].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((x) => [x[1], x[2]]));
+  const want = [['/', 'Home'], ['/shop', 'Shop All'], ['/shop#memorial', 'Memorial Keepsakes'], ['/shop#graduation', 'Graduation'], ['/shop#home', 'Personalized Gifts'], ['/shop#apparel', 'Custom Apparel'], ['/shop#party', 'Celebrations'], ['/contact', 'Contact Us']];
+  assert.deepEqual(menus, [want, want], 'the wide row and the phone menu are the same');
+  for (const [href] of want.filter(([x]) => x.includes('#'))) assert.ok(h.includes(`<h2 id="${href.split('#')[1]}">`), `${href} has somewhere to land`);
+  const foot = h.slice(h.indexOf('<footer')); assert.ok(foot.includes('href="/custom"'));
+  assert.ok(h.slice(h.indexOf('<header'), h.indexOf('</header>')).includes('<a class="nav-cards" href="/cards"'), 'the cards app button is in the header');
+});
+
+test('home: the memorial tile shows 4 photos, four single tiles, new hero, text-Brittny link, popular four, no service band', async () => {
   const env = await makeEnv();
   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('contact_phone','(901) 555-0142')").run();
   await withPhotos(env, allSpotSlugs());
@@ -50,10 +63,10 @@ test('home: both memorial tiles show 4 photos, three single tiles, new hero, tex
   assert.equal(tiles.length, 5);
   const n = (t) => (t.match(/<img /g) || []).length;
   assert.equal(n(tiles[0]), 4); assert.ok(tiles[0].includes('href="/shop#memorial"'));
-  assert.equal(n(tiles[1]), 4); assert.ok(tiles[1].includes('href="/shop#memorial-wear"'));
-  for (const t of tiles.slice(2)) assert.equal(n(t), 1);
-  assert.match(tiles[0], /See all 18/);
-  assert.match(h, /<h1>Custom memorial and celebration keepsakes, made in Bartlett, TN<\/h1>/);
+  assert.ok(tiles[1].includes('href="/shop#graduation"'));
+  for (const t of tiles.slice(1)) assert.equal(n(t), 1);
+  assert.match(tiles[0], /See all 22/);
+  assert.match(h, /<h1>Personalized Creations for Every&nbsp;Occasion, Every&nbsp;Celebration &amp; Every&nbsp;Memory<\/h1>\s*<p class="hero-sub"><span>Custom Memorial Keepsakes •<\/span> <span>Personalized Gifts •<\/span> <span>Graduation Essentials •<\/span> <span>Custom Apparel &amp; More<\/span><\/p>/);
   assert.match(h, /Pickup in Bartlett, TN or shipped anywhere in the US\./);
   assert.match(h, /href="sms:\+19015550142"[^>]*>Service coming up\? Text Brittny at /);
   const pop = h.slice(h.indexOf('Popular right now'));
@@ -75,7 +88,7 @@ test('fallback: a retired or photo-less pick, or garbage in the settings row, sh
   await withPhotos(env, [...allSpotSlugs(), 'photo-magnets', 'photo-keychains']);
   const items = new Map((await env.DB.prepare('SELECT * FROM items WHERE active=1').all()).results.map((i) => [i.slug, i]));
   const std = resolveSpots('', items).find((s) => s.id === 'party').item.slug;
-  assert.equal(std, 'senior-banner');
+  assert.equal(std, 'armbands');
   assert.equal(resolveSpots(JSON.stringify({ party: 'photo-magnets' }), items).find((s) => s.id === 'party').item.slug, 'photo-magnets');
   items.delete('photo-magnets');
   assert.equal(resolveSpots(JSON.stringify({ party: 'photo-magnets' }), items).find((s) => s.id === 'party').item.slug, std, 'retired pick falls back');
@@ -85,7 +98,7 @@ test('fallback: a retired or photo-less pick, or garbage in the settings row, sh
   await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?)").bind(HOME_SETTING, JSON.stringify({ party: 'photo-keychains' })).run();
   let [, h] = await get(env, '/'); assert.ok(h.includes('/img/product/photo-keychains'));
   await env.DB.prepare("UPDATE items SET active=0 WHERE slug='photo-keychains'").run();
-  [, h] = await get(env, '/'); assert.ok(!h.includes('photo-keychains') && h.includes('/img/product/senior-banner'));
+  [, h] = await get(env, '/'); assert.ok(!h.includes('photo-keychains') && h.includes('/img/product/armbands'));
 });
 
 test('sample caption: shown on a script-loaded picture (tile, product page, add-on), gone once her own photo is uploaded', async () => {
@@ -110,26 +123,26 @@ test('admin Home page: login needed, lists every spot with a picture, upload cle
   const [r, h] = await get(env, '/admin/homepage', { cookie }); assert.equal(r.status, 200);
   for (const sp of HOME_SPOTS) assert.ok(h.includes(`name="spot" value="${sp.id}"`), sp.id);
   assert.equal((h.match(/<li class="hp-spot">/g) || []).length, HOME_SPOTS.length);
-  assert.match(h, /<img src="\/img\/product\/senior-banner/);
+  assert.match(h, /<img src="\/img\/product\/armbands/);
   const put = await req(env, 'POST', '/admin/homepage/photo', { cookie, form: upload('party', png()) });
   assert.equal(put.status, 303); assert.equal(loc(put), '/admin/text#waiting');
   // a suggestion only: the product and the public page are unchanged until Apply
-  let row = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='senior-banner'").first();
+  let row = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='armbands'").first();
   assert.equal(row.real_photo_key, null, 'not applied yet');
-  let [, p] = await get(env, '/shop/senior-banner'); assert.ok(p.includes(SAMPLE_LINE), 'still the sample caption before Apply');
+  let [, p] = await get(env, '/shop/armbands'); assert.ok(p.includes(SAMPLE_LINE), 'still the sample caption before Apply');
   const ch = await env.DB.prepare("SELECT id FROM ask_changes WHERE kind='photo' AND status='pending'").first();
   const ok = await req(env, 'POST', `/admin/text/changes/${ch.id}/apply`, { cookie });
   assert.equal(ok.status, 200);
-  row = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='senior-banner'").first();
+  row = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='armbands'").first();
   assert.ok(/^product\/[A-Za-z0-9_-]{16}\.png$/.test(row.photo_key) && row.real_photo_key === row.photo_key);
   assert.ok(await env.R2.get(row.photo_key), 'object stored');
-  [, p] = await get(env, '/shop/senior-banner'); assert.ok(!p.includes(SAMPLE_LINE));
+  [, p] = await get(env, '/shop/armbands'); assert.ok(!p.includes(SAMPLE_LINE));
 });
 
 test('admin Home page: uploads are checked on the real bytes (type, size), unknown spots refused, nothing stored', async () => {
   const env = await makeEnv(); const cookie = await login(env);
   await withPhotos(env, allSpotSlugs());
-  const before = await env.DB.prepare("SELECT photo_key FROM items WHERE slug='senior-banner'").first();
+  const before = await env.DB.prepare("SELECT photo_key FROM items WHERE slug='armbands'").first();
   const bad = async (fd, re) => { const r = await req(env, 'POST', '/admin/homepage/photo', { cookie, form: fd }); const t = await text(r); assert.match(t, re); };
   await bad(upload('party', new TextEncoder().encode('<script>alert(1)</script>'), 'a.png', 'image/png'), /JPG, PNG or WebP/);
   await bad(upload('party', new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0, 0, 0, 0, 0]), 'a.jpg', 'image/jpeg'), /JPG, PNG or WebP/);
@@ -137,44 +150,44 @@ test('admin Home page: uploads are checked on the real bytes (type, size), unkno
   await bad(upload('party', big), /over 5 MB/);
   await bad(upload('not-a-spot', png()), /not on the home page/);
   const fd = new FormData(); fd.set('spot', 'party'); await bad(fd, /Choose a photo first/);
-  const after_ = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='senior-banner'").first();
+  const after_ = await env.DB.prepare("SELECT photo_key, real_photo_key FROM items WHERE slug='armbands'").first();
   assert.equal(after_.photo_key, before.photo_key); assert.equal(after_.real_photo_key, null);
   const listed = await env.R2.list({ prefix: 'product/' }); assert.equal(listed.objects.length, 0);
 });
 
 test('admin Home page: "Suggest this one" is a suggestion; only Apply changes the page, Undo puts it back, the settings row only holds real spots', async () => {
   const env = await makeEnv(); const cookie = await login(env);
-  await withPhotos(env, [...allSpotSlugs(), 'photo-magnets']);
+  await withPhotos(env, [...allSpotSlugs(), 'photo-keychains']);
   const pick = (spot, slug) => req(env, 'POST', '/admin/homepage/pick', { cookie, form: { spot, slug } });
   const stored = async () => (await env.DB.prepare('SELECT value FROM settings WHERE key=?').bind(HOME_SETTING).first())?.value;
   const cards = async () => (await env.DB.prepare("SELECT * FROM ask_changes WHERE kind='homepick' ORDER BY id").all()).results;
   const decide_ = (id, a) => req(env, 'POST', `/admin/text/changes/${id}/${a}`, { cookie });
   assert.match(await text(await pick('party', 'nope-not-a-product')), /can.t be shown/); assert.equal((await cards()).length, 0);
   assert.match(await text(await pick('party', 'wedding-vase')), /can.t be shown/, 'no photo');
-  await env.DB.prepare("UPDATE items SET active=0 WHERE slug='photo-magnets'").run();
-  assert.match(await text(await pick('party', 'photo-magnets')), /can.t be shown/, 'retired');
+  await env.DB.prepare("UPDATE items SET active=0 WHERE slug='photo-keychains'").run();
+  assert.match(await text(await pick('party', 'photo-keychains')), /can.t be shown/, 'retired');
   assert.match(await text(await pick('bogus-spot', 'memorial-blanket')), /not on the home page/);
   assert.equal(await stored(), undefined); assert.equal((await cards()).length, 0, 'a refused pick makes no card');
-  await env.DB.prepare("UPDATE items SET active=1 WHERE slug='photo-magnets'").run();
+  await env.DB.prepare("UPDATE items SET active=1 WHERE slug='photo-keychains'").run();
   // pressing the button only makes a suggestion: the page and the settings row do not change
-  const r1 = await pick('party', 'photo-magnets'); assert.equal(r1.status, 303); assert.equal(loc(r1), '/admin/text#waiting');
+  const r1 = await pick('party', 'photo-keychains'); assert.equal(r1.status, 303); assert.equal(loc(r1), '/admin/text#waiting');
   assert.equal(await stored(), undefined, 'nothing is live before Apply');
-  assert.ok(!(await get(env, '/'))[1].includes('/img/product/photo-magnets'));
-  const [c1] = await cards(); assert.equal(c1.status, 'pending'); assert.equal(c1.old_value, ''); assert.equal(c1.new_value, 'photo-magnets');
-  const [, review] = await get(env, '/admin/text', { cookie }); assert.ok(review.includes('/img/product/photo-magnets') && review.includes('Apply'), 'before and after shown with Apply');
+  assert.ok(!(await get(env, '/'))[1].includes('/img/product/photo-keychains'));
+  const [c1] = await cards(); assert.equal(c1.status, 'pending'); assert.equal(c1.old_value, ''); assert.equal(c1.new_value, 'photo-keychains');
+  const [, review] = await get(env, '/admin/text', { cookie }); assert.ok(review.includes('/img/product/photo-keychains') && review.includes('Apply'), 'before and after shown with Apply');
   await decide_(c1.id, 'apply');
-  assert.deepEqual(JSON.parse(await stored()), { party: 'photo-magnets' });
-  assert.ok((await get(env, '/'))[1].includes('/img/product/photo-magnets'));
+  assert.deepEqual(JSON.parse(await stored()), { party: 'photo-keychains' });
+  assert.ok((await get(env, '/'))[1].includes('/img/product/photo-keychains'));
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM settings_log WHERE key=?").bind(HOME_SETTING).first()).n, 1, 'a settings_log row on Apply');
   // a hand-damaged row: unknown spot ids are dropped on the next write
-  await env.DB.prepare('UPDATE settings SET value=? WHERE key=?').bind(JSON.stringify({ party: 'photo-magnets', 'zzz': 'x' }), HOME_SETTING).run();
-  await pick('home', 'photo-magnets'); const [c2] = (await cards()).slice(-1); await decide_(c2.id, 'apply');
+  await env.DB.prepare('UPDATE settings SET value=? WHERE key=?').bind(JSON.stringify({ party: 'photo-keychains', 'zzz': 'x' }), HOME_SETTING).run();
+  await pick('home', 'photo-keychains'); const [c2] = (await cards()).slice(-1); await decide_(c2.id, 'apply');
   assert.deepEqual(Object.keys(JSON.parse(await stored())).sort(), ['home', 'party']);
   // Undo returns the exact old pick and logs it
-  await decide_(c2.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'photo-magnets' });
-  await pick('party', ''); const c3 = (await cards()).slice(-1)[0]; assert.equal(c3.old_value, 'photo-magnets'); assert.equal(c3.new_value, '');
+  await decide_(c2.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'photo-keychains' });
+  await pick('party', ''); const c3 = (await cards()).slice(-1)[0]; assert.equal(c3.old_value, 'photo-keychains'); assert.equal(c3.new_value, '');
   await decide_(c3.id, 'apply'); assert.deepEqual(JSON.parse(await stored()), {}, 'empty pick = standard picture');
-  await decide_(c3.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'photo-magnets' });
+  await decide_(c3.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'photo-keychains' });
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM settings_log WHERE key=?").bind(HOME_SETTING).first()).n, 5);
 });
 
@@ -202,7 +215,7 @@ test('Home page picks: a stale card is refused, a product retired before Apply i
   await pick('party', 'photo-magnets'); const c = await last(); await decide_(c.id, 'apply');
   await env.DB.prepare("UPDATE items SET active=0 WHERE slug='memorial-blanket'").run();
   await decide_(c.id, 'undo'); assert.deepEqual(JSON.parse(await stored()), { party: 'memorial-blanket' });
-  const [r, h] = await get(env, '/'); assert.equal(r.status, 200); assert.ok(h.includes('/img/product/senior-banner'), 'the party tile falls back to its standard picture');
+  const [r, h] = await get(env, '/'); assert.equal(r.status, 200); assert.ok(h.includes('/img/product/armbands'), 'the party tile falls back to its standard picture');
   // a forged card for a spot that does not exist changes nothing
   const ins = await env.DB.prepare("INSERT INTO ask_changes(convo,kind,target,field,label,old_value,new_value,reason,created_at) VALUES('x','homepick','nope','pick','<script>x</script>','', 'photo-magnets','',?)").bind(new Date().toISOString()).run();
   assert.match(await text(await decide_(ins.meta.last_row_id, 'apply')), /not on the home page/);
@@ -217,7 +230,7 @@ test('retire: the old link shows a friendly noindex page; the product leaves hom
   const [r, h] = await get(env, '/shop/memorial-buttons');
   assert.equal(r.status, 404);
   assert.match(h, /This item isn.t available right now/); assert.match(h, /name="robots" content="noindex/);
-  assert.ok(h.includes('href="/shop#memorial-wear"') && h.includes('href="/custom"'));
+  assert.ok(h.includes('href="/shop#memorial"') && h.includes('href="/custom"'));
   assert.equal((await req(env, 'POST', '/shop/memorial-buttons', { form: { need_by: '2030-01-01' } })).status, 404, 'cannot be ordered');
   for (const path of ['/sitemap.xml', '/llms.txt', '/checkout-health', '/', '/shop']) { const [, t] = await get(env, path); assert.ok(!t.includes('/shop/memorial-buttons') && !t.includes('"memorial-buttons"'), `${path} still lists it`); }
   const [, list] = await get(env, '/admin/products', { cookie }); assert.ok(list.includes('Bring back') && list.includes('retired'));
@@ -233,7 +246,7 @@ test('add a product: it shows at once in its group, the sitemap and checkout-hea
   for (const [k, v] of Object.entries({ name: 'Baby Shower Banner', category: 'party', blurb: 'A banner.', mode: 'single', price: '35', lead_days: '7', active: '1' })) fd.set(k, v);
   const r = await req(env, 'POST', '/admin/products', { cookie, form: fd }); assert.equal(loc(r), '/admin/products?saved=1');
   const [, s] = await get(env, '/shop');
-  const party = s.slice(s.indexOf('id="party"'), s.indexOf('id="apparel"')); assert.ok(party.includes('/shop/baby-shower-banner'));
+  const party = s.slice(s.indexOf('<h2 id="party"')); assert.ok(party.includes('/shop/baby-shower-banner'));
   assert.ok((await text(await req(env, 'GET', '/sitemap.xml'))).includes('/shop/baby-shower-banner'));
   assert.ok(JSON.parse(await text(await req(env, 'GET', '/checkout-health'))).products.some((p) => p.slug === 'baby-shower-banner'));
 });
@@ -267,12 +280,14 @@ test('regroup plan: moves an old live shop into the new groups, never deletes, a
   const env = await makeEnv();
   // put the shop back to how it is live today
   await env.DB.batch([
-    env.DB.prepare("DELETE FROM categories WHERE slug='memorial-wear'"),
+    env.DB.prepare("DELETE FROM categories WHERE slug='graduation'"),
     env.DB.prepare("UPDATE categories SET name='Memorial', sort=10, active=1, blurb='' WHERE slug='memorial'"),
     env.DB.prepare("UPDATE categories SET name='Parties and events', blurb='' WHERE slug='party'"),
     env.DB.prepare("UPDATE categories SET active=1, blurb='' WHERE slug='cards'"),
     env.DB.prepare("UPDATE items SET category='apparel', sort=500 WHERE slug IN ('memorial-buttons','funeral-bulk-tees','tribute-tee-hoodie','memorial-ribbons','photo-button','butterfly-pin')"),
     env.DB.prepare("UPDATE items SET category='cards' WHERE slug='congrats-baby-card'"),
+    env.DB.prepare("UPDATE categories SET active=1 WHERE slug='memorial-wear'"),
+    env.DB.prepare("INSERT INTO items(slug,name,category,kind,blurb,config_json,lead_days,active,sort) VALUES('brittny-added-in-wear','Added pin','memorial-wear','quote','x','{}',3,1,9997)"),
     env.DB.prepare("INSERT INTO items(slug,name,category,kind,blurb,config_json,lead_days,active,sort) VALUES('brittny-added-in-cards','Added','cards','quote','x','{}',3,1,9999), ('brittny-added','Added too','home','quote','x','{}',3,1,9998)")
   ]);
   const read = async () => ({ cats: (await env.DB.prepare('SELECT * FROM categories').all()).results, items: (await env.DB.prepare('SELECT slug,category,sort,active FROM items').all()).results });
@@ -280,7 +295,7 @@ test('regroup plan: moves an old live shop into the new groups, never deletes, a
   const orders = (await env.DB.prepare('SELECT COUNT(*) n FROM orders').first()).n;
   const before = (await read()).items.length;
   const p1 = await run();
-  assert.ok(p1.sql.length > 6 && p1.log.some((l) => l.includes('new group memorial-wear')));
+  assert.ok(p1.sql.length > 6 && p1.log.some((l) => l.includes('new group graduation')));
   assert.deepEqual(p1.unplaced.map((i) => i.slug), ['brittny-added'], 'her own product is left alone');
   const { cats, items } = await read();
   assert.equal(items.length, before, 'no product deleted');
@@ -288,8 +303,10 @@ test('regroup plan: moves an old live shop into the new groups, never deletes, a
   for (const i of items.filter((x) => x.active)) assert.ok(live.has(i.category), `${i.slug} left in ${i.category}`);
   assert.equal(items.find((i) => i.slug === 'brittny-added-in-cards').category, 'party', 'a product in the retired group moves, it does not vanish');
   assert.equal(items.find((i) => i.slug === 'brittny-added').category, 'home');
-  assert.equal(cats.find((c) => c.slug === 'memorial-wear').name, 'Memorial buttons, ribbons and tees');
-  assert.equal(items.find((i) => i.slug === 'memorial-buttons').category, 'memorial-wear');
+  assert.equal(items.find((i) => i.slug === 'brittny-added-in-wear').category, 'memorial');
+  assert.equal(cats.find((c) => c.slug === 'memorial-wear').active, 0);
+  assert.equal(cats.find((c) => c.slug === 'graduation').name, 'Graduation');
+  assert.equal(items.find((i) => i.slug === 'memorial-buttons').category, 'memorial');
   assert.equal(cats.find((c) => c.slug === 'cards').active, 0);
   assert.equal((await run()).sql.length, 0, 'second run: nothing to change');
   assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM orders').first()).n, orders);

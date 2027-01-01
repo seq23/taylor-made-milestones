@@ -72,7 +72,8 @@ async function home(ctx) {
   const lead = html`${bannerHtml(ctx)}
 <section class="hero"><div class="hero-in">
   <p class="gold-line small on-band">${T('home_kicker')}</p>
-  <h1>Custom memorial and celebration keepsakes, made in Bartlett, TN</h1>
+  <h1>Personalized Creations for Every&nbsp;Occasion, Every&nbsp;Celebration &amp; Every&nbsp;Memory</h1>
+  <p class="hero-sub"><span>Custom Memorial Keepsakes •</span> <span>Personalized Gifts •</span> <span>Graduation Essentials •</span> <span>Custom Apparel &amp; More</span></p>
   <p>${T('home_hero')}</p>
   <a class="btn" href="/shop">Shop everything</a> <a class="btn ghost on-band" href="/custom">Make Something Custom</a>
   <p class="small on-band">Pickup in Bartlett, TN or shipped anywhere in the US.${sms ? html` <a class="link" href="${sms}">Service coming up? Text Brittny at ${S.contact_phone}</a>` : ''}</p>
@@ -92,9 +93,9 @@ ${picks.length ? html`<h2>Popular right now</h2><div class="catalog">${picks.map
 </ol>
 <p class="small">You pay the full price at checkout, before we start.${payLater ? html` On orders of ${money(payLater)} or more you can pay in 4 with Klarna, Afterpay or Affirm.` : ''} Questions first? <a href="${L.shop('/contact')}">Contact us</a>${S.contact_phone ? html` or text ${S.contact_phone}` : ''}.</p>
 ${aboutBlock(T)}${faqBlock(T)}`;
-  const desc = 'Custom funeral programs, memorial buttons, tribute tees, photo blankets and slates, plus senior banners and party decor. Pickup in Bartlett, TN or shipped. You approve a proof first.';
+  const desc = 'Custom funeral programs, memorial buttons, tribute tees, photo blankets and slates, plus senior banners and custom apparel. Pickup in Bartlett, TN or shipped. You approve a proof first.';
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: S.store_name, url: siteOrigin(ctx), description: desc, areaServed: 'Greater Memphis Area, TN', address: { '@type': 'PostalAddress', addressLocality: 'Bartlett', addressRegion: 'TN', addressCountry: 'US' } };
-  return htmlResponse(page(ctx, { title: 'Memorial blankets, shirts and funeral programs in Memphis', fullTitle: 'Memorial blankets, shirts and funeral programs in Memphis | Taylor-Made Milestones', desc, canonical: '/', jsonld: org, lead, body, wide: true }));
+  return htmlResponse(page(ctx, { title: 'Memorial blankets, shirts and funeral programs in Memphis', fullTitle: 'Memorial blankets, shirts and funeral programs in Memphis | Taylor-Made Milestones', desc, canonical: '/', current: 'home', jsonld: org, lead, body, wide: true }));
 }
 
 export const SEASONS = { christmas: 'Christmas', valentines: 'Valentine\u2019s Day', 'mothers-day': 'Mother\u2019s Day', graduation: 'Graduation', memorial: 'Memorial', thanksgiving: 'Thanksgiving', football: 'Football season' };
