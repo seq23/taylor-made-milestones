@@ -31,7 +31,7 @@ ${S.contact_phone ? html`<p>Text: ${S.contact_phone}</p>` : ''}
   <div class="field"><label for="c_name">Your name</label><input id="c_name" name="name" type="text" maxlength="120" required value="${v.name || ''}"></div>
   <div class="field"><label for="c_email">Your email (our reply goes here)</label><input id="c_email" name="email" type="email" maxlength="200" required value="${v.email || ''}"></div>
   <div class="field"><label for="c_msg">Your message (include your order number if you have one)</label><textarea id="c_msg" name="message" maxlength="2000" required>${v.message || ''}</textarea></div>
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <div class="offscreen" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="actions"><button class="btn" type="submit">Send message</button></div>
 </form>`;
 }

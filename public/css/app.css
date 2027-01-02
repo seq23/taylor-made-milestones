@@ -11,6 +11,7 @@ a{color:var(--pink-ink);text-underline-offset:3px}
 .small{font-size:14px;line-height:1.5;color:var(--ink-soft)}
 .label,label{font-size:15px;font-weight:600;line-height:1.4}
 .help{font-size:14px;color:var(--ink-soft);margin:4px 0 0;line-height:1.5}
+.offscreen{position:absolute;left:-9999px}
 .skip{position:absolute;left:-999px} .skip:focus{left:8px;top:8px;background:var(--ground);padding:8px;z-index:9}
 
 /* header + footer bands */
