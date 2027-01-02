@@ -33,7 +33,9 @@
       "reason": "up from 30 to 33: Google impressions 39 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)"
     }
   ],
-  "held": {},
+  "held": {
+    "2027-01-02": 1
+  },
   "impressions": {
     "last_28": 39,
     "prev_28": 0

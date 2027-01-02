@@ -3,9 +3,9 @@
   "week": "2026-W53",
   "site": "taylormademilestones.com",
   "tier": "friend",
-  "generated_at": "2027-01-01T18:11:03.249Z",
+  "generated_at": "2027-01-02T08:24:09.999Z",
   "state": "slow",
-  "published": 9,
+  "published": 8,
   "indexed": "not read: no page old enough to inspect yet (14 days)",
   "pace": 3,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
@@ -14,44 +14,8 @@
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 0,
+  "held_by_cap": 1,
   "redirected": [
-    {
-      "query": "gifts with custom images",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-26"
-    },
-    {
-      "query": "custom gifts near me",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-26"
-    },
-    {
-      "query": "print shops memphis tn",
-      "strengthen": "https://taylormademilestones.com/questions/gift-shops-memphis-tn/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-26"
-    },
-    {
-      "query": "print shops in memphis",
-      "strengthen": "https://taylormademilestones.com/questions/gift-shops-memphis-tn/",
-      "matched_by": "high token overlap (0.57 >= 0.5)",
-      "at": "2026-12-26"
-    },
-    {
-      "query": "custom picture gift ideas",
-      "strengthen": "https://taylormademilestones.com/questions/custom-gifts-for-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-26"
-    },
-    {
-      "query": "how to make memorial ribbons for funeral",
-      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
-      "matched_by": "high token overlap (0.60 >= 0.5)",
-      "at": "2026-12-26"
-    },
     {
       "query": "how to make a program for a funeral service",
       "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-funeral-program-in-canva/",
@@ -345,19 +309,28 @@
       "strengthen": "https://taylormademilestones.com/questions/graveside-memorial-ideas/",
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "at": "2026-12-29"
+    },
+    {
+      "query": "how to make memorial ribbons for funerals without",
+      "strengthen": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2027-01-02"
     }
   ],
   "cap": {
     "max_live_pages": 33,
-    "live": 31,
-    "room": 2,
+    "live": 33,
+    "room": 0,
     "why": "up from 30 to 33: Google impressions 39 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)"
   },
   "notes": [
     "site config lowers the mode to slow",
     "not read: AI answer misses (no BOSS_OPEN_LOOPS_TOKEN in this run (pass it in the caller's secrets: block)); could not tell this run",
-    "FIND bing_webmaster: not read: BING_WEBMASTER_API_KEY is not set",
-    "FIND api.bing.com: not read: unavailable after 3 failures (last http 204)"
+    "BUILD held by the cap: 33 live engine page(s), cap 33 (up from 30 to 33: Google impressions 39 in the last 28 days beat 0 in the 28 before (Search Console has no rows for 2026-10-31..2026-11-27: the site had no impressions before 2026-11-28)); 1 more page(s) today would have gone over it, those searches stay queued",
+    "BUILD distinct gate: 1 search(es) are already answered by an existing page (same intent, or the search data names it as ranking) and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
+    "CHECK runs weekly in mode=slow; last ran 2026-12-31",
+    "IndexNow: 2 new page(s) not live yet; submitted when they answer 200"
   ],
   "lanes": {
     "ratio": {
@@ -365,13 +338,13 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 2,
+      "pages": 3,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
     },
     "striking": {
-      "pages": 29,
+      "pages": 30,
       "measured": 0,
       "top3": 0,
       "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
@@ -402,5 +375,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/53178377261"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/53271855168"
 }

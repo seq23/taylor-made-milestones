@@ -2305,6 +2305,15 @@
   ],
   "strengthen": [
     {
+      "query": "how to make memorial ribbons for funerals without",
+      "page": "/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "score": 34.8,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "at": "2027-01-02"
+    },
+    {
       "query": "what to put on a memorial table",
       "variants": [
         "what do you put on a memorial table"

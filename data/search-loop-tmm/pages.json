@@ -917,7 +917,8 @@
         "b5 FAQ answer is 64 words (aim 40-60): \"Can I show the video at a funeral home?\""
       ],
       "extra_queries": [
-        "how to make memorial ribbons for funeral"
+        "how to make memorial ribbons for funeral",
+        "how to make memorial ribbons for funerals without"
       ],
       "indexnow_at": "2026-12-27"
     },
@@ -1433,6 +1434,101 @@
       ],
       "checks": {},
       "indexnow_at": "2026-12-31"
+    },
+    {
+      "slug": "how-to-conduct-a-funeral-memorial-service",
+      "query": "how to conduct a funeral memorial service",
+      "lane": "can_be_one",
+      "score": 16,
+      "scores": {
+        "striking": 30,
+        "can_be_one": 16
+      },
+      "reasons": [
+        "weak top 10 (0.15): 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "google_suggest": true,
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.15,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "public/_q/tmm/questions/how-to-conduct-a-funeral-memorial-service/index.html",
+      "route": "/questions/how-to-conduct-a-funeral-memorial-service/",
+      "url": "https://taylormademilestones.com/questions/how-to-conduct-a-funeral-memorial-service/",
+      "published_at": "2027-01-02",
+      "status": "live",
+      "hash": "459a417e8575e01cf640ca5d9344ba6cc4be97462accd14b52449618fb69ee84",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [
+        {
+          "rel": "public/_q/tmm/questions/memorial-pins-for-a-funeral/index.html",
+          "route": "/questions/memorial-pins-for-a-funeral/",
+          "before_hash": "99c49e9b6d951e4505c4e4a41a4665d24720875aeb9409b8477274d44ceb10f8",
+          "after_hash": "3376a9c28629f8dba24fdd16dcc972e0169ea35e0e09d804e5abcdcc9a2a0f0f"
+        },
+        {
+          "rel": "public/_q/tmm/questions/custom-gifts-for-funeral/index.html",
+          "route": "/questions/custom-gifts-for-funeral/",
+          "before_hash": "3348c8c09fb032c4f66eecbabc39756c4a25010da8c4b2dec16e35cd6bbf52d1",
+          "after_hash": "1d782ace3d7711d5eae02b55f1bef9b8c5f18b5872112d63bd457e5833d81525"
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "slug": "memorial-pillow-with-picture",
+      "query": "memorial pillow with picture",
+      "lane": "striking",
+      "score": 25,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "public/_q/tmm/questions/memorial-pillow-with-picture/index.html",
+      "route": "/questions/memorial-pillow-with-picture/",
+      "url": "https://taylormademilestones.com/questions/memorial-pillow-with-picture/",
+      "published_at": "2027-01-02",
+      "status": "live",
+      "hash": "b3c00e6b7cc228825dc2dac3d20ea55016139fd5a83683af3709121c3a6e998a",
+      "model": "free-route",
+      "facts": [
+        "https://www.funeralwise.com/celebration-of-life/how-to-plan/",
+        "https://emilypost.com/advice/important-considerations-when-arranging-a-funeral"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b4 direct answer under the H1 is 65 words (aim 40-60)"
+      ]
     }
   ],
   "dropped": [
@@ -2919,6 +3015,16 @@
       "matched_by": "high token overlap (0.50 >= 0.5)",
       "matched_text": "What Are Some Graveside Memorial Ideas?",
       "stage": "draft"
+    },
+    {
+      "query": "how to make memorial ribbons for funerals without",
+      "at": "2027-01-02",
+      "url": "https://taylormademilestones.com/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "route": "/questions/how-to-make-a-memorial-video-for-a-funeral/",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.50 >= 0.5)",
+      "matched_text": "how to make a memorial video for a funeral",
+      "stage": "search"
     }
   ]
 }
