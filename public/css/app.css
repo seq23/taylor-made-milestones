@@ -12,6 +12,7 @@ a{color:var(--pink-ink);text-underline-offset:3px}
 .label,label{font-size:15px;font-weight:600;line-height:1.4}
 .help{font-size:14px;color:var(--ink-soft);margin:4px 0 0;line-height:1.5}
 .offscreen{position:absolute;left:-9999px}
+.productHead .desc{white-space:pre-line}
 .skip{position:absolute;left:-999px} .skip:focus{left:8px;top:8px;background:var(--ground);padding:8px;z-index:9}
 
 /* header + footer bands */
