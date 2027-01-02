@@ -159,7 +159,7 @@ export function itemForm(ctx, item, v = {}, error = null, files = []) {
   const qf = isQuote ? quoteFrom(cfg) : null;
   const fromLine = qf ? html`<p class="from-line"><b>${priceTag(S, qf.cents, { from: true })}</b>${qf.note ? html` \u00b7 ${qf.note}` : ''}</p><p class="small">Ask for a quote below: we reply with the exact price and a date. Nothing is charged until you agree.</p>` : '';
   const bnpl = !isQuote && firstPrice(cfg) >= toInt(S.bnpl_note_min_cents, 5000) ? html`<p class="small bnpl">Pay in 4 with Klarna, Afterpay or Affirm at checkout, where eligible.</p>` : '';
-  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p>${fromLine}${turnLine}${bnpl}${shipHint}${item.customizable && !isQuote ? html`<p class="small invite">Order it below as shown, with your photos and words. Want something different? <a href="/custom?item=${item.slug}">Ask us to customize it</a>.</p>` : ''}</div></div>
+  return html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p class="desc">${item.blurb}</p>${fromLine}${turnLine}${bnpl}${shipHint}${item.customizable && !isQuote ? html`<p class="small invite">Order it below as shown, with your photos and words. Want something different? <a href="/custom?item=${item.slug}">Ask us to customize it</a>.</p>` : ''}</div></div>
 ${error ? flash('error', error) : ''}
 <form method="post" action="/shop/${item.slug}" data-form data-clarity-mask="true" novalidate>
   <input type="hidden" name="draft" value="${v.draft || ''}"><input type="hidden" name="token" value="${v.token || ''}">
@@ -206,7 +206,7 @@ async function itemGet(ctx, slug) {
     }
   }
   if (!item) return htmlResponse(page(ctx, { title: 'Not found', body: html`<h1>We couldn\u2019t find that item</h1><p><a href="/shop">Back to the shop</a></p>` }), 404);
-  if (item.config.addon) return htmlResponse(page(ctx, { title: item.name, current: 'shop', body: html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p>${item.blurb}</p><p>${priceTag(ctx.S, item.config.lines[0].unit_cents)} each</p><p>This one is an add-on. Choose it when you order something else, and we add it to the same order.</p><p><a class="btn" href="/shop">Back to the shop</a></p></div></div>` }));
+  if (item.config.addon) return htmlResponse(page(ctx, { title: item.name, current: 'shop', body: html`<div class="productHead">${thumb(item)}<div><h1>${item.name}</h1><p class="desc">${item.blurb}</p><p>${priceTag(ctx.S, item.config.lines[0].unit_cents)} each</p><p>This one is an add-on. Choose it when you order something else, and we add it to the same order.</p><p><a class="btn" href="/shop">Back to the shop</a></p></div></div>` }));
   ctx.addons = await loadAddons(ctx.env);
   const draft = ctx.url.searchParams.get('draft'), t = ctx.url.searchParams.get('t');
   let v = {}, files = [];
