@@ -1,5 +1,6 @@
 // iPhone photos just work (her ask 19 Dec 2026). Real Chromium opens the real pages, a real HEIC file is chosen, and the
 // bytes the server stores must be a JPEG. Every test here has a mutation in scripts/mutations.json.
+import { fileURLToPath } from 'node:url';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ import { serve } from './browser-server.mjs';
 import { sniffImage } from '../src/lib/uploads.js';
 
 after(() => disposeAll());
-const fx = (n) => new URL('./fixtures/' + n, import.meta.url).pathname;
+const fx = (n) => fileURLToPath(new URL('./fixtures/' + n, import.meta.url));
 const startBrowser = () => chromium.launch();
 
 async function withPage(env, fn, viewport = { width: 390, height: 844 }) {

@@ -1,4 +1,5 @@
 // Test harness: runs the real Worker (src/index.js handle) against an in-memory D1 and R2 from wrangler's platform proxy.
+import { fileURLToPath } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
 import { readFileSync, readdirSync } from 'node:fs';
 import { handle } from '../src/index.js';
@@ -10,7 +11,7 @@ const ALL = [];
 export async function disposeAll() { for (const e of ALL.splice(0)) await e.dispose(); }
 
 export async function makeEnv(extra = {}, { seed = true } = {}) {
-  const proxy = await getPlatformProxy({ configPath: new URL('../wrangler.toml', import.meta.url).pathname, persist: false });
+  const proxy = await getPlatformProxy({ configPath: fileURLToPath(new URL('../wrangler.toml', import.meta.url)), persist: false });
   const clean = { STRIPE_SECRET_KEY: undefined, STRIPE_WEBHOOK_SECRET: undefined, ANTHROPIC_API_KEY: undefined, RESEND_API_KEY: undefined, EMAIL_FROM: undefined, TURNSTILE_SECRET_KEY: undefined, TURNSTILE_SITE_KEY: undefined, ALLOW_TEST_CHECKOUT: undefined };
   const env = { ...proxy.env, ...clean, ADMIN_SESSION_KEY: 'test-session-key-test-session-key', ...extra };
   const files = readdirSync(new URL('../migrations/', import.meta.url)).filter((f) => f.endsWith('.sql')).sort();

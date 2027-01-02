@@ -1,11 +1,12 @@
 // Real-browser tests: the real Worker (src/index.js handle) behind a tiny local http server, with public/ served as static
 // files, so Chromium (Playwright) opens the real pages. Chromium is installed by the CI step "npx playwright-core install chromium".
+import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { handle } from '../src/index.js';
 
-const PUBLIC = new URL('../public/', import.meta.url).pathname;
+const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 
 export async function serve(env) {
