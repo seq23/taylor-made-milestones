@@ -3,31 +3,19 @@
   "week": "2026-W53",
   "site": "heavenlyhello.co",
   "tier": "friend",
-  "generated_at": "2027-01-01T09:17:31.737Z",
+  "generated_at": "2027-01-02T09:18:37.411Z",
   "state": "off",
-  "published": 4,
-  "indexed": "not read: no page old enough to inspect yet (14 days)",
+  "published": 3,
+  "indexed": 0,
   "pace": 0,
   "ai_visitors": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "ai_bot_hits": "not read: no free analytics source configured for this site (analytics.ai_referrals)",
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
-  "wins": 0,
+  "wins": 2,
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "what to say on the anniversary of a death of a child",
-      "strengthen": "https://heavenlyhello.co/questions/what-to-say-on-the-anniversary-of-a-death/",
-      "matched_by": "high token overlap (0.75 >= 0.5)",
-      "at": "2026-12-26"
-    },
-    {
-      "query": "funeral memorial card ideas",
-      "strengthen": "https://heavenlyhello.co/questions/what-to-write-in-a-flower-card-for-a-funeral/",
-      "matched_by": "high token overlap (0.50 >= 0.5)",
-      "at": "2026-12-26"
-    },
     {
       "query": "words of comfort for someone who is grieving",
       "strengthen": "https://heavenlyhello.co/what-to-send-someone-who-is-grieving",
@@ -258,9 +246,9 @@
     },
     "striking": {
       "pages": 17,
-      "measured": 0,
-      "top3": 0,
-      "hit_rate": "not read: no page in this lane has reached its 2-week check yet"
+      "measured": 10,
+      "top3": 1,
+      "hit_rate": 0.1
     },
     "weights": {
       "neighbour": 35,
@@ -288,5 +276,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/53114994524"
+  "run_url": "https://github.com/seq23/taylor-made-milestones/actions/runs/53274101750"
 }

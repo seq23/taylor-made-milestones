@@ -42,6 +42,9 @@
     },
     "2027-01-01": {
       "not_read": "no free analytics source configured for this site (analytics.ai_referrals)"
+    },
+    "2027-01-02": {
+      "not_read": "no free analytics source configured for this site (analytics.ai_referrals)"
     }
   }
 }
